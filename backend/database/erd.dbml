@@ -1,0 +1,397 @@
+// Digital-Hub Platform: Entity Relationship Diagram
+// Paste this file into dbdiagram.io or drawDB to see and edit the diagram
+
+Enum user_role {
+  Director
+  Admin
+  Trainer
+  EmploymentOfficer
+  Trainee
+}
+
+Enum cohort_status {
+  Upcoming
+  InTraining
+  Closed
+}
+
+Enum staff_position {
+  Lead
+  Assistant
+}
+
+Enum enrollment_status {
+  Enrolled
+  InTraining
+  Graduated
+  Dropped
+}
+
+Enum attendance_mode {
+  Onsite
+  Remote
+}
+
+Enum attendance_status {
+  Present
+  Late
+  Absent
+  Excused
+}
+
+Enum request_status {
+  Pending
+  Approved
+  Rejected
+}
+
+Enum assignment_type {
+  Assignment
+  Project
+}
+
+Enum grade_status {
+  Draft
+  Confirmed
+}
+
+Enum announcement_audience {
+  All
+  Cohort
+  Track
+  Staff
+}
+
+Enum hiring_status {
+  Open
+  Matching
+  Sent
+  Closed
+  Cancelled
+}
+
+Enum match_source {
+  AI
+  Lead
+}
+
+Enum match_status {
+  Suggested
+  Removed
+  Sent
+  Accepted
+  NotAccepted
+}
+
+Enum placement_outcome {
+  InInternship
+  Kept
+  NotKept
+  Left
+}
+
+Table Users {
+  UserID serial [pk]
+  FullName varchar(100) [not null]
+  Email varchar(150) [unique, not null]
+  PasswordHash varchar(255) [not null]
+  Role user_role [not null]
+  IsActive boolean [default: true]
+  CreatedAt timestamp [default: `now()`]
+
+  Note: 'Everyone who logs in: staff and trainees'
+}
+
+Table RefreshTokens {
+  RefreshTokenID bigint [pk]
+  UserID int [not null, ref: > Users.UserID]
+  TokenHash varchar(64) [unique, not null]
+  CreatedAt timestamptz [default: `now()`]
+  ExpiresAt timestamptz [not null]
+  RevokedAt timestamptz
+
+  Note: 'Login sessions'
+}
+
+Table AuditLogs {
+  AuditLogID bigint [pk]
+  UserID int [ref: > Users.UserID]
+  Action varchar(50) [not null]
+  Entity varchar(50)
+  EntityID int
+  Details jsonb
+  CreatedAt timestamp [default: `now()`]
+
+  Note: 'Important actions, insert only'
+}
+
+Table Settings {
+  SettingKey varchar(50) [pk]
+  SettingValue text [not null]
+  UpdatedBy int [ref: > Users.UserID]
+  UpdatedAt timestamp [default: `now()`]
+
+  Note: 'Settings the director controls'
+}
+
+Table Cohorts {
+  CohortID serial [pk]
+  CohortNumber int [unique, not null]
+  StartDate date [not null]
+  EndDate date [note: 'CHECK after StartDate']
+  Status cohort_status [default: 'Upcoming']
+  CreatedAt timestamp [default: `now()`]
+
+  Note: 'Each cohort, like cohort 4'
+}
+
+Table Tracks {
+  TrackID serial [pk]
+  TrackName varchar(50) [unique, not null]
+
+  Note: 'Full stack, English, Life skills'
+}
+
+Table CohortStaff {
+  CohortStaffID serial [pk]
+  CohortID int [not null, ref: > Cohorts.CohortID]
+  TrackID int [not null, ref: > Tracks.TrackID]
+  UserID int [not null, ref: > Users.UserID]
+  Position staff_position [not null]
+
+  indexes {
+    (CohortID, TrackID, UserID) [unique]
+  }
+
+  Note: 'Who teaches which cohort and track'
+}
+
+Table TraineeProfiles {
+  UserID int [pk, ref: - Users.UserID]
+  Phone varchar(30)
+  GitHubUrl varchar(255)
+  Bio text
+  Skills text [note: 'plain text']
+  CvFilePath varchar(255)
+  CvText text [note: 'read from the CV']
+  UpdatedAt timestamp [default: `now()`]
+
+  Note: 'Trainee details, CV view and AI input'
+}
+
+Table Enrollments {
+  EnrollmentID serial [pk]
+  TraineeID int [not null, ref: > Users.UserID]
+  CohortID int [not null, ref: > Cohorts.CohortID]
+  Status enrollment_status [default: 'Enrolled']
+  JoinedAt date [not null]
+  LeftAt date
+
+  indexes {
+    (TraineeID, CohortID) [unique]
+  }
+
+  Note: 'Trainees in cohorts, rejoin allowed. one active enrollment per trainee'
+}
+
+Table GuestSpeakers {
+  GuestSpeakerID serial [pk]
+  FullName varchar(100) [not null]
+  Organization varchar(100)
+
+  Note: 'Life skills guests, no account'
+}
+
+Table Sessions {
+  SessionID serial [pk]
+  CohortID int [not null, ref: > Cohorts.CohortID]
+  TrackID int [not null, ref: > Tracks.TrackID]
+  SessionDate date [not null]
+  StartTime time [not null]
+  EndTime time [note: 'CHECK after StartTime']
+  Topic varchar(150) [not null]
+  TrainerID int [ref: > Users.UserID, note: 'or a guest']
+  GuestSpeakerID int [ref: > GuestSpeakers.GuestSpeakerID, note: 'or a trainer']
+
+  Note: 'The schedule. CHECK exactly one of TrainerID, GuestSpeakerID'
+}
+
+Table AttendanceDays {
+  AttendanceDayID serial [pk]
+  CohortID int [not null, ref: > Cohorts.CohortID]
+  AttendanceDate date [not null]
+  Mode attendance_mode [note: 'whole class']
+  TakenBy int [not null, ref: > Users.UserID]
+  CreatedAt timestamp [default: `now()`]
+
+  indexes {
+    (CohortID, AttendanceDate) [unique]
+  }
+
+  Note: 'One per cohort per day'
+}
+
+Table AttendanceRecords {
+  AttendanceDayID int [ref: > AttendanceDays.AttendanceDayID]
+  TraineeID int [ref: > Users.UserID]
+  Status attendance_status [default: 'Present']
+  ArrivalTime time [note: 'only when Late']
+  UpdatedBy int [ref: > Users.UserID]
+  UpdatedAt timestamp [default: `now()`]
+
+  indexes {
+    (AttendanceDayID, TraineeID) [pk]
+  }
+
+  Note: 'One per trainee per day'
+}
+
+Table AbsenceRequests {
+  AbsenceRequestID serial [pk]
+  TraineeID int [not null, ref: > Users.UserID]
+  StartDate date [not null]
+  EndDate date [note: 'CHECK not before StartDate']
+  Reason text [not null]
+  Status request_status [default: 'Pending']
+  ReviewedBy int [ref: > Users.UserID]
+  ReviewedAt timestamp
+  CreatedAt timestamp [default: `now()`]
+
+  Note: 'Trainee asks, admin decides'
+}
+
+Table Assignments {
+  AssignmentID serial [pk]
+  CohortID int [not null, ref: > Cohorts.CohortID]
+  TrackID int [not null, ref: > Tracks.TrackID]
+  Title varchar(150) [not null]
+  Type assignment_type [not null]
+  GivenDate date [not null]
+  DueDate date [note: 'CHECK not before GivenDate']
+  MaxGrade decimal(5,2) [note: 'CHECK above 0']
+  ClassroomUrl varchar(255)
+  CreatedBy int [not null, ref: > Users.UserID]
+  CreatedAt timestamp [default: `now()`]
+
+  Note: 'Work shared on Google Classroom'
+}
+
+Table AssignmentResults {
+  AssignmentID int [ref: > Assignments.AssignmentID]
+  TraineeID int [ref: > Users.UserID]
+  SubmittedAt timestamp [note: 'empty if not submitted']
+  Grade decimal(5,2) [note: 'CHECK 0 or more']
+  Comment text [note: 'trainee sees this']
+  Status grade_status [default: 'Draft']
+  GradedBy int [ref: > Users.UserID]
+  ConfirmedBy int [ref: > Users.UserID]
+  UpdatedAt timestamp [default: `now()`]
+
+  indexes {
+    (AssignmentID, TraineeID) [pk]
+  }
+
+  Note: 'Submission, grade and comment'
+}
+
+Table Teams {
+  TeamID serial [pk]
+  AssignmentID int [not null, ref: > Assignments.AssignmentID]
+  TeamName varchar(100) [not null]
+  ReviewComment text
+  ReviewedBy int [ref: > Users.UserID]
+  ReviewedAt timestamp
+
+  indexes {
+    (AssignmentID, TeamName) [unique]
+  }
+
+  Note: 'Project teams, one final review'
+}
+
+Table TeamMembers {
+  TeamID int [ref: > Teams.TeamID]
+  TraineeID int [ref: > Users.UserID]
+
+  indexes {
+    (TeamID, TraineeID) [pk]
+  }
+
+  Note: 'Who is in which team'
+}
+
+Table Announcements {
+  AnnouncementID serial [pk]
+  AuthorID int [not null, ref: > Users.UserID]
+  Title varchar(150) [not null]
+  Body text [not null]
+  Audience announcement_audience [not null]
+  CohortID int [ref: > Cohorts.CohortID, note: 'cohort or track only']
+  TrackID int [ref: > Tracks.TrackID, note: 'track only']
+  IsPinned boolean [default: false]
+  PublishedAt timestamp [default: `now()`]
+
+  Note: 'Posts from the director or admin'
+}
+
+Table Companies {
+  CompanyID serial [pk]
+  CompanyName varchar(150) [unique, not null]
+  Description text
+  Field varchar(100)
+  Location varchar(100)
+  ContactName varchar(100) [not null]
+  ContactRole varchar(100)
+  ContactPhone varchar(30)
+  ContactEmail varchar(150)
+  CreatedBy int [not null, ref: > Users.UserID]
+  CreatedAt timestamp [default: `now()`]
+
+  Note: 'Company profiles'
+}
+
+Table HiringRequests {
+  HiringRequestID serial [pk]
+  CompanyID int [not null, ref: > Companies.CompanyID]
+  RoleTitle varchar(150) [not null]
+  DevelopersNeeded int [note: 'CHECK above 0']
+  Deadline date
+  JdFilePath varchar(255) [not null]
+  JdText text [note: 'read from the JD']
+  Status hiring_status [default: 'Open']
+  CreatedBy int [not null, ref: > Users.UserID]
+  CreatedAt timestamp [default: `now()`]
+
+  Note: 'A company asks for developers'
+}
+
+Table Matches {
+  MatchID serial [pk]
+  HiringRequestID int [not null, ref: > HiringRequests.HiringRequestID]
+  TraineeID int [not null, ref: > Users.UserID]
+  Source match_source [not null]
+  AiScore int [note: 'CHECK 0 to 100']
+  AiReason text
+  AddedBy int [ref: > Users.UserID, note: 'the lead trainer']
+  Status match_status [default: 'Suggested']
+  SentAt timestamp
+  AnsweredAt timestamp
+  CreatedAt timestamp [default: `now()`]
+
+  indexes {
+    (HiringRequestID, TraineeID) [unique]
+  }
+
+  Note: 'AI suggestions and lead picks'
+}
+
+Table Placements {
+  PlacementID serial [pk]
+  MatchID int [unique, ref: - Matches.MatchID, note: 'accepted match only']
+  StartDate date [not null]
+  EndDate date [note: 'CHECK not before StartDate']
+  Outcome placement_outcome [default: 'InInternship']
+  UpdatedAt timestamp [default: `now()`]
+
+  Note: 'An accepted match'
+}
