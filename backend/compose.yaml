@@ -1,5 +1,10 @@
 # Local PostgreSQL for development: docker compose up -d
 # Credentials come from .env (the same values the API uses)
+
+# our own project name: the Hospital project's folder is also called backend,
+# without this docker thinks both are the same project and replaces the other container
+name: digital-hub-platform
+
 services:
   postgres:
     image: postgres:17
@@ -13,7 +18,7 @@ services:
       TZ: Asia/Beirut
       PGTZ: Asia/Beirut
     ports:
-      - "${DB_PORT:-5432}:5432"
+      - "${DB_PORT:-5433}:5432"
     volumes:
       - digitalhub-data:/var/lib/postgresql/data
     healthcheck:
