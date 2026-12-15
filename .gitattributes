@@ -1,0 +1,10 @@
+# Same line endings (LF) for everyone, on Windows too
+* text=auto eol=lf
+
+# Binary files: never touch their bytes
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary

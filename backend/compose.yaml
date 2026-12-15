@@ -1,0 +1,26 @@
+# Local PostgreSQL for development: docker compose up -d
+# Credentials come from .env (the same values the API uses)
+services:
+  postgres:
+    image: postgres:17
+    container_name: digitalhub-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+      # our seeds use CURRENT_DATE, so the database has to run on Lebanon time, not UTC
+      TZ: Asia/Beirut
+      PGTZ: Asia/Beirut
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - digitalhub-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  digitalhub-data:
