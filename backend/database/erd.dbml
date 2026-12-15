@@ -17,6 +17,7 @@ Enum cohort_status {
 
 Enum staff_position {
   Lead
+  Instructor
   Assistant
 }
 
