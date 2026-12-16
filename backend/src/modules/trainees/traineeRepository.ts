@@ -95,16 +95,40 @@ export const traineeRepository = {
     return result.rows[0]?.enrollmentId ?? null
   },
 
-  async canRejoin(client: PoolClient, traineeId: number, cohortId: number): Promise<boolean> {
-    const result = await client.query<{ allowed: boolean }>(
+  async findCohortForEnrollment(
+    client: PoolClient,
+    cohortId: number,
+  ): Promise<{ status: string; startDate: string; endDate: string } | null> {
+    const result = await client.query<{ status: string; startDate: string; endDate: string }>(
+      `SELECT Status AS "status", StartDate::text AS "startDate", EndDate::text AS "endDate"
+       FROM Cohorts WHERE CohortID = $1`,
+      [cohortId],
+    )
+    return result.rows[0] ?? null
+  },
+
+  async hasDroppedEnrollment(client: PoolClient, traineeId: number): Promise<boolean> {
+    const result = await client.query<{ result: boolean }>(
       `SELECT EXISTS (
          SELECT 1 FROM Enrollments WHERE TraineeID = $1 AND Status = 'Dropped'
-       ) AND NOT EXISTS (
+       ) AS "result"`,
+      [traineeId],
+    )
+    return result.rows[0].result
+  },
+
+  async hasEnrollmentInCohort(
+    client: PoolClient,
+    traineeId: number,
+    cohortId: number,
+  ): Promise<boolean> {
+    const result = await client.query<{ result: boolean }>(
+      `SELECT EXISTS (
          SELECT 1 FROM Enrollments WHERE TraineeID = $1 AND CohortID = $2
-       ) AS allowed`,
+       ) AS "result"`,
       [traineeId, cohortId],
     )
-    return result.rows[0].allowed
+    return result.rows[0].result
   },
 
   async createUser(
@@ -153,35 +177,32 @@ export const traineeRepository = {
     return result.rows
   },
 
-  async getAttendanceRate(traineeId: number, cohortId: number): Promise<number | null> {
-    const result = await pool.query<{ rate: number | null }>(
-      `SELECT ${rateSql} AS rate FROM Enrollments e
-       WHERE e.TraineeID = $1 AND e.CohortID = $2`,
-      [traineeId, cohortId],
-    )
-    return result.rows[0]?.rate ?? null
-  },
-
   async findTrainees(
     query: ListTraineesQuery,
     trainerId: number | null,
   ): Promise<TraineeListItem[]> {
     const result = await pool.query<TraineeListItem>(
-      `SELECT u.UserID AS "userId", u.FullName AS "fullName", u.Email AS "email",
-              ${enrollmentColumns}, ${rateSql} AS "attendanceRate",
-              ARRAY(SELECT DISTINCT t.TrackName FROM CohortStaff cs
-                    JOIN Tracks t ON t.TrackID = cs.TrackID
-                    WHERE cs.CohortID = c.CohortID ORDER BY t.TrackName) AS "cohortTracks"
-       FROM Users u JOIN Enrollments e ON e.TraineeID = u.UserID
-       JOIN Cohorts c ON c.CohortID = e.CohortID
-       WHERE u.Role = 'Trainee'
-         AND ($1::int IS NULL OR e.CohortID = $1)
-         AND ($2::text IS NULL OR u.FullName ILIKE '%' || $2 || '%'
-              OR u.Email ILIKE '%' || $2 || '%')
-         AND ($3::int IS NULL OR EXISTS (
-           SELECT 1 FROM CohortStaff s WHERE s.CohortID = e.CohortID AND s.UserID = $3
-         ))
-       ORDER BY u.FullName, e.JoinedAt DESC, e.EnrollmentID DESC`,
+      `SELECT * FROM (
+         SELECT DISTINCT ON (u.UserID)
+                u.UserID AS "userId", u.FullName AS "fullName", u.Email AS "email",
+                ${enrollmentColumns}, ${rateSql} AS "attendanceRate",
+                ARRAY(SELECT DISTINCT t.TrackName FROM CohortStaff cs
+                      JOIN Tracks t ON t.TrackID = cs.TrackID
+                      WHERE cs.CohortID = c.CohortID ORDER BY t.TrackName) AS "cohortTracks"
+         FROM Users u JOIN Enrollments e ON e.TraineeID = u.UserID
+         JOIN Cohorts c ON c.CohortID = e.CohortID
+         WHERE u.Role = 'Trainee'
+           AND ($1::int IS NULL OR e.CohortID = $1)
+           AND ($2::text IS NULL OR u.FullName ILIKE '%' || $2 || '%'
+                OR u.Email ILIKE '%' || $2 || '%')
+           AND ($3::int IS NULL OR EXISTS (
+             SELECT 1 FROM CohortStaff s WHERE s.CohortID = e.CohortID AND s.UserID = $3
+           ))
+         ORDER BY u.UserID,
+                  (e.Status IN ('Enrolled', 'InTraining')) DESC,
+                  e.JoinedAt DESC, e.EnrollmentID DESC
+       ) trainees
+       ORDER BY "fullName"`,
       [query.cohortId ?? null, query.search ?? null, trainerId],
     )
     return result.rows
@@ -196,7 +217,7 @@ export const traineeRepository = {
       `UPDATE Enrollments
        SET Status = $2::enrollment_status,
            LeftAt = CASE WHEN $2::enrollment_status IN ('Dropped', 'Graduated')
-                         THEN CURRENT_DATE ELSE NULL END
+                         THEN GREATEST(CURRENT_DATE, JoinedAt) ELSE NULL END
        WHERE TraineeID = $1 AND Status IN ('Enrolled', 'InTraining')
        RETURNING EnrollmentID AS "enrollmentId"`,
       [traineeId, status],

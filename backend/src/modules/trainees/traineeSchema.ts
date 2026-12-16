@@ -5,7 +5,11 @@ export const createTraineeSchema = z
   .object({
     fullName: z.string().trim().min(1).max(100),
     email: emailSchema,
-    temporaryPassword: z.string().min(1),
+    temporaryPassword: z
+      .string()
+      .min(8, 'Use at least 8 characters.')
+      .refine((value) => value.trim().length > 0, 'The password cannot be only spaces.')
+      .refine((value) => Buffer.byteLength(value, 'utf8') <= 72, 'Use at most 72 characters.'),
     cohortId: z.number().int().positive(),
     joinedAt: dateSchema,
   })

@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { cohortRoutes } from './modules/cohorts/cohortRoutes'
 import { traineeRoutes } from './modules/trainees/traineeRoutes'
+
 export const routes: Router = Router()
 
 // One line per feature module, ex: routes.use(companyRoutes)

@@ -42,13 +42,19 @@ export const traineeService = {
     requireWriter(user)
     const input = parseInput(createTraineeSchema, body)
     const { fullName, email, temporaryPassword, cohortId, joinedAt } = input
-    if (!temporaryPassword.trim() || Buffer.byteLength(temporaryPassword, 'utf8') > 72) {
-      throw new HttpError(400, 'Provide a nonblank temporary password of at most 72 bytes.')
-    }
 
     // Hash before opening the transaction to keep the connection free.
     const passwordHash = await hash(temporaryPassword, 12)
     return withTransaction(async (client) => {
+      const cohort = await traineeRepository.findCohortForEnrollment(client, cohortId)
+      if (!cohort) throw new HttpError(404, 'Cohort not found.')
+      if (cohort.status === 'Closed') {
+        throw new HttpError(400, 'This cohort is closed. Choose an upcoming or running cohort.')
+      }
+      if (joinedAt < cohort.startDate || joinedAt > cohort.endDate) {
+        throw new HttpError(400, 'The joining date must be between the cohort start and end dates.')
+      }
+
       const existing = await traineeRepository.findUserByEmail(client, email)
       let userId: number
 
@@ -61,8 +67,11 @@ export const traineeService = {
         if (activeId !== null) {
           throw new HttpError(409, 'This trainee is already in an active cohort.')
         }
-        if (!(await traineeRepository.canRejoin(client, userId, cohortId))) {
+        if (!(await traineeRepository.hasDroppedEnrollment(client, userId))) {
           throw new HttpError(409, 'This email is already used.')
+        }
+        if (await traineeRepository.hasEnrollmentInCohort(client, userId, cohortId)) {
+          throw new HttpError(409, 'This trainee was already in this cohort.')
         }
         // Keep the original account, password, profile and enrollment history.
       } else {
