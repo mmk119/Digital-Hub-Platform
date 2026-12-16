@@ -2,5 +2,6 @@
 // Any call without a handler here goes to the real API.
 
 import { cohortHandlers } from './cohorts'
+import { traineeHandlers } from './trainees'
 
-export const handlers = [...cohortHandlers]
+export const handlers = [...cohortHandlers, ...traineeHandlers]
