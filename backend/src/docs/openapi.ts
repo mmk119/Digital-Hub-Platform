@@ -1,0 +1,53 @@
+// The Swagger (OpenAPI) description of the whole API, shown at http://localhost:3000/api/docs
+// Each module describes its routes in its own xDocs.ts file, and this file puts them together.
+
+import { securitySchemes, sharedParameters, sharedResponses, sharedSchemas } from './components'
+import { trackPaths, trackSchemas } from './cohortDocs'
+
+export const openApiDocument = {
+  openapi: '3.0.3',
+  info: {
+    title: 'Digital-Hub Platform API',
+    version: '1.0.0',
+    description:
+      'Express, TypeScript and PostgreSQL. Until real sign in lands, click Authorize and put a seed ' +
+      'UserID in X-Dev-User-Id (1 is Joseph Atallah, the director).',
+  },
+  // Relative, so "Try it out" calls the same server that shows this page
+  servers: [{ url: '/api' }],
+  tags: [
+    { name: 'Health', description: 'Is the API and the database up' },
+    { name: 'Tracks', description: 'Full stack, Mobile development, English, Life skills' },
+  ],
+  security: [{ devUser: [] }],
+  paths: {
+    '/health': {
+      get: {
+        tags: ['Health'],
+        summary: 'Check the API and the database',
+        security: [],
+        responses: {
+          200: {
+            description: 'Everything is up',
+            content: {
+              'application/json': {
+                example: {
+                  status: 'ok',
+                  database: 'connected',
+                  time: '2026-12-16 09:00:00.123456+02',
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    ...trackPaths,
+  },
+  components: {
+    securitySchemes,
+    schemas: { ...sharedSchemas, ...trackSchemas },
+    parameters: sharedParameters,
+    responses: sharedResponses,
+  },
+}
