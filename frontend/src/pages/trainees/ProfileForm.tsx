@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { api, errorMessage } from '../../api/client'
+import { Button } from '../../components'
 import type { MyProfile, ProfileFields } from './myProfileTypes'
 
 const field =
@@ -42,7 +43,7 @@ export function ProfileForm({ profile }: { profile: MyProfile }) {
   }
 
   return (
-    <form id="my-profile-form" onSubmit={save}>
+    <form onSubmit={save}>
       <fieldset disabled={saving} className="min-w-0 space-y-5 text-sm font-semibold">
         <div>
           <p>Skills</p>
@@ -76,6 +77,7 @@ export function ProfileForm({ profile }: { profile: MyProfile }) {
             <input
               aria-label="Skills"
               className={field}
+              maxLength={500}
               value={values.skills ?? ''}
               aria-describedby="skills-help"
               onChange={(event) => edit('skills', event.target.value)}
@@ -117,6 +119,7 @@ export function ProfileForm({ profile }: { profile: MyProfile }) {
           <textarea
             rows={5}
             className={field}
+            maxLength={1000}
             value={values.bio ?? ''}
             onChange={(event) => edit('bio', event.target.value)}
           />
@@ -127,7 +130,9 @@ export function ProfileForm({ profile }: { profile: MyProfile }) {
           </p>
         )}
         <div className="flex flex-wrap items-center gap-3">
-          {saving && <p role="status">Saving profile…</p>}
+          <Button type="submit" loading={saving}>
+            Save profile
+          </Button>
           {saved && (
             <p role="status" className="text-ok">
               Profile saved.
