@@ -1,11 +1,12 @@
-// Day 1 stub so every module can be built and tested before real sign in.
-// SCRUM-24 (Day 2) replaces requireAuth with the JWT cookie check; requireRole stays the same.
+// Who is calling: requireAuth reads the access token cookie, requireRole checks the role.
+// Tests and Postman can still send X-Dev-User-Id when ALLOW_DEV_USER_HEADER=true (never in production).
 
-import type { RequestHandler } from 'express'
+import type { Request, RequestHandler } from 'express'
 import { parseId } from '../common/schemas'
-import { isProduction } from '../config/env'
+import { env } from '../config/env'
 import { pool } from '../db/database'
 import { HttpError } from '../errors/HttpError'
+import { readAccessCookie, readAccessToken } from '../modules/auth/authTokens'
 
 // The same 5 values as the user_role type in the database
 export type UserRole = 'Director' | 'Admin' | 'Trainer' | 'EmploymentOfficer' | 'Trainee'
@@ -18,20 +19,32 @@ export interface AuthUser {
 // The development header that says which seed user is calling, ex: X-Dev-User-Id: 3
 export const DEV_USER_HEADER = 'X-Dev-User-Id'
 
-export const requireAuth: RequestHandler = async (req, _res, next): Promise<void> => {
-  // The stub never works in production
-  if (isProduction) {
-    throw new HttpError(401, 'Authentication required.')
+// The user id from the cookie, or from the dev header when it is allowed
+function findCallerId(req: Request): number | null {
+  const token = readAccessCookie(req)
+
+  // An expired cookie gives 401, so the frontend refreshes it instead of using the header
+  if (token) {
+    return readAccessToken(token)
   }
 
   const header = req.get(DEV_USER_HEADER)
 
-  if (!header) {
+  if (env.allowDevUserHeader && header) {
+    return parseId(header, DEV_USER_HEADER)
+  }
+
+  return null
+}
+
+export const requireAuth: RequestHandler = async (req, _res, next): Promise<void> => {
+  const userId = findCallerId(req)
+
+  if (!userId) {
     throw new HttpError(401, 'Authentication required.')
   }
 
-  const userId = parseId(header, DEV_USER_HEADER)
-
+  // Checked on every call, so turning an account off works right away
   const result = await pool.query<AuthUser & { isActive: boolean }>(
     `SELECT UserID AS "id", Role AS "role", IsActive AS "isActive"
      FROM Users WHERE UserID = $1`,

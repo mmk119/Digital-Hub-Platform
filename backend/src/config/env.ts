@@ -12,6 +12,17 @@ function readEnv(name: string): string {
   return value
 }
 
+// Secrets must be long, so nobody can guess them
+function readSecret(name: string): string {
+  const value = readEnv(name)
+
+  if (value.length < 32) {
+    throw new Error(`${name} must be at least 32 characters long.`)
+  }
+
+  return value
+}
+
 function readPort(name: string, fallback: number): number {
   const port = Number(process.env[name] ?? fallback)
 
@@ -22,9 +33,13 @@ function readPort(name: string, fallback: number): number {
   return port
 }
 
+const nodeEnv = process.env.NODE_ENV ?? 'development'
+
+export const isProduction = nodeEnv === 'production'
+
 export const env = {
   // Application
-  nodeEnv: process.env.NODE_ENV ?? 'development',
+  nodeEnv,
   port: readPort('PORT', 3000),
 
   // PostgreSQL (the same values docker compose uses)
@@ -41,6 +56,10 @@ export const env = {
 
   // Where uploaded CVs and JDs are saved, relative to the backend folder
   uploadDir: process.env.UPLOAD_DIR ?? 'uploads',
-}
 
-export const isProduction = env.nodeEnv === 'production'
+  // Signs the 15 minute access token
+  jwtAccessSecret: readSecret('JWT_ACCESS_SECRET'),
+
+  // The X-Dev-User-Id header for tests and Postman, never in production
+  allowDevUserHeader: !isProduction && process.env.ALLOW_DEV_USER_HEADER === 'true',
+}

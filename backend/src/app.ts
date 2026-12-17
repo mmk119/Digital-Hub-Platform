@@ -3,7 +3,7 @@ import cors from 'cors'
 import express, { type Express } from 'express'
 import helmet from 'helmet'
 import swaggerUi from 'swagger-ui-express'
-import { env, isProduction } from './config/env'
+import { env } from './config/env'
 import { pool } from './db/database'
 import { openApiDocument } from './docs/openapi'
 import { DEV_USER_HEADER } from './middleware/auth'
@@ -22,8 +22,8 @@ app.use(
     origin: env.clientUrl,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-    // The dev user header is only accepted outside production
-    allowedHeaders: isProduction ? ['Content-Type'] : ['Content-Type', DEV_USER_HEADER],
+    // The dev user header is only accepted when .env allows it
+    allowedHeaders: env.allowDevUserHeader ? ['Content-Type', DEV_USER_HEADER] : ['Content-Type'],
   }),
 )
 app.use(express.json({ limit: '50kb' }))
