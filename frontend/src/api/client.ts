@@ -36,13 +36,6 @@ const FALLBACK_MESSAGES: Record<number, string> = {
 const SERVER_ERROR = 'Something went wrong on our side. Try again in a moment.'
 const NETWORK_ERROR = "We couldn't reach the server. Check your connection and try again."
 
-// Development only, until real sign in (SCRUM-24): which seed user the API should see
-let devUserId: number | null = null
-
-export function setDevUserId(userId: number | null): void {
-  devUserId = userId
-}
-
 // The auth provider sets this to send people back to the sign in page
 let onUnauthorized: (() => void) | null = null
 
@@ -80,10 +73,6 @@ function buildInit(method: string, options: RequestOptions): RequestInit {
     body = JSON.stringify(options.body)
   }
 
-  if (import.meta.env.DEV && devUserId !== null) {
-    headers.set('X-Dev-User-Id', String(devUserId))
-  }
-
   return { method, headers, body, credentials: 'include', signal: options.signal }
 }
 
@@ -107,17 +96,23 @@ async function toApiError(response: Response): Promise<ApiError> {
 }
 
 // Several calls can get a 401 at the same time; they all wait for one refresh
-let refreshing: Promise<boolean> | null = null
+let refreshing: Promise<void> | null = null
 
-function refreshSignIn(): Promise<boolean> {
+// The access cookie lasts 15 minutes; this asks the server for a new pair of cookies
+function refreshSignIn(): Promise<void> {
   refreshing ??= fetch(buildUrl('/auth/refresh'), buildInit('POST', {}))
-    .then((response) => response.ok)
-    .catch(() => false)
+    .then(() => undefined)
+    .catch(() => undefined)
     .finally(() => {
       refreshing = null
     })
 
   return refreshing
+}
+
+// Sign in, refresh and sign out answer 401 for a reason a refresh can't fix
+function canRefresh(path: string): boolean {
+  return !['/auth/login', '/auth/refresh', '/auth/logout'].includes(path)
 }
 
 async function send(method: string, path: string, options: RequestOptions = {}): Promise<Response> {
@@ -127,8 +122,9 @@ async function send(method: string, path: string, options: RequestOptions = {}):
   try {
     response = await fetch(url, buildInit(method, options))
 
-    // The access cookie lasts 15 minutes: refresh it once, then repeat the same call
-    if (response.status === 401 && !path.startsWith('/auth/') && (await refreshSignIn())) {
+    // Refresh, then repeat once, even if our refresh failed: another tab may have just refreshed
+    if (response.status === 401 && canRefresh(path)) {
+      await refreshSignIn()
       response = await fetch(url, buildInit(method, options))
     }
   } catch (error) {
@@ -139,7 +135,7 @@ async function send(method: string, path: string, options: RequestOptions = {}):
   }
 
   if (!response.ok) {
-    if (response.status === 401 && !path.startsWith('/auth/')) {
+    if (response.status === 401 && canRefresh(path)) {
       onUnauthorized?.()
     }
     throw await toApiError(response)
