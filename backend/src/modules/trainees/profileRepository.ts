@@ -1,3 +1,4 @@
+// Trainees module: Reads and updates profile and CV data.
 import type { PoolClient } from 'pg'
 import { pool } from '../../db/database'
 import type { ProfileInput } from './profileSchema'
@@ -32,7 +33,7 @@ export const profileRepository = {
     )
   },
 
-  async cv(id: number, trainerId: number | null, client?: PoolClient) {
+  async findCvPath(id: number, trainerId: number | null, client?: PoolClient) {
     const db = client ?? pool
     const result = await db.query<{ path: string | null }>(
       `SELECT p.CvFilePath AS "path" FROM TraineeProfiles p

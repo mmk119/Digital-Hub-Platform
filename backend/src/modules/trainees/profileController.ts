@@ -1,3 +1,4 @@
+// Trainees module: Handles profile requests and private CV transfers.
 import type { Request, Response } from 'express'
 import { parseId } from '../../common/schemas'
 import { HttpError } from '../../errors/HttpError'

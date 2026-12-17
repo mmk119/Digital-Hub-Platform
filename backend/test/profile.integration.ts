@@ -1,3 +1,4 @@
+// Trainees module: Tests profile updates and private CV uploads.
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { access, readFile } from 'node:fs/promises'
@@ -76,6 +77,10 @@ test('A trainee can save and reload profile fields', async () => {
       body: JSON.stringify(body),
     })
   assert.equal((await put({ ...fields, userId: 10 })).status, 400)
+  const limits = { ...fields, bio: 'a'.repeat(1000), skills: 'b'.repeat(500) }
+  assert.equal((await put(limits)).status, 200)
+  assert.equal((await put({ ...fields, bio: limits.bio + 'a' })).status, 400)
+  assert.equal((await put({ ...fields, skills: limits.skills + 'b' })).status, 400)
   assert.equal((await put(fields)).status, 200)
   const response = await request('/me/profile')
   const { data } = JSON.parse(await response.text())

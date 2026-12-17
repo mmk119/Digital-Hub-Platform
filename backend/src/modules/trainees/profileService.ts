@@ -1,3 +1,4 @@
+// Trainees module: Applies profile and CV access rules.
 import { basename } from 'node:path'
 import type { PoolClient } from 'pg'
 import { parseInput } from '../../common/schemas'
@@ -18,7 +19,7 @@ async function get(id: number, client?: PoolClient) {
   return { ...data, warning: unreadable ? warning : null }
 }
 
-function scope(user: AuthUser, id: number) {
+function trainerFilter(user: AuthUser, id: number) {
   if (user.role === 'Trainee' && user.id !== id) throw new HttpError(404, 'CV not found.')
   return user.role === 'Trainer' ? user.id : null
 }
@@ -40,15 +41,15 @@ export const profileService = {
   },
 
   async upload(user: AuthUser, id: number, file?: Express.Multer.File) {
-    const trainer = scope(user, id)
+    const trainer = trainerFilter(user, id)
     const pdf = requirePdf(file)
-    if (!(await repo.cv(id, trainer))) throw new HttpError(404, 'Trainee not found.')
+    if (!(await repo.findCvPath(id, trainer))) throw new HttpError(404, 'Trainee not found.')
     const text = await readPdfText(pdf.buffer)
     const path = await savePdf(pdf, 'cvs')
     let previous: string | null
     try {
       previous = await withTransaction(async (client) => {
-        const current = await repo.cv(id, trainer, client)
+        const current = await repo.findCvPath(id, trainer, client)
         if (!current) throw new HttpError(404, 'Trainee not found.')
         await repo.replace(client, id, path, text)
         return current.path
@@ -63,7 +64,7 @@ export const profileService = {
   },
 
   async download(user: AuthUser, id: number) {
-    const row = await repo.cv(id, scope(user, id))
+    const row = await repo.findCvPath(id, trainerFilter(user, id))
     if (!row?.path || !/^cvs\/[^/\\]+\.pdf$/i.test(row.path))
       throw new HttpError(404, 'CV not found.')
     return row.path

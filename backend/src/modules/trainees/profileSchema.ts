@@ -1,3 +1,4 @@
+// Trainees module: Validates editable profile fields.
 import { z } from 'zod'
 import { phoneSchema } from '../../common/schemas'
 
@@ -16,8 +17,8 @@ export const profileSchema = z.strictObject({
       .regex(/^https:\/\/github\.com\/[\w-]+\/?$/i, 'Enter a GitHub profile URL.')
       .nullable(),
   ),
-  bio: optionalText,
-  skills: optionalText,
+  bio: optionalText.pipe(z.string().max(1000).nullable()),
+  skills: optionalText.pipe(z.string().max(500).nullable()),
 })
 
 export type ProfileInput = z.infer<typeof profileSchema>

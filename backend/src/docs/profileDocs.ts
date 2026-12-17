@@ -1,3 +1,4 @@
+// Trainees module: Documents profile and CV endpoints.
 const tags = ['Trainees']
 const parameters = [{ $ref: '#/components/parameters/Id' }]
 const errors = {
@@ -52,7 +53,11 @@ export const profilePaths = {
             schema: {
               type: 'object',
               required: Object.keys(fields),
-              properties: fields,
+              properties: {
+                ...fields,
+                bio: { ...text, maxLength: 1000 },
+                skills: { ...text, maxLength: 500 },
+              },
               additionalProperties: false,
             },
           },
