@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import { app } from '../src/app'
 import { pool } from '../src/db/database'
+import { hashRefreshToken } from '../src/modules/auth/authTokens'
 import { listen } from './helpers'
 
 let baseUrl: string
@@ -10,11 +11,17 @@ let close: () => Promise<void>
 
 const PASSWORD = 'Password123!'
 
+// Every refresh token these tests get, so after() can delete their rows
+const createdTokens: string[] = []
+
 before(async () => {
   ;({ baseUrl, close } = await listen(app))
 })
 
 after(async () => {
+  await pool.query('DELETE FROM RefreshTokens WHERE TokenHash = ANY($1)', [
+    createdTokens.map(hashRefreshToken),
+  ])
   await close()
   await pool.end()
 })
@@ -35,6 +42,10 @@ function cookiesOf(response: Response): Record<string, string> {
     const [pair] = line.split(';')
     const [name, value] = pair.split('=')
     cookies[name] = value
+
+    if (name === 'refreshToken' && value) {
+      createdTokens.push(value)
+    }
   }
 
   return cookies
@@ -67,6 +78,7 @@ test('Each seed role signs in and gets its own user back', async () => {
   for (const person of people) {
     const response = await post('/auth/login', { email: person.email, password: PASSWORD })
     const body = await response.json()
+    cookiesOf(response)
 
     assert.equal(response.status, 200, person.email)
     assert.equal(body.data.role, person.role)
@@ -82,6 +94,7 @@ test('Login sets two httpOnly cookies and the email is not case sensitive', asyn
     password: PASSWORD,
   })
   await response.text()
+  cookiesOf(response)
   const lines = response.headers.getSetCookie()
 
   assert.equal(response.status, 200)
@@ -180,8 +193,14 @@ test('Refresh gives a new pair and the old refresh token never works again', asy
   assert.equal(reused.status, 401)
   await reused.text()
 
-  // The failed refresh also clears both cookies
-  assert.deepEqual(cookiesOf(reused), { accessToken: '', refreshToken: '' })
+  // A failed refresh leaves the cookies alone, so another tab that just refreshed stays signed in
+  assert.deepEqual(cookiesOf(reused), {})
+
+  const newPair = await fetch(`${baseUrl}/api/auth/me`, {
+    headers: { Cookie: cookieHeader(second) },
+  })
+  assert.equal(newPair.status, 200)
+  await newPair.text()
 })
 
 test('Refresh without a cookie gets 401', async () => {

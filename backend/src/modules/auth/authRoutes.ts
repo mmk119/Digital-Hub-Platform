@@ -23,7 +23,7 @@ function limitTries(limit: number, skipSuccessfulRequests: boolean) {
   })
 }
 
-// 10 failed sign ins, but a person who types the right password is never blocked
+// Only failed sign ins count, but after 10 the address is blocked, even with the right password
 const loginLimit = limitTries(10, true)
 const refreshLimit = limitTries(100, false)
 

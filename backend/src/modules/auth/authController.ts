@@ -17,9 +17,8 @@ export const authController = {
   async refresh(req: Request, res: Response): Promise<void> {
     const result = await authService.refresh(readRefreshCookie(req))
 
-    // A missing, used, expired or revoked token: remove the cookies so the browser stops trying
+    // Cookies stay: another tab may have just refreshed them, and clearing them would sign it out
     if (!result) {
-      clearSignInCookies(res)
       throw new HttpError(401, 'Please sign in again.')
     }
 
