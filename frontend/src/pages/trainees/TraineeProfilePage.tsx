@@ -1,24 +1,60 @@
 import { Link, useParams } from 'react-router'
-import { api } from '../../api/client'
+import { api, ApiError } from '../../api/client'
 import { EmptyState, ErrorState, LoadingRows, StatusPill } from '../../components'
 import { useApi } from '../../hooks/useApi'
 import { ProfileDetails } from './ProfileDetails'
 import type { TraineeProfile } from './types'
 
+const dateFormat = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+function enrollmentDates(joinedAt: string, leftAt: string | null) {
+  const start = new Date(joinedAt)
+  if (!leftAt) return `${dateFormat.format(start)} to now`
+  const end = new Date(leftAt)
+  const joined = start.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: start.getUTCFullYear() === end.getUTCFullYear() ? undefined : 'numeric',
+    timeZone: 'UTC',
+  })
+  return `${joined} to ${dateFormat.format(end)}`
+}
+
 export default function TraineeProfilePage() {
   const { traineeId } = useParams()
   const profile = useApi(
-    (signal) =>
-      api.get<{ data: TraineeProfile }>(`/trainees/${encodeURIComponent(traineeId ?? '')}`, {
-        signal,
-      }),
+    async (signal) => {
+      try {
+        const path = `/trainees/${encodeURIComponent(traineeId ?? '')}`
+        return await api.get<{ data: TraineeProfile }>(path, { signal })
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return null
+        throw error
+      }
+    },
     [traineeId],
   )
 
   if (profile.loading) return <LoadingRows label="Loading trainee profile" />
   if (profile.error) return <ErrorState message={profile.error} onRetry={profile.reload} />
   const trainee = profile.data?.data
-  if (!trainee) return <EmptyState title="Trainee not found" />
+  if (!trainee) {
+    return (
+      <EmptyState
+        title="Trainee not found"
+        action={
+          <Link to="/cohorts" className="text-brand underline focus-visible:outline-2">
+            Back to cohorts
+          </Link>
+        }
+      />
+    )
+  }
 
   const { fullName, enrollmentHistory } = trainee
   const current =
@@ -50,7 +86,7 @@ export default function TraineeProfilePage() {
         {current && ' / '}
         <span aria-current="page">{fullName}</span>
       </nav>
-      <header className="grid gap-6 rounded-2xl border border-line bg-paper p-4 sm:p-6 lg:grid-cols-[1fr_18rem]">
+      <header className="grid gap-6 rounded-2xl border border-line bg-paper p-4 sm:p-6 lg:grid-cols-[1fr_20rem]">
         <div className="flex min-w-0 flex-wrap items-start gap-5 sm:flex-nowrap">
           <span
             aria-hidden="true"
@@ -59,7 +95,7 @@ export default function TraineeProfilePage() {
             {initials.toUpperCase()}
           </span>
           <div className="min-w-0 space-y-2">
-            <h1 className="text-2xl font-bold text-heading sm:text-[26px]">{fullName}</h1>
+            <h2 className="text-2xl font-bold text-heading sm:text-[26px]">{fullName}</h2>
             {current && (
               <div className="flex flex-wrap items-center gap-2 text-muted">
                 Cohort {current.cohortNumber} · <StatusPill status={current.status} />
@@ -90,7 +126,12 @@ export default function TraineeProfilePage() {
                 key={item.enrollmentId}
                 className="flex flex-wrap items-center justify-between gap-2"
               >
-                Cohort {item.cohortNumber}
+                <div>
+                  Cohort {item.cohortNumber}
+                  <p className="text-sm text-muted">
+                    {enrollmentDates(item.joinedAt, item.leftAt)}
+                  </p>
+                </div>
                 <StatusPill status={item.status} />
               </li>
             ))}
