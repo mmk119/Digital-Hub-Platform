@@ -4,6 +4,7 @@
 import { authPaths, authSchemas, authSecuritySchemes } from './authDocs'
 import { securitySchemes, sharedParameters, sharedResponses, sharedSchemas } from './components'
 import { trackPaths, trackSchemas } from './cohortDocs'
+import { profilePaths } from './profileDocs'
 import { traineePaths } from './traineeDocs'
 
 export const openApiDocument = {
@@ -50,6 +51,7 @@ export const openApiDocument = {
     ...authPaths,
     ...trackPaths,
     ...traineePaths,
+    ...profilePaths,
   },
   components: {
     securitySchemes: { ...authSecuritySchemes, ...securitySchemes },
