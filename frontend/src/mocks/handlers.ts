@@ -3,6 +3,12 @@
 
 import { authHandlers } from './auth'
 import { cohortHandlers } from './cohorts'
+import { myProfileHandlers } from './myProfile'
 import { traineeHandlers } from './trainees'
 
-export const handlers = [...authHandlers, ...cohortHandlers, ...traineeHandlers]
+export const handlers = [
+  ...authHandlers,
+  ...cohortHandlers,
+  ...traineeHandlers,
+  ...myProfileHandlers,
+]
