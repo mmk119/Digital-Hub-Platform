@@ -7,7 +7,13 @@ import { AuthContext } from '../../auth/AuthContext'
 import { server } from '../../mocks/server'
 import MyProfilePage from './MyProfilePage'
 
-const user = { userId: 12, fullName: 'Demo Trainee', role: 'Trainee' as const }
+const user = {
+  userId: 12,
+  fullName: 'Demo Trainee',
+  email: 'demo@example.test',
+  role: 'Trainee' as const,
+  isLead: false,
+}
 const profile = {
   ...user,
   email: 'demo@example.test',
@@ -22,7 +28,8 @@ const profile = {
 function showProfile() {
   server.use(http.get('*/api/me/profile', () => HttpResponse.json({ data: profile })))
   render(
-    <AuthContext.Provider value={{ user, switchDevUser: vi.fn(), signOut: vi.fn() }}>
+    <AuthContext.Provider value={{ user, signIn: vi.fn(), signOut: vi.fn() }}>
+      {' '}
       <MyProfilePage />
     </AuthContext.Provider>,
   )

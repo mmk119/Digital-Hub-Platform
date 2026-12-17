@@ -2,14 +2,14 @@
 
 export type Role = 'Director' | 'Admin' | 'Trainer' | 'EmploymentOfficer' | 'Trainee'
 
+// The signed in person, as GET /api/auth/me returns it
 export interface AuthUser {
   userId: number
   fullName: string
+  email: string
   role: Role
-  // A trainer who is Lead in CohortStaff can run AI matching
-  isLead?: boolean
-  // The line under the name in the sidebar, ex: "Lead trainer"
-  subtitle?: string
+  // A trainer who is Lead in a cohort that isn't closed can run AI matching
+  isLead: boolean
 }
 
 export const ROLE_LABELS: Record<Role, string> = {
@@ -27,6 +27,11 @@ export const HOME_PATHS: Record<Role, string> = {
   Trainer: '/attendance',
   EmploymentOfficer: '/hiring-requests',
   Trainee: '/home',
+}
+
+// The line under the name in the sidebar, ex: "Lead trainer"
+export function roleLabel(user: AuthUser): string {
+  return user.role === 'Trainer' && user.isLead ? 'Lead trainer' : ROLE_LABELS[user.role]
 }
 
 export const STAFF_ROLES: Role[] = ['Director', 'Admin', 'Trainer', 'EmploymentOfficer']
