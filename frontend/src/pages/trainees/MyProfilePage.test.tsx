@@ -59,7 +59,9 @@ it('shows the saved CV and scan warning without clearing unsaved edits', async (
     data: { cvFileName: 'saved.pdf', warning },
   })
   showProfile()
-  expect(await screen.findByText('previous.pdf')).toBeInTheDocument()
+  expect(await screen.findByText('Your CV (PDF)')).toBeInTheDocument()
+  // The random name the server gave the file is never shown
+  expect(screen.queryByText('previous.pdf')).toBeNull()
   await browser.type(screen.getByLabelText('Bio'), 'Draft')
   const file = new File(['%PDF-1.4'], 'scan.pdf', { type: 'application/pdf' })
   await browser.upload(screen.getByLabelText('CV file'), file)
@@ -70,7 +72,8 @@ it('shows the saved CV and scan warning without clearing unsaved edits', async (
   expect(url).toBe('/me/cv')
   expect(body).toBeInstanceOf(FormData)
   expect((body as FormData).get('cv')).toBe(file)
-  expect(screen.getByText('saved.pdf')).toBeInTheDocument()
+  expect(screen.getByText('CV saved.')).toBeInTheDocument()
+  expect(screen.queryByText('saved.pdf')).toBeNull()
   expect(screen.getByLabelText('Bio')).toHaveValue('Draft')
 })
 
@@ -83,4 +86,13 @@ it('edits skills and displays each skill once', async () => {
   expect(screen.getByText('Git')).toBeInTheDocument()
   await browser.click(screen.getByRole('button', { name: 'Hide editor' }))
   expect(screen.queryByRole('textbox', { name: 'Skills' })).toBeNull()
+})
+
+it('stops bio and skills at the backend limits', async () => {
+  showProfile()
+  expect(await screen.findByLabelText('Bio')).toHaveAttribute('maxLength', '1000')
+  expect(screen.getByRole('textbox', { name: 'Skills', hidden: true })).toHaveAttribute(
+    'maxLength',
+    '500',
+  )
 })

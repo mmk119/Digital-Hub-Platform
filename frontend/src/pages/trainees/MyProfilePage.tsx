@@ -1,6 +1,6 @@
 import { api } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
-import { Button, EmptyState, ErrorState, LoadingRows } from '../../components'
+import { EmptyState, ErrorState, LoadingRows } from '../../components'
 import { useApi } from '../../hooks/useApi'
 import { CvUpload } from './CvUpload'
 import { ProfileForm } from './ProfileForm'
@@ -37,15 +37,11 @@ export default function MyProfilePage() {
           {initials}
         </span>
         <div className="min-w-0 [overflow-wrap:anywhere]">
-          <h2 className="text-xl font-bold text-heading">My profile</h2>
-          <p className="text-sm text-muted">{profile.fullName}</p>
+          <h2 className="text-xl font-bold text-heading">{profile.fullName}</h2>
         </div>
       </header>
       <ProfileForm profile={profile} />
       <CvUpload initial={profile} userId={profile.userId} />
-      <Button type="submit" form="my-profile-form">
-        Save profile
-      </Button>
     </section>
   )
 }

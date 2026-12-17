@@ -64,7 +64,7 @@ export function CvUpload({ initial, userId }: { initial: CvInfo; userId: number 
           <span aria-hidden="true" className="shrink-0">
             <FileIcon />
           </span>
-          <span className="min-w-0 flex-1 font-semibold">{current.cvFileName}</span>
+          <span className="min-w-0 flex-1 font-semibold">Your CV (PDF)</span>
           <button
             type="button"
             onClick={openCv}
@@ -78,11 +78,7 @@ export function CvUpload({ initial, userId }: { initial: CvInfo; userId: number 
       {preview && (
         <SidePanel open title="My CV" onClose={() => setPreview(null)}>
           <iframe title="CV preview" className="h-[65vh] w-full" src={preview} />
-          <a
-            href={preview}
-            download={current.cvFileName ?? 'CV.pdf'}
-            className="text-brand underline"
-          >
+          <a href={preview} download="My CV.pdf" className="text-brand underline">
             Download CV
           </a>
         </SidePanel>
@@ -109,7 +105,7 @@ export function CvUpload({ initial, userId }: { initial: CvInfo; userId: number 
         </p>
       )}
       {file && current.cvFileName && (
-        <p className="text-sm text-muted">This will replace {current.cvFileName}.</p>
+        <p className="text-sm text-muted">This will replace your current CV.</p>
       )}
       {file && (
         <Button onClick={upload} disabled={opening} loading={busy}>
