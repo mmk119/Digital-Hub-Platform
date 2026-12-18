@@ -1,6 +1,7 @@
 // The Swagger (OpenAPI) description of the whole API, shown at http://localhost:3000/api/docs
 // Each module describes its routes in its own xDocs.ts file, and this file puts them together.
 
+import { attendancePaths } from './attendanceDocs'
 import { authPaths, authSchemas, authSecuritySchemes } from './authDocs'
 import { securitySchemes, sharedParameters, sharedResponses, sharedSchemas } from './components'
 import { trackPaths, trackSchemas } from './cohortDocs'
@@ -49,6 +50,7 @@ export const openApiDocument = {
       },
     },
     ...authPaths,
+    ...attendancePaths,
     ...trackPaths,
     ...traineePaths,
     ...profilePaths,
