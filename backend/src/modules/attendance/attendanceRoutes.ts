@@ -1,38 +1,26 @@
-// Attendance module: all routes require a trainer assigned to the cohort.
+// Attendance module routes: only trainers of the cohort take its attendance.
+// requireCohortStaff answers 404 for another trainer's cohort, like the other modules.
+
 import { Router } from 'express'
-import { dateSchema, parseId, parseInput } from '../../common/schemas'
+import { requireCohortStaff } from '../../middleware/access'
 import { requireAuth, requireRole } from '../../middleware/auth'
-import { assignedCohorts } from './attendanceRepository'
-import { attendanceSchema } from './attendanceSchema'
-import { getDay, saveDay } from './attendanceService'
+import { attendanceController } from './attendanceController'
 
 export const attendanceRoutes: Router = Router()
+
 const trainer = [requireAuth, requireRole('Trainer')]
 
-attendanceRoutes.get('/me/attendance-cohorts', ...trainer, async (req, res) => {
-  res.json({ data: await assignedCohorts(req.user!.id) })
-})
-attendanceRoutes.get('/cohorts/:id/attendance-days/:date', ...trainer, async (req, res) => {
-  const data = await getDay(
-    req.user!.id,
-    parseId(req.params.id),
-    parseInput(dateSchema, req.params.date),
-  )
-  res.json({ data })
-})
-attendanceRoutes.post('/cohorts/:id/attendance-days', ...trainer, async (req, res) => {
-  const data = await saveDay(
-    req.user!.id,
-    { cohortId: parseId(req.params.id) },
-    parseInput(attendanceSchema, req.body),
-  )
-  res.status(201).json({ data })
-})
-attendanceRoutes.put('/attendance-days/:dayId', ...trainer, async (req, res) => {
-  const data = await saveDay(
-    req.user!.id,
-    { dayId: parseId(req.params.dayId) },
-    parseInput(attendanceSchema, req.body),
-  )
-  res.json({ data })
-})
+attendanceRoutes.get('/me/attendance-cohorts', ...trainer, attendanceController.listMyCohorts)
+attendanceRoutes.get(
+  '/cohorts/:id/attendance-days/:date',
+  ...trainer,
+  requireCohortStaff(),
+  attendanceController.getDay,
+)
+attendanceRoutes.post(
+  '/cohorts/:id/attendance-days',
+  ...trainer,
+  requireCohortStaff(),
+  attendanceController.createDay,
+)
+attendanceRoutes.put('/attendance-days/:dayId', ...trainer, attendanceController.correctDay)

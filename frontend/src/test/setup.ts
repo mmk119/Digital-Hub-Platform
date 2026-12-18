@@ -3,6 +3,7 @@ import { cleanup } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 import { mockSignIn } from '../mocks/auth'
 import { server } from '../mocks/server'
+import { resetMockStaff } from '../mocks/staff'
 
 // Every test talks to the fake API; a call with no handler fails the test
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
@@ -10,6 +11,7 @@ afterEach(() => {
   cleanup()
   server.resetHandlers()
   mockSignIn(null)
+  resetMockStaff()
   window.localStorage.clear()
 })
 afterAll(() => server.close())

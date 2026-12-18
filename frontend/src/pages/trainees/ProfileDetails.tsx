@@ -130,7 +130,8 @@ export function ProfileDetails({ trainee }: { trainee: TraineeProfile }) {
         {trainee.cvFileName ? (
           <section className={card}>
             <h2 className={label}>Current CV</h2>
-            <p className="font-semibold">{trainee.cvFileName}</p>
+            {/* The stored file has a random name, so we don't show it */}
+            <p className="font-semibold">CV (PDF) uploaded</p>
           </section>
         ) : (
           <EmptyState title="No CV uploaded yet" />

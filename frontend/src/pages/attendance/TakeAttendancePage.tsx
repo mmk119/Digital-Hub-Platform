@@ -1,7 +1,8 @@
 // Attendance page: load today's register for a cohort assigned to the signed-in trainer.
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { api } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
+import { EmptyState, ErrorState, LoadingRows } from '../../components'
 import { useApi } from '../../hooks/useApi'
 import type { Cohort, Day } from './attendance'
 import { AttendanceForm } from './AttendanceForm'
@@ -12,22 +13,34 @@ export default function TakeAttendancePage() {
     (signal) => api.get<{ data: Cohort[] }>('/me/attendance-cohorts', { signal }),
     [user?.userId],
   )
-  if (result.loading) return <p role="status">Loading your cohorts…</p>
-  if (result.error) return <Retry message={result.error} retry={result.reload} />
+  if (result.loading)
+    return (
+      <StateBox>
+        <LoadingRows label="Loading your cohorts" />
+      </StateBox>
+    )
+  if (result.error)
+    return (
+      <StateBox>
+        <ErrorState message={result.error} onRetry={result.reload} />
+      </StateBox>
+    )
   const cohorts = result.data?.data
-  if (!cohorts?.length) return <p>No cohorts are assigned to you.</p>
+  if (!cohorts?.length)
+    return (
+      <StateBox>
+        <EmptyState
+          title="No cohorts yet"
+          message="You're not on the staff of any cohort. Ask the director to add you."
+        />
+      </StateBox>
+    )
   return <Attendance key={user?.userId} cohorts={cohorts} />
 }
 
-function Retry({ message, retry }: { message: string; retry: () => void }) {
-  return (
-    <div role="alert" className="rounded-2xl border border-line bg-paper p-6">
-      {message}{' '}
-      <button className="ml-2 text-brand underline" onClick={retry}>
-        Try again
-      </button>
-    </div>
-  )
+// The same card around the loading, error and empty states as the other pages
+function StateBox({ children }: { children: ReactNode }) {
+  return <div className="overflow-hidden rounded-card border border-line bg-paper">{children}</div>
 }
 
 function Attendance({ cohorts }: { cohorts: Cohort[] }) {
@@ -78,9 +91,13 @@ function Attendance({ cohorts }: { cohorts: Cohort[] }) {
         </label>
       </div>
       {result.loading ? (
-        <p role="status">Loading attendance…</p>
+        <StateBox>
+          <LoadingRows columns={4} label="Loading attendance" />
+        </StateBox>
       ) : result.error ? (
-        <Retry message={result.error} retry={result.reload} />
+        <StateBox>
+          <ErrorState message={result.error} onRetry={result.reload} />
+        </StateBox>
       ) : day?.records.length ? (
         <AttendanceForm
           key={cohortId}
@@ -93,9 +110,12 @@ function Attendance({ cohorts }: { cohorts: Cohort[] }) {
           }}
         />
       ) : (
-        <div className="rounded-2xl border border-line bg-paper p-8 text-center">
-          No trainees are enrolled in this cohort today.
-        </div>
+        <StateBox>
+          <EmptyState
+            title="No trainees today"
+            message="Nobody is enrolled in this cohort today. Pick another cohort above."
+          />
+        </StateBox>
       )}
     </section>
   )

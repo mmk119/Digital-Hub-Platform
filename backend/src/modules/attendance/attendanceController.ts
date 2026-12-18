@@ -1,0 +1,50 @@
+// Attendance module controller: reads the request, calls the service, sends the response.
+// requireAuth runs before every route here; signedInUserId is only a safety net.
+
+import type { Request, Response } from 'express'
+import { dateSchema, parseId, parseInput } from '../../common/schemas'
+import { HttpError } from '../../errors/HttpError'
+import { assignedCohorts } from './attendanceRepository'
+import { attendanceSchema } from './attendanceSchema'
+import { getDay, saveDay } from './attendanceService'
+
+function signedInUserId(req: Request): number {
+  if (!req.user) {
+    throw new HttpError(401, 'Authentication required.')
+  }
+  return req.user.id
+}
+
+export const attendanceController = {
+  async listMyCohorts(req: Request, res: Response): Promise<void> {
+    const cohorts = await assignedCohorts(signedInUserId(req))
+    res.json({ data: cohorts })
+  },
+
+  async getDay(req: Request, res: Response): Promise<void> {
+    const day = await getDay(
+      signedInUserId(req),
+      parseId(req.params.id),
+      parseInput(dateSchema, req.params.date),
+    )
+    res.json({ data: day })
+  },
+
+  async createDay(req: Request, res: Response): Promise<void> {
+    const day = await saveDay(
+      signedInUserId(req),
+      { cohortId: parseId(req.params.id) },
+      parseInput(attendanceSchema, req.body),
+    )
+    res.status(201).json({ data: day })
+  },
+
+  async correctDay(req: Request, res: Response): Promise<void> {
+    const day = await saveDay(
+      signedInUserId(req),
+      { dayId: parseId(req.params.dayId) },
+      parseInput(attendanceSchema, req.body),
+    )
+    res.json({ data: day })
+  },
+}

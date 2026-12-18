@@ -87,7 +87,25 @@ async function main(): Promise<void> {
   console.log('Done.')
 }
 
+// A refused connection has an empty message, so say what it usually means
+function explain(error: unknown): string {
+  const code = (error as { code?: string } | null)?.code
+
+  if (code === 'ECONNREFUSED') {
+    return (
+      `can't reach PostgreSQL on ${env.DB_HOST}:${env.DB_PORT}. ` +
+      'Open Docker Desktop, run "docker compose up -d" in the backend folder, then try again.'
+    )
+  }
+
+  if (code === '28P01') {
+    return 'the database refused DB_USER or DB_PASSWORD. Check them in .env.'
+  }
+
+  return error instanceof Error && error.message ? error.message : String(error)
+}
+
 main().catch((error: unknown) => {
-  console.error('db:reset failed:', error instanceof Error ? error.message : error)
+  console.error(`db:reset failed: ${explain(error)}`)
   process.exit(1)
 })
