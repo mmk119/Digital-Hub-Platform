@@ -1,10 +1,10 @@
 // Staff accounts page: the side panel to create an account, or to edit and turn one off.
 
-import { useId, useState, type FormEvent, type ReactNode } from 'react'
-import { api, ApiError, errorMessage } from '../../api/client'
+import { useId, useState, type FormEvent } from 'react'
+import { api, errorMessage, fieldErrorsOf } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
 import { ROLE_LABELS } from '../../auth/roles'
-import { Button, ConfirmDialog, SidePanel, StatusPill } from '../../components'
+import { Button, ConfirmDialog, Field, SidePanel, StatusPill } from '../../components'
 import { STAFF_ROLES, staffRoleLabel, type StaffMember, type StaffRole } from './staffTypes'
 
 interface StaffFormPanelProps {
@@ -13,42 +13,6 @@ interface StaffFormPanelProps {
   onClose: () => void
   // Called after any change, with the line to show on the page, ex: "Changes saved."
   onSaved: (notice: string) => void
-}
-
-// The server's field errors, ex: { email: 'Invalid email address' }
-function fieldErrorsOf(error: unknown): Record<string, string> {
-  if (!(error instanceof ApiError)) {
-    return {}
-  }
-  return Object.fromEntries(error.details.map((detail) => [detail.field, detail.message]))
-}
-
-interface FieldProps {
-  label: string
-  error?: string
-  hint?: string
-  children: (props: { id: string; describedBy?: string; invalid?: true }) => ReactNode
-}
-
-// A label, the input, and its hint or error under it, linked for screen readers
-function Field({ label, error, hint, children }: FieldProps) {
-  const id = useId()
-  const noteId = `${id}-note`
-  const note = error ?? hint
-
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[15px] font-semibold">
-        {label}
-      </label>
-      {children({ id, describedBy: note ? noteId : undefined, invalid: error ? true : undefined })}
-      {note && (
-        <p id={noteId} className={`text-sm ${error ? 'font-semibold text-danger' : 'text-muted'}`}>
-          {note}
-        </p>
-      )}
-    </div>
-  )
 }
 
 export function StaffFormPanel({ member, onClose, onSaved }: StaffFormPanelProps) {
