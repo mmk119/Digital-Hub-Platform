@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import { server } from '../mocks/server'
-import { api, ApiError, setDevUserId, setUnauthorizedHandler } from './client'
+import { api, ApiError, setUnauthorizedHandler } from './client'
 
 describe('api client', () => {
   it('returns the JSON body', async () => {
@@ -22,7 +22,7 @@ describe('api client', () => {
     expect(seen).toBe('?field=Fintech&page=2')
   })
 
-  it('sends cookies, JSON, and the dev user header', async () => {
+  it('sends cookies and JSON', async () => {
     let request: Request | undefined
     server.use(
       http.post('*/api/companies', ({ request: sent }) => {
@@ -33,14 +33,12 @@ describe('api client', () => {
 
     // Node's Request drops the credentials mode, so read it from the fetch call itself
     const fetchSpy = vi.spyOn(globalThis, 'fetch')
-    setDevUserId(9)
     await api.post('/companies', { companyName: 'Cedar Code' })
-    setDevUserId(null)
     expect(fetchSpy.mock.calls[0][1]?.credentials).toBe('include')
     fetchSpy.mockRestore()
 
     expect(request?.headers.get('Content-Type')).toBe('application/json')
-    expect(request?.headers.get('X-Dev-User-Id')).toBe('9')
+    expect(request?.headers.get('X-Dev-User-Id')).toBeNull()
     expect(await request?.json()).toEqual({ companyName: 'Cedar Code' })
   })
 
@@ -120,6 +118,42 @@ describe('api client', () => {
     await expect(api.get('/staff')).rejects.toMatchObject({ status: 401 })
     expect(onUnauthorized).toHaveBeenCalledOnce()
     setUnauthorizedHandler(null)
+  })
+
+  it('repeats the call once even when the refresh fails, for a tab that lost the race', async () => {
+    let calls = 0
+    server.use(
+      http.get('*/api/staff', () => {
+        calls += 1
+        return calls === 1
+          ? HttpResponse.json({ error: 'Authentication required.' }, { status: 401 })
+          : HttpResponse.json({ data: ['ok'] })
+      }),
+      http.post('*/api/auth/refresh', () =>
+        HttpResponse.json({ error: 'Please sign in again.' }, { status: 401 }),
+      ),
+    )
+
+    await expect(api.get('/staff')).resolves.toEqual({ data: ['ok'] })
+    expect(calls).toBe(2)
+  })
+
+  it('never refreshes for the sign in call itself', async () => {
+    let refreshes = 0
+    server.use(
+      http.post('*/api/auth/login', () =>
+        HttpResponse.json({ error: 'Email or password is wrong.' }, { status: 401 }),
+      ),
+      http.post('*/api/auth/refresh', () => {
+        refreshes += 1
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+
+    await expect(
+      api.post('/auth/login', { email: 'a@b.test', password: 'x' }),
+    ).rejects.toMatchObject({ status: 401 })
+    expect(refreshes).toBe(0)
   })
 
   it('uses one refresh for many calls that get a 401 together', async () => {

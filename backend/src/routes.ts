@@ -1,11 +1,14 @@
 import { Router } from 'express'
+import { attendanceRoutes } from './modules/attendance/attendanceRoutes'
+import { authRoutes } from './modules/auth/authRoutes'
 import { cohortRoutes } from './modules/cohorts/cohortRoutes'
-import { traineeRoutes } from './modules/trainees/traineeRoutes'
 import { companyRoutes } from './modules/companies/companyRoutes'
+import { traineeRoutes } from './modules/trainees/traineeRoutes'
 
 export const routes: Router = Router()
 
-// One line per feature module, ex: routes.use(companyRoutes)
+routes.use(authRoutes)
 routes.use(cohortRoutes)
 routes.use(traineeRoutes)
+routes.use(attendanceRoutes)
 routes.use(companyRoutes)

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { renderApp } from '../test/renderApp'
@@ -21,8 +21,8 @@ describe('app shell', () => {
 
     for (const [userId, path] of cases) {
       const { router, unmount } = renderApp('/', userId)
-      await screen.findByRole('heading', { level: 1 })
-      expect(router.state.location.pathname).toBe(path)
+      // Waits for the move: the layout shows a title for a moment before it leaves "/"
+      await waitFor(() => expect(router.state.location.pathname).toBe(path))
       unmount()
     }
   })
@@ -79,17 +79,6 @@ describe('app shell', () => {
     expect(await screen.findByText("We couldn't find this page")).toBeInTheDocument()
   })
 
-  it('switches the seed user in development', async () => {
-    const user = userEvent.setup()
-    const { router } = renderApp('/overview', 1)
-    await screen.findByRole('heading', { level: 1, name: 'Overview' })
-
-    await user.selectOptions(screen.getAllByLabelText('View as (development)')[0], '9')
-
-    expect(router.state.location.pathname).toBe('/hiring-requests')
-    expect(menuItems()).toEqual(['Companies', 'Hiring requests', 'Placements'])
-  })
-
   it('signs out to the sign in page', async () => {
     const user = userEvent.setup()
     const { router } = renderApp('/overview', 1)
@@ -97,8 +86,20 @@ describe('app shell', () => {
 
     await user.click(screen.getAllByRole('button', { name: 'Sign out' })[0])
 
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/sign-in')
-    expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
+  })
+
+  it('shows the role under the name, and lead trainer for a lead', async () => {
+    renderApp('/attendance', 3)
+    await screen.findByRole('heading', { level: 1, name: 'Take attendance' })
+    expect(screen.getAllByText('Lead trainer')[0]).toBeInTheDocument()
+  })
+
+  it('sends someone who is not signed in to the sign in page', async () => {
+    const { router } = renderApp('/overview', null)
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/sign-in')
   })
 
   it('opens and closes the phone menu', async () => {

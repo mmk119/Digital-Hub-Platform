@@ -1,5 +1,7 @@
 import { Router } from 'express'
 import { requireAuth, requireRole } from '../../middleware/auth'
+import { pdfUpload } from '../../utils/upload'
+import { profileController } from './profileController'
 import { traineeController } from './traineeController'
 
 export const traineeRoutes: Router = Router()
@@ -16,3 +18,17 @@ traineeRoutes.patch(
   canWrite,
   traineeController.updateEnrollment,
 )
+
+const self = requireRole('Trainee')
+const uploadForTrainee = requireRole('Director', 'Admin', 'Trainer')
+traineeRoutes.get('/me/profile', requireAuth, self, profileController.get)
+traineeRoutes.put('/me/profile', requireAuth, self, profileController.update)
+traineeRoutes.post('/me/cv', requireAuth, self, pdfUpload('cv'), profileController.upload)
+traineeRoutes.post(
+  '/trainees/:id/cv',
+  requireAuth,
+  uploadForTrainee,
+  pdfUpload('cv'),
+  profileController.upload,
+)
+traineeRoutes.get('/trainees/:id/cv', requireAuth, profileController.download)

@@ -2,7 +2,7 @@
 // the pagination shape and the common error responses. A module points to them with $ref.
 
 export const securitySchemes = {
-  // Until SCRUM-24 replaces it, a call says which seed user it is with this header
+  // Development only: a call says which seed user it is with this header
   devUser: {
     type: 'apiKey',
     in: 'header',

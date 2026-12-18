@@ -1,0 +1,336 @@
+{
+  "info": {
+    "name": "SCRUM-28 Trainees",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run in order with development auth. Creates one local trainee per run and keeps the history."
+  },
+  "item": [
+    {
+      "name": "Create trainee",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:3000/api/trainees",
+        "header": [
+          {
+            "key": "X-Dev-User-Id",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Postman Trainee\",\n  \"email\": \"{{email}}\",\n  \"temporaryPassword\": \"{{$guid}}\",\n  \"cohortId\": 4,\n  \"joinedAt\": \"2026-10-15\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset('id')",
+              "pm.collectionVariables.set('email', 'postman28-' + pm.variables.replaceIn('{{$guid}}') + '@example.test')"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected 201', () => pm.response.to.have.status(201))",
+              "if (pm.response.code === 201) pm.collectionVariables.set('id', pm.response.json().data.userId)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search by email",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:3000/api/trainees?cohortId=4&search={{email}}",
+        "header": [
+          {
+            "key": "X-Dev-User-Id",
+            "value": "1"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Expected 200', () => pm.response.to.have.status(200))"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read assigned profile",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:3000/api/trainees/{{id}}",
+        "header": [
+          {
+            "key": "X-Dev-User-Id",
+            "value": "4"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Expected 200', () => pm.response.to.have.status(200))"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refuse trainer update",
+      "request": {
+        "method": "PATCH",
+        "url": "http://localhost:3000/api/trainees/{{id}}/enrollment",
+        "header": [
+          {
+            "key": "X-Dev-User-Id",
+            "value": "3"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"InTraining\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Expected 403', () => pm.response.to.have.status(403))"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Start training",
+      "request": {
+        "method": "PATCH",
+        "url": "http://localhost:3000/api/trainees/{{id}}/enrollment",
+        "header": [
+          {
+            "key": "X-Dev-User-Id",
+            "value": "2"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"InTraining\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Expected 200', () => pm.response.to.have.status(200))"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject duplicate",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:3000/api/trainees",
+        "header": [
+          {
+            "key": "X-Dev-User-Id",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Postman Trainee\",\n  \"email\": \"{{email}}\",\n  \"temporaryPassword\": \"{{$guid}}\",\n  \"cohortId\": 4,\n  \"joinedAt\": \"2026-10-15\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Expected 409', () => pm.response.to.have.status(409))"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Drop trainee",
+      "request": {
+        "method": "PATCH",
+        "url": "http://localhost:3000/api/trainees/{{id}}/enrollment",
+        "header": [
+          {
+            "key": "X-Dev-User-Id",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Dropped\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Expected 200', () => pm.response.to.have.status(200))"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject same cohort",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:3000/api/trainees",
+        "header": [
+          {
+            "key": "X-Dev-User-Id",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Postman Trainee\",\n  \"email\": \"{{email}}\",\n  \"temporaryPassword\": \"{{$guid}}\",\n  \"cohortId\": 4,\n  \"joinedAt\": \"2026-10-15\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Expected 409', () => pm.response.to.have.status(409))"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rejoin cohort 5",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:3000/api/trainees",
+        "header": [
+          {
+            "key": "X-Dev-User-Id",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Postman Trainee\",\n  \"email\": \"{{email}}\",\n  \"temporaryPassword\": \"{{$guid}}\",\n  \"cohortId\": 5,\n  \"joinedAt\": \"2027-03-15\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Expected 201', () => pm.response.to.have.status(201))"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Check both enrollments",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:3000/api/trainees/{{id}}",
+        "header": [
+          {
+            "key": "X-Dev-User-Id",
+            "value": "1"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "pm.test('History preserved', () => pm.expect(pm.response.json().data.enrollmentHistory.map(row => row.status)).to.eql(['Enrolled', 'Dropped']))"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

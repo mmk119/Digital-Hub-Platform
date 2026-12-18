@@ -13,7 +13,9 @@ Open http://localhost:5173. Calls to `/api` go to the backend on http://localhos
 
 No backend yet for your feature? Run `npm run dev:mocks` instead. Calls that have a fake answer in `src/mocks` get it; the rest still go to the backend.
 
-Until sign in is built (SCRUM-24), the sidebar has a "View as" box in development to switch between seed users.
+Sign in with any seed account, for example `joseph.atallah@digitalhub.test` (director) or `jeneen.aboulaila@digitalhub.test` (trainee). Every seed account uses the password `Password123!`. To test another role, sign out and sign in as someone else. With `npm run dev:mocks` the same emails and password work.
+
+In tests, `renderApp('/home', 12)` starts the app signed in as seed user 12, and `renderApp('/sign-in', null)` starts signed out.
 
 ## Checks before a PR
 

@@ -1,10 +1,13 @@
 // The Swagger (OpenAPI) description of the whole API, shown at http://localhost:3000/api/docs
 // Each module describes its routes in its own xDocs.ts file, and this file puts them together.
 
+import { attendancePaths } from './attendanceDocs'
+import { authPaths, authSchemas, authSecuritySchemes } from './authDocs'
 import { securitySchemes, sharedParameters, sharedResponses, sharedSchemas } from './components'
 import { trackPaths, trackSchemas } from './cohortDocs'
-import { traineePaths } from './traineeDocs'
 import { companyPaths, companySchemas } from './companyDocs'
+import { profilePaths } from './profileDocs'
+import { traineePaths } from './traineeDocs'
 
 export const openApiDocument = {
   openapi: '3.0.3',
@@ -12,17 +15,20 @@ export const openApiDocument = {
     title: 'Digital-Hub Platform API',
     version: '1.0.0',
     description:
-      'Express, TypeScript and PostgreSQL. Until real sign in lands, click Authorize and put a seed ' +
-      'UserID in X-Dev-User-Id (1 is Joseph Atallah, the director).',
+      'Express, TypeScript and PostgreSQL. Sign in with POST /auth/login (every seed account uses ' +
+      'Password123!) and the cookies do the rest. In development you can also click Authorize and ' +
+      'put a seed UserID in X-Dev-User-Id (1 is Joseph Atallah, the director).',
   },
   // Relative, so "Try it out" calls the same server that shows this page
   servers: [{ url: '/api' }],
   tags: [
     { name: 'Health', description: 'Is the API and the database up' },
+    { name: 'Auth', description: 'Sign in, stay signed in, sign out' },
     { name: 'Tracks', description: 'Full stack, Mobile development, English, Life skills' },
     { name: 'Companies', description: 'Company management and placement history' },
   ],
-  security: [{ devUser: [] }],
+  // Either the sign in cookie or, in development, the dev header
+  security: [{ cookieAuth: [] }, { devUser: [] }],
   paths: {
     '/health': {
       get: {
@@ -45,13 +51,21 @@ export const openApiDocument = {
         },
       },
     },
+    ...authPaths,
+    ...attendancePaths,
     ...trackPaths,
     ...traineePaths,
+    ...profilePaths,
     ...companyPaths,
   },
   components: {
-    securitySchemes,
-    schemas: { ...sharedSchemas, ...trackSchemas, ...companySchemas },
+    securitySchemes: { ...authSecuritySchemes, ...securitySchemes },
+    schemas: {
+      ...sharedSchemas,
+      ...authSchemas,
+      ...trackSchemas,
+      ...companySchemas,
+    },
     parameters: sharedParameters,
     responses: sharedResponses,
   },
