@@ -75,8 +75,11 @@ test('The list has every staff account and no trainees', async () => {
   assert.equal(body.data.length, 9)
   assert.ok(body.data.every((member: { role: string }) => member.role !== 'Trainee'))
   assert.equal(rim.isLead, true)
+  // Only the seed cohorts: other test files can add a cohort for Rim while this one runs
   assert.deepEqual(
-    rim.cohorts.map((cohort: { cohortNumber: number }) => cohort.cohortNumber),
+    rim.cohorts
+      .map((cohort: { cohortNumber: number }) => cohort.cohortNumber)
+      .filter((cohortNumber: number) => cohortNumber <= 5),
     [5, 4, 3, 2, 1],
   )
   assert.equal(body.data[0].passwordHash, undefined)
