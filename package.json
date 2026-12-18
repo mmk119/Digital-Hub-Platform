@@ -1,0 +1,17 @@
+{
+  "name": "digital-hub-platform",
+  "private": true,
+  "description": "Runs the backend and the frontend together. Each app keeps its own package.json.",
+  "scripts": {
+    "setup": "npm install && npm install --prefix backend && npm install --prefix frontend",
+    "db:up": "docker compose -f backend/compose.yaml up -d",
+    "db:reset": "npm run db:reset --prefix backend",
+    "dev": "concurrently --names api,web --prefix-colors blue,green \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "check": "npm run check:api && npm run check:web",
+    "check:api": "npm run format:check --prefix backend && npm run test:all --prefix backend",
+    "check:web": "npm run lint --prefix frontend && npm run typecheck --prefix frontend && npm test --prefix frontend && npm run format:check --prefix frontend && npm run build --prefix frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

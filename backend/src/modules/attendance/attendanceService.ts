@@ -7,7 +7,8 @@ import type { AttendanceInput } from './attendanceSchema'
 
 async function checkAccess(client: PoolClient, userId: number, cohortId: number, date: string) {
   const staff = await repo.assignment(client, userId, cohortId)
-  if (!staff) throw new HttpError(403, "You don't have access to this cohort.")
+  // Another trainer's cohort answers 404, the same as requireCohortStaff
+  if (!staff) throw new HttpError(404, 'Cohort not found.')
   if (date > staff.today) throw new HttpError(400, 'Attendance cannot be taken for a future date.')
   return staff.today
 }

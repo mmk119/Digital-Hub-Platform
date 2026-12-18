@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. Calls to `/api` go to the backend on http://localhost:3000, so start the backend too (`npm run dev` in `backend`).
+Open http://localhost:5173. Calls to `/api` go to the backend on http://localhost:3000, so start the backend too. The easiest way is `npm run dev` from the root folder, which starts both.
 
 No backend yet for your feature? Run `npm run dev:mocks` instead. Calls that have a fake answer in `src/mocks` get it; the rest still go to the backend.
 

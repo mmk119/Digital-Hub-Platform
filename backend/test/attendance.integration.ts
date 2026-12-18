@@ -72,8 +72,8 @@ test('Attendance commits the whole class and rolls back failed writes', async (t
   const late = { traineeId: users[0], status: 'Late', arrivalTime: '09:10' }
   const excused = { traineeId: users[1], status: 'Excused', arrivalTime: null }
   const body = { date, mode: 'Onsite', records: [late, excused] }
-  assert.equal((await call(get, 'GET', undefined, 4)).status, 403)
-  assert.equal((await call(path, 'POST', body, 4)).status, 403)
+  assert.equal((await call(get, 'GET', undefined, 4)).status, 404)
+  assert.equal((await call(path, 'POST', body, 4)).status, 404)
   assert.equal((await call(path, 'POST', { ...body, date: tomorrow })).status, 400)
   for (const records of [
     [late],
@@ -92,7 +92,7 @@ test('Attendance commits the whole class and rolls back failed writes', async (t
   const duplicate = await call(path, 'POST', body)
   assert.equal(duplicate.status, 409)
   assert.equal((await duplicate.json()).error, 'Attendance for this day is already taken.')
-  assert.equal((await call(edit, 'PUT', body, 4)).status, 403)
+  assert.equal((await call(edit, 'PUT', body, 4)).status, 404)
   assert.equal((await call(edit, 'PUT', { ...body, date: yesterday })).status, 400)
   const past = await call(path, 'POST', { ...body, date: yesterday })
   assert.equal(past.status, 201)
