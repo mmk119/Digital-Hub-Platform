@@ -4,6 +4,7 @@
 import { securitySchemes, sharedParameters, sharedResponses, sharedSchemas } from './components'
 import { trackPaths, trackSchemas } from './cohortDocs'
 import { traineePaths } from './traineeDocs'
+import { companyPaths, companySchemas } from './companyDocs'
 
 export const openApiDocument = {
   openapi: '3.0.3',
@@ -19,6 +20,7 @@ export const openApiDocument = {
   tags: [
     { name: 'Health', description: 'Is the API and the database up' },
     { name: 'Tracks', description: 'Full stack, Mobile development, English, Life skills' },
+    { name: 'Companies', description: 'Company management and placement history' },
   ],
   security: [{ devUser: [] }],
   paths: {
@@ -45,10 +47,11 @@ export const openApiDocument = {
     },
     ...trackPaths,
     ...traineePaths,
+    ...companyPaths,
   },
   components: {
     securitySchemes,
-    schemas: { ...sharedSchemas, ...trackSchemas },
+    schemas: { ...sharedSchemas, ...trackSchemas, ...companySchemas },
     parameters: sharedParameters,
     responses: sharedResponses,
   },
