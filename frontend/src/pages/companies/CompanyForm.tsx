@@ -107,12 +107,13 @@ export function CompanyForm({ company, onClose, onSaved }: CompanyFormProps) {
 
       onSaved(response.data)
     } catch (cause) {
-      setError(errorMessage(cause))
-
-      if (cause instanceof ApiError) {
+      if (cause instanceof ApiError && cause.details.length > 0) {
         setFieldErrors(
           Object.fromEntries(cause.details.map(({ field, message }) => [field, message])),
         )
+        setError('Check the fields marked in red.')
+      } else {
+        setError(errorMessage(cause))
       }
     } finally {
       setSaving(false)
@@ -135,7 +136,7 @@ export function CompanyForm({ company, onClose, onSaved }: CompanyFormProps) {
         </>
       }
     >
-      <form id={formId} onSubmit={save}>
+      <form id={formId} onSubmit={save} noValidate>
         <fieldset disabled={saving} className="min-w-0 space-y-5 text-sm font-semibold">
           <p className="font-normal text-muted">Fields marked with * are required.</p>
 

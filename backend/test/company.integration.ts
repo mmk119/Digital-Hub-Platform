@@ -15,6 +15,7 @@ const trainee = { 'X-Dev-User-Id': '12' }
 
 const companyName = `Integration Test ${randomUUID()}`
 const updatedName = `${companyName} Updated`
+const caseVariantName = companyName.toLowerCase()
 
 const validCompany = {
   companyName,
@@ -30,9 +31,10 @@ before(async () => {
 
 after(async () => {
   try {
-    await pool.query('DELETE FROM Companies WHERE CompanyName IN ($1, $2)', [
+    await pool.query('DELETE FROM Companies WHERE CompanyName IN ($1, $2, $3)', [
       companyName,
       updatedName,
+      caseVariantName,
     ])
   } finally {
     await close()
@@ -233,6 +235,16 @@ test('Company creation, duplicate detection and update work', async () => {
 
   assert.equal(duplicate.status, 409)
   await duplicate.text()
+
+  const caseInsensitiveDuplicate = await createCompany({
+    ...validCompany,
+    companyName: caseVariantName,
+  })
+
+  const duplicateBody = await caseInsensitiveDuplicate.json()
+
+  assert.equal(caseInsensitiveDuplicate.status, 409)
+  assert.equal(duplicateBody.error, 'A company with this name already exists.')
 
   const invalidUpdate = await fetch(`${baseUrl}/api/companies/${company.companyId}`, {
     method: 'PUT',

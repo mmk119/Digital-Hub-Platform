@@ -194,7 +194,9 @@ function companyFields(body: CompanyBody) {
 
 function duplicateName(name: string, excludeId?: number) {
   return companies.some(
-    (company) => company.companyName === name.trim() && company.companyId !== excludeId,
+    (company) =>
+      company.companyName.toLowerCase() === name.trim().toLowerCase() &&
+      company.companyId !== excludeId,
   )
 }
 

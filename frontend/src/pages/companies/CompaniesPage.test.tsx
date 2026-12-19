@@ -251,6 +251,67 @@ describe('Companies page', () => {
     expect(screen.getByText('4 companies · 2 placements')).toBeInTheDocument()
   })
 
+  it('shows custom required field errors when the form is empty', async () => {
+    const browser = userEvent.setup()
+    await openPage()
+
+    await browser.click(screen.getByRole('button', { name: 'Add company' }))
+
+    const form = within(screen.getByRole('dialog', { name: 'Add company' }))
+
+    await browser.click(form.getByRole('button', { name: 'Add company' }))
+
+    expect(form.getByText('Enter the company name.')).toBeInTheDocument()
+    expect(form.getByText('Enter the contact name.')).toBeInTheDocument()
+    expect(form.getByText('Enter the contact email.')).toBeInTheDocument()
+
+    expect(form.getByLabelText(/Company name/)).toHaveAttribute('aria-invalid', 'true')
+    expect(form.getByLabelText(/Contact name/)).toHaveAttribute('aria-invalid', 'true')
+    expect(form.getByLabelText(/Contact email/)).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('shows the standard message when the API returns field errors', async () => {
+    const browser = userEvent.setup()
+    await openPage()
+
+    await browser.click(screen.getByRole('button', { name: 'Add company' }))
+
+    const form = await fillCompanyForm(browser, 'New Tech Company')
+
+    const email = form.getByLabelText(/Contact email/)
+
+    await browser.clear(email)
+    await browser.type(email, 'invalid-email')
+
+    await browser.click(form.getByRole('button', { name: 'Add company' }))
+
+    expect(await form.findByRole('alert')).toHaveTextContent('Check the fields marked in red.')
+
+    expect(form.getByText('Enter a valid email address.')).toBeInTheDocument()
+    expect(email).toHaveAttribute('aria-invalid', 'true')
+
+    expect(form.queryByText('Validation failed.')).not.toBeInTheDocument()
+  })
+
+  it('rejects duplicate company names with different letter case', async () => {
+    const browser = userEvent.setup()
+    await openPage()
+
+    await browser.click(screen.getByRole('button', { name: 'Add company' }))
+
+    const form = await fillCompanyForm(browser, 'cedar code studio')
+
+    await browser.click(form.getByRole('button', { name: 'Add company' }))
+
+    expect(await form.findByRole('alert')).toHaveTextContent(
+      'A company with this name already exists.',
+    )
+
+    expect(screen.getByRole('dialog', { name: 'Add company' })).toBeInTheDocument()
+
+    expect(screen.getByText('4 companies · 2 placements')).toBeInTheDocument()
+  })
+
   it('closes the add company form without saving', async () => {
     const browser = userEvent.setup()
     await openPage()

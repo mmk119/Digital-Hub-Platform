@@ -149,10 +149,14 @@ interface CompanyDetailsProps {
 function CompanyDetails({ company, canManage, onReload }: CompanyDetailsProps) {
   const [editing, setEditing] = useState(false)
 
+  const finishedPlacements = company.placements.filter(
+    (placement) => placement.outcome !== 'InInternship',
+  )
+
   const retentionRate =
-    company.placedCount > 0
-      ? `${Math.round((company.keptCount / company.placedCount) * 100)}%`
-      : '—'
+    finishedPlacements.length > 0
+      ? `${Math.round((company.keptCount / finishedPlacements.length) * 100)}%`
+      : 'No data yet'
 
   const companyInfo = [company.field, company.location].filter(Boolean).join(' · ')
 

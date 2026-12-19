@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { resetCompanyMocks } from '../../mocks/companies'
 import { server } from '../../mocks/server'
 import { renderApp } from '../../test/renderApp'
+import type { CompanyProfile } from './types'
 
 beforeEach(() => {
   resetCompanyMocks()
@@ -24,6 +25,41 @@ async function openEditForm(browser: ReturnType<typeof userEvent.setup>) {
   await browser.click(screen.getByRole('button', { name: 'Edit company' }))
 
   return within(screen.getByRole('dialog', { name: 'Edit company' }))
+}
+
+function mockPlacementOutcomes(outcomes: CompanyProfile['placements'][number]['outcome'][]) {
+  server.use(
+    http.get('*/api/companies/1', () => {
+      const data: CompanyProfile = {
+        companyId: 1,
+        companyName: 'Cedar Code Studio',
+        description: null,
+        field: 'Software Development',
+        location: 'Beirut',
+        contactName: 'Ahmad Khalil',
+        contactRole: null,
+        contactPhone: null,
+        contactEmail: 'ahmad@cedarcode.test',
+        createdBy: 9,
+        createdAt: '2026-11-01T09:00:00',
+        placedCount: outcomes.length,
+        keptCount: outcomes.filter((outcome) => outcome === 'Kept').length,
+        hiringRequests: [],
+        placements: outcomes.map((outcome, index) => ({
+          placementId: index + 1,
+          traineeId: index + 10,
+          traineeName: `Test trainee ${index + 1}`,
+          hiringRequestId: 1,
+          roleTitle: 'Frontend developer',
+          startDate: '2026-11-10',
+          endDate: outcome === 'InInternship' ? null : '2026-12-10',
+          outcome,
+        })),
+      }
+
+      return HttpResponse.json({ data })
+    }),
+  )
 }
 
 describe('Company profile page', () => {
@@ -75,7 +111,7 @@ describe('Company profile page', () => {
 
     expect(screen.getByText('Kept trainees').parentElement).toHaveTextContent('1')
 
-    expect(screen.getByText('50%')).toBeInTheDocument()
+    expect(screen.getByText('100%')).toBeInTheDocument()
   })
 
   it('displays the company hiring requests', async () => {
@@ -153,7 +189,7 @@ describe('Company profile page', () => {
 
     expect(screen.getByText('Kept trainees').parentElement).toHaveTextContent('0')
 
-    expect(screen.getByText('Retention rate').parentElement).toHaveTextContent('—')
+    expect(screen.getByText('Retention rate').parentElement).toHaveTextContent('No data yet')
   })
 
   it('allows the director to edit the company and create hiring requests', async () => {
@@ -240,7 +276,7 @@ describe('Company profile page', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
     // Updating company details must not remove its track record.
-    expect(screen.getByText('50%')).toBeInTheDocument()
+    expect(screen.getByText('100%')).toBeInTheDocument()
 
     expect(screen.getByRole('table', { name: 'Company placements' })).toBeInTheDocument()
   })
@@ -378,5 +414,26 @@ describe('Company profile page', () => {
     expect(router.state.location.pathname).toBe('/hiring-requests/new')
 
     expect(router.state.location.search).toBe('?companyId=1')
+  })
+  it('shows no retention data when all placements are active', async () => {
+    mockPlacementOutcomes(['InInternship', 'InInternship'])
+
+    await openProfile()
+
+    expect(screen.getByText('Total placements').parentElement).toHaveTextContent('2')
+
+    expect(screen.getByText('Retention rate').parentElement).toHaveTextContent('No data yet')
+  })
+
+  it('calculates retention using only finished placements', async () => {
+    mockPlacementOutcomes(['Kept', 'NotKept', 'Left', 'InInternship'])
+
+    await openProfile()
+
+    expect(screen.getByText('Total placements').parentElement).toHaveTextContent('4')
+
+    expect(screen.getByText('Kept trainees').parentElement).toHaveTextContent('1')
+
+    expect(screen.getByText('Retention rate').parentElement).toHaveTextContent('33%')
   })
 })
