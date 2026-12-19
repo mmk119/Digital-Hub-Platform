@@ -4,9 +4,10 @@
 import { attendancePaths } from './attendanceDocs'
 import { authPaths, authSchemas, authSecuritySchemes } from './authDocs'
 import { securitySchemes, sharedParameters, sharedResponses, sharedSchemas } from './components'
-import { trackPaths, trackSchemas } from './cohortDocs'
+import { cohortPaths, cohortSchemas, trackPaths, trackSchemas } from './cohortDocs'
 import { companyPaths, companySchemas } from './companyDocs'
 import { profilePaths } from './profileDocs'
+import { staffPaths, staffSchemas } from './staffDocs'
 import { traineePaths } from './traineeDocs'
 
 export const openApiDocument = {
@@ -25,6 +26,8 @@ export const openApiDocument = {
     { name: 'Health', description: 'Is the API and the database up' },
     { name: 'Auth', description: 'Sign in, stay signed in, sign out' },
     { name: 'Tracks', description: 'Full stack, Mobile development, English, Life skills' },
+    { name: 'Cohorts', description: 'Cohorts and who teaches in them' },
+    { name: 'Staff', description: 'Staff accounts, for the director and the admin' },
     { name: 'Companies', description: 'Company management and placement history' },
   ],
   // Either the sign in cookie or, in development, the dev header
@@ -54,8 +57,10 @@ export const openApiDocument = {
     ...authPaths,
     ...attendancePaths,
     ...trackPaths,
+    ...cohortPaths,
     ...traineePaths,
     ...profilePaths,
+    ...staffPaths,
     ...companyPaths,
   },
   components: {
@@ -64,6 +69,8 @@ export const openApiDocument = {
       ...sharedSchemas,
       ...authSchemas,
       ...trackSchemas,
+      ...cohortSchemas,
+      ...staffSchemas,
       ...companySchemas,
     },
     parameters: sharedParameters,

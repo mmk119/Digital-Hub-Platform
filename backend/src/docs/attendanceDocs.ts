@@ -37,7 +37,8 @@ const requestBody = {
 const errors = {
   400: { description: 'Invalid date, roster or arrival time.' },
   401: { description: 'Sign in first.' },
-  403: { description: 'Only trainers assigned to this cohort can take attendance.' },
+  403: { description: 'Only trainers take attendance.' },
+  404: { description: "Not your cohort: another trainer's cohort answers as if it didn't exist." },
 }
 const success = { description: 'The day with its complete list of trainee names and records.' }
 export const attendancePaths = {
@@ -78,7 +79,7 @@ export const attendancePaths = {
       summary: 'Correct today’s attendance without changing its date',
       parameters: [{ ...id, name: 'dayId' }],
       requestBody,
-      responses: { 200: success, ...errors, 404: { description: 'Attendance day not found.' } },
+      responses: { 200: success, ...errors },
     },
   },
 }

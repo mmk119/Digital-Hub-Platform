@@ -184,6 +184,14 @@ export const api = {
   },
 }
 
+// The server's field errors by field name, ex: { endDate: 'The end date must be after...' }
+export function fieldErrorsOf(error: unknown): Record<string, string> {
+  if (!(error instanceof ApiError)) {
+    return {}
+  }
+  return Object.fromEntries(error.details.map((detail) => [detail.field, detail.message]))
+}
+
 export function errorMessage(error: unknown): string {
   return error instanceof ApiError ? error.message : SERVER_ERROR
 }

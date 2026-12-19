@@ -37,7 +37,7 @@ export function mockSignIn(userId: number | null): void {
   signedInId = userId
 }
 
-function signedInUser(): AuthUser | undefined {
+export function signedInUser(): AuthUser | undefined {
   return MOCK_USERS.find((user) => user.userId === signedInId)
 }
 
