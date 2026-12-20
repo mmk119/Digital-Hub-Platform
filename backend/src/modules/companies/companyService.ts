@@ -1,7 +1,19 @@
 import { parseId, parseInput } from '../../common/schemas'
 import { HttpError } from '../../errors/HttpError'
-import { companyBodySchema, companyQuerySchema } from './companySchema'
+import { readPdfText } from '../../utils/pdfText'
+import { deleteStoredFile, requirePdf, savePdf } from '../../utils/upload'
+import {
+  companyBodySchema,
+  companyQuerySchema,
+  hiringRequestBodySchema,
+  hiringRequestQuerySchema,
+  hiringRequestStatusSchema,
+} from './companySchema'
+import type { HiringRequestStatus, HiringStatus } from './companySchema'
 import * as companyRepository from './companyRepository'
+
+const jdWarning =
+  "We couldn't read the text in this JD. Upload a PDF made from Word or Google Docs."
 
 export async function getCompanies(query: unknown) {
   const filters = parseInput(companyQuerySchema, query)
@@ -49,4 +61,128 @@ export async function updateCompany(rawId: unknown, input: unknown) {
   }
 
   return company
+}
+
+// Remove a JD that could not be linked to a hiring request.
+async function removeJd(path: string) {
+  if (!/^jds\/[^/\\]+\.pdf$/i.test(path)) return
+
+  await deleteStoredFile(path).catch(() => console.error('Could not remove an obsolete JD.'))
+}
+
+// Only expose the public hiring request information.
+function toPublicHiringRequest(request: companyRepository.HiringRequestDetail) {
+  const { jdFilePath, jdText, ...data } = request
+
+  return {
+    ...data,
+    jdUrl: `/api/hiring-requests/${request.hiringRequestId}/jd`,
+    warning: jdText?.trim() ? null : jdWarning,
+  }
+}
+
+export async function getHiringRequests(query: unknown) {
+  const filters = parseInput(hiringRequestQuerySchema, query)
+
+  return companyRepository.findHiringRequests(filters)
+}
+
+export async function getHiringRequest(rawId: unknown) {
+  const id = parseId(rawId)
+
+  const request = await companyRepository.findHiringRequestById(id)
+
+  if (!request) {
+    throw new HttpError(404, 'Hiring request not found.')
+  }
+
+  return toPublicHiringRequest(request)
+}
+
+export async function createHiringRequest(
+  input: unknown,
+  createdBy: number,
+  file?: Express.Multer.File,
+) {
+  const body = parseInput(hiringRequestBodySchema, input)
+  const pdf = requirePdf(file)
+
+  const company = await companyRepository.findCompanyById(body.companyId)
+
+  if (!company) {
+    throw new HttpError(404, 'Company not found.')
+  }
+
+  const text = await readPdfText(pdf.buffer)
+  const path = await savePdf(pdf, 'jds')
+
+  let request: companyRepository.HiringRequest
+
+  try {
+    request = await companyRepository.createHiringRequest(body, path, text, createdBy)
+  } catch (error) {
+    await removeJd(path)
+    throw error
+  }
+
+  return toPublicHiringRequest({
+    ...request,
+    companyName: company.companyName,
+    sentCount: 0,
+    acceptedCount: 0,
+  })
+}
+
+// Cancellation is allowed before sending; closing is allowed after sending.
+export function canChangeHiringStatus(
+  currentStatus: HiringStatus,
+  nextStatus: HiringRequestStatus['status'],
+): boolean {
+  if (nextStatus === 'Cancelled') {
+    return currentStatus === 'Open' || currentStatus === 'Matching'
+  }
+
+  return nextStatus === 'Closed' && currentStatus === 'Sent'
+}
+
+export async function updateHiringRequestStatus(rawId: unknown, input: unknown) {
+  const id = parseId(rawId)
+  const body = parseInput(hiringRequestStatusSchema, input)
+
+  const request = await companyRepository.findHiringRequestById(id)
+
+  if (!request) {
+    throw new HttpError(404, 'Hiring request not found.')
+  }
+
+  if (!canChangeHiringStatus(request.status, body.status)) {
+    throw new HttpError(
+      409,
+      `Cannot change hiring request status from ${request.status} to ${body.status}.`,
+    )
+  }
+
+  const updated = await companyRepository.updateHiringRequestStatus(id, body.status, request.status)
+
+  if (!updated) {
+    throw new HttpError(409, 'The hiring request status has changed. Refresh and try again.')
+  }
+
+  return getHiringRequest(rawId)
+}
+
+export async function getHiringRequestJd(rawId: unknown) {
+  const id = parseId(rawId)
+
+  const request = await companyRepository.findHiringRequestById(id)
+
+  if (!request) {
+    throw new HttpError(404, 'Hiring request not found.')
+  }
+
+  if (!/^jds\/[^/\\]+\.pdf$/i.test(request.jdFilePath)) {
+    throw new HttpError(404, 'JD file not found.')
+  }
+
+  return request.jdFilePath
 }
