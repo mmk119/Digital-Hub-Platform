@@ -21,6 +21,8 @@ CREATE TABLE Companies (
         ON DELETE RESTRICT
 );
 
+CREATE UNIQUE INDEX companies_name_lower_key ON Companies (LOWER(CompanyName));
+
 
 -- a company asks for a number of developers, with a job description (JD) file
 CREATE TABLE HiringRequests (

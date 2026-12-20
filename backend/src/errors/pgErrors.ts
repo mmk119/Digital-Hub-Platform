@@ -12,6 +12,7 @@ const uniqueMessages: Record<string, string> = {
   one_active_enrollment: 'This trainee is already in an active cohort.',
   attendancedays_cohortid_attendancedate_key: 'Attendance for this day is already taken.',
   companies_companyname_key: 'A company with this name already exists.',
+  companies_name_lower_key: 'A company with this name already exists.',
   matches_hiringrequestid_traineeid_key: 'This trainee is already on the list.',
   placements_matchid_key: 'This match already has a placement.',
   teams_assignmentid_teamname_key: 'A team with this name already exists for this project.',
