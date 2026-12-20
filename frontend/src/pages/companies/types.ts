@@ -17,12 +17,14 @@ export interface CompanyListItem extends Company {
   keptCount: number
 }
 
+export type HiringStatus = 'Open' | 'Matching' | 'Sent' | 'Closed' | 'Cancelled'
+
 export interface CompanyHiringRequest {
   hiringRequestId: number
   roleTitle: string
   developersNeeded: number
   deadline: string | null
-  status: 'Open' | 'Matching' | 'Sent' | 'Closed' | 'Cancelled'
+  status: HiringStatus
   createdAt: string
 }
 
@@ -56,4 +58,36 @@ export interface CompanyBody {
 export interface CompanyQuery {
   search?: string
   field?: string
+}
+
+// Hiring requests
+
+export interface HiringRequestListItem extends CompanyHiringRequest {
+  companyId: number
+  companyName: string
+  createdBy: number
+  sentCount: number
+  acceptedCount: number
+}
+
+export interface HiringRequestDetail extends HiringRequestListItem {
+  jdUrl: string
+  warning: string | null
+}
+
+export interface HiringRequestBody {
+  companyId: number
+  roleTitle: string
+  developersNeeded: number
+  deadline?: string
+  jd: File
+}
+
+export interface HiringRequestQuery {
+  status?: HiringStatus
+  companyId?: number
+}
+
+export interface HiringRequestStatusBody {
+  status: 'Cancelled' | 'Closed'
 }

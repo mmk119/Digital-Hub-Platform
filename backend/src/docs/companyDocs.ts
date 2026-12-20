@@ -25,6 +25,40 @@ const placementCounts = {
   keptCount: { type: 'integer', minimum: 0, example: 2 },
 }
 
+const hiringStatus = {
+  type: 'string',
+  enum: ['Open', 'Matching', 'Sent', 'Closed', 'Cancelled'],
+  example: 'Open',
+}
+
+const hiringRequestBodyProperties = {
+  companyId: {
+    type: 'integer',
+    minimum: 1,
+    maximum: 2147483647,
+    example: 3,
+  },
+  roleTitle: {
+    type: 'string',
+    minLength: 1,
+    maxLength: 150,
+    example: 'Frontend Developer',
+  },
+  developersNeeded: {
+    type: 'integer',
+    minimum: 1,
+    maximum: 2147483647,
+    example: 2,
+  },
+  deadline: {
+    type: 'string',
+    format: 'date',
+    example: '2026-12-30',
+  },
+}
+
+const pdf = { type: 'string', format: 'binary' }
+
 export const companySchemas = {
   CompanyBody: {
     type: 'object',
@@ -111,6 +145,86 @@ export const companySchemas = {
       },
     ],
   },
+
+  HiringStatus: hiringStatus,
+
+  HiringRequestBody: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['companyId', 'roleTitle', 'developersNeeded', 'jd'],
+    properties: {
+      ...hiringRequestBodyProperties,
+      jd: {
+        ...pdf,
+        description: 'Job description PDF. Maximum file size: 5 MB.',
+      },
+    },
+  },
+
+  HiringRequestListItem: {
+    type: 'object',
+    properties: {
+      hiringRequestId: { type: 'integer', example: 1 },
+      companyId: hiringRequestBodyProperties.companyId,
+      companyName: { type: 'string', example: 'Phoenician Pay' },
+      roleTitle: hiringRequestBodyProperties.roleTitle,
+      developersNeeded: hiringRequestBodyProperties.developersNeeded,
+      deadline: {
+        ...hiringRequestBodyProperties.deadline,
+        nullable: true,
+      },
+      status: { $ref: '#/components/schemas/HiringStatus' },
+      createdBy: { type: 'integer', example: 9 },
+      createdAt: { type: 'string', example: '2026-12-20 09:00:00' },
+      sentCount: {
+        type: 'integer',
+        minimum: 0,
+        example: 3,
+        description: 'Number of matches with status Sent, Accepted or NotAccepted.',
+      },
+      acceptedCount: {
+        type: 'integer',
+        minimum: 0,
+        example: 2,
+        description: 'Number of accepted matches.',
+      },
+    },
+  },
+
+  HiringRequestDetail: {
+    allOf: [
+      { $ref: '#/components/schemas/HiringRequestListItem' },
+      {
+        type: 'object',
+        properties: {
+          jdUrl: {
+            type: 'string',
+            example: '/api/hiring-requests/1/jd',
+            description: 'Authenticated endpoint for reading the JD PDF.',
+          },
+          warning: {
+            type: 'string',
+            nullable: true,
+            example: null,
+            description: 'A warning when no readable text could be extracted from the PDF.',
+          },
+        },
+      },
+    ],
+  },
+
+  HiringRequestStatusBody: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['status'],
+    properties: {
+      status: {
+        type: 'string',
+        enum: ['Cancelled', 'Closed'],
+        example: 'Cancelled',
+      },
+    },
+  },
 }
 
 const companyRequestBody = {
@@ -118,6 +232,24 @@ const companyRequestBody = {
   content: {
     'application/json': {
       schema: { $ref: '#/components/schemas/CompanyBody' },
+    },
+  },
+}
+
+const hiringRequestBody = {
+  required: true,
+  content: {
+    'multipart/form-data': {
+      schema: { $ref: '#/components/schemas/HiringRequestBody' },
+    },
+  },
+}
+
+const hiringRequestStatusBody = {
+  required: true,
+  content: {
+    'application/json': {
+      schema: { $ref: '#/components/schemas/HiringRequestStatusBody' },
     },
   },
 }
@@ -141,6 +273,14 @@ const commonErrors = {
   401: { $ref: '#/components/responses/Unauthorized' },
   403: { $ref: '#/components/responses/Forbidden' },
 }
+
+const hiringRequestErrors = {
+  ...commonErrors,
+  404: { $ref: '#/components/responses/NotFound' },
+}
+
+const hiringRequestReadAccess =
+  'Available to Director, Employment Officer and lead trainers in cohorts that are not closed.'
 
 export const companyPaths = {
   '/companies': {
@@ -213,6 +353,115 @@ export const companyPaths = {
         404: { $ref: '#/components/responses/NotFound' },
         409: { $ref: '#/components/responses/Conflict' },
         413: { $ref: '#/components/responses/TooLarge' },
+      },
+    },
+  },
+
+  '/hiring-requests': {
+    get: {
+      tags: ['Companies'],
+      summary: 'List hiring requests',
+      description:
+        'Returns hiring requests with company names and sent and accepted trainee counts. ' +
+        hiringRequestReadAccess,
+      parameters: [
+        {
+          name: 'status',
+          in: 'query',
+          schema: { $ref: '#/components/schemas/HiringStatus' },
+          description: 'Filter requests by status.',
+        },
+        {
+          name: 'companyId',
+          in: 'query',
+          schema: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 2147483647,
+          },
+          description: 'Filter requests by company.',
+        },
+      ],
+      responses: {
+        200: dataResponse('Hiring requests', {
+          type: 'array',
+          items: { $ref: '#/components/schemas/HiringRequestListItem' },
+        }),
+        ...commonErrors,
+      },
+    },
+
+    post: {
+      tags: ['Companies'],
+      summary: 'Create a hiring request',
+      description:
+        'Creates an Open hiring request with one required JD PDF up to 5 MB. ' +
+        'The extracted text is saved for AI matching. An unreadable PDF is saved with a warning. ' +
+        'Omit the deadline if it is not needed. Available to Director and Employment Officer.',
+      requestBody: hiringRequestBody,
+      responses: {
+        201: dataResponse('Hiring request created', {
+          $ref: '#/components/schemas/HiringRequestDetail',
+        }),
+        ...hiringRequestErrors,
+        413: { $ref: '#/components/responses/TooLarge' },
+      },
+    },
+  },
+
+  '/hiring-requests/{id}': {
+    get: {
+      tags: ['Companies'],
+      summary: 'Get hiring request details',
+      description:
+        'Returns request information, trainee counts, the JD URL and any PDF extraction warning. ' +
+        hiringRequestReadAccess,
+      parameters: [{ $ref: '#/components/parameters/Id' }],
+      responses: {
+        200: dataResponse('Hiring request details', {
+          $ref: '#/components/schemas/HiringRequestDetail',
+        }),
+        ...hiringRequestErrors,
+      },
+    },
+  },
+
+  '/hiring-requests/{id}/status': {
+    patch: {
+      tags: ['Companies'],
+      summary: 'Cancel or close a hiring request',
+      description:
+        'Cancellation is allowed from Open or Matching. Closing is allowed from Sent. ' +
+        'Other transitions return 409. Available to Director and Employment Officer.',
+      parameters: [{ $ref: '#/components/parameters/Id' }],
+      requestBody: hiringRequestStatusBody,
+      responses: {
+        200: dataResponse('Hiring request status updated', {
+          $ref: '#/components/schemas/HiringRequestDetail',
+        }),
+        ...hiringRequestErrors,
+        409: { $ref: '#/components/responses/Conflict' },
+        413: { $ref: '#/components/responses/TooLarge' },
+      },
+    },
+  },
+
+  '/hiring-requests/{id}/jd': {
+    get: {
+      tags: ['Companies'],
+      summary: 'Read a private JD PDF',
+      description: 'Returns the stored job description as a PDF. ' + hiringRequestReadAccess,
+      parameters: [{ $ref: '#/components/parameters/Id' }],
+      responses: {
+        200: {
+          description: 'Job description PDF',
+          content: {
+            'application/pdf': {
+              schema: pdf,
+            },
+          },
+        },
+        ...hiringRequestErrors,
       },
     },
   },

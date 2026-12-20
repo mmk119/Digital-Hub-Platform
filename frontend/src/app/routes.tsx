@@ -113,6 +113,7 @@ export const APP_ROUTES: AppRoute[] = [
     title: 'Hiring requests',
     page: <HiringRequestsPage />,
     roles: ['Director', 'EmploymentOfficer', 'Trainer'],
+    leadOnly: true,
     menu: ['Director', 'EmploymentOfficer'],
   },
   {
@@ -126,6 +127,7 @@ export const APP_ROUTES: AppRoute[] = [
     title: 'Hiring request',
     page: <HiringRequestDetailPage />,
     roles: ['Director', 'EmploymentOfficer', 'Trainer'],
+    leadOnly: true,
   },
   // Mohammad
   {

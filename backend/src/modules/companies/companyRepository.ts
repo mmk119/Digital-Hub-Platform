@@ -1,5 +1,13 @@
 import { pool } from '../../db/database'
-import type { CompanyBody, CompanyQuery } from './companySchema'
+import type {
+  CompanyBody,
+  CompanyQuery,
+  HiringRequestBody,
+  HiringRequestQuery,
+  HiringRequestStatus,
+  HiringStatus,
+} from './companySchema'
+
 export type Company = {
   companyId: number
   companyName: string
@@ -18,14 +26,16 @@ export type CompanyListItem = Company & {
   placedCount: number
   keptCount: number
 }
+
 export type CompanyHiringRequest = {
   hiringRequestId: number
   roleTitle: string
   developersNeeded: number
-  deadline: string
-  status: 'Open' | 'Matching' | 'Sent' | 'Closed' | 'Cancelled'
+  deadline: string | null
+  status: HiringStatus
   createdAt: string
 }
+
 export type CompanyPlacement = {
   placementId: number
   traineeId: number
@@ -36,6 +46,39 @@ export type CompanyPlacement = {
   endDate: string | null
   outcome: 'InInternship' | 'Kept' | 'NotKept' | 'Left'
 }
+
+export type HiringRequest = {
+  hiringRequestId: number
+  companyId: number
+  roleTitle: string
+  developersNeeded: number
+  deadline: string | null
+  jdFilePath: string
+  jdText: string | null
+  status: HiringStatus
+  createdBy: number
+  createdAt: string
+}
+
+export type HiringRequestListItem = {
+  hiringRequestId: number
+  companyId: number
+  companyName: string
+  roleTitle: string
+  developersNeeded: number
+  deadline: string | null
+  status: HiringStatus
+  createdBy: number
+  createdAt: string
+  sentCount: number
+  acceptedCount: number
+}
+
+export type HiringRequestDetail = HiringRequestListItem & {
+  jdFilePath: string
+  jdText: string | null
+}
+
 export async function findCompanies(query: CompanyQuery): Promise<CompanyListItem[]> {
   const result = await pool.query<CompanyListItem>(
     `
@@ -74,6 +117,7 @@ export async function findCompanies(query: CompanyQuery): Promise<CompanyListIte
 
   return result.rows
 }
+
 export async function findCompanyById(id: number): Promise<Company | null> {
   const result = await pool.query<Company>(
     `
@@ -97,6 +141,7 @@ export async function findCompanyById(id: number): Promise<Company | null> {
 
   return result.rows[0] ?? null
 }
+
 export async function findCompanyHiringRequests(
   companyId: number,
 ): Promise<CompanyHiringRequest[]> {
@@ -118,6 +163,7 @@ export async function findCompanyHiringRequests(
 
   return result.rows
 }
+
 export async function findCompanyPlacements(companyId: number): Promise<CompanyPlacement[]> {
   const result = await pool.query<CompanyPlacement>(
     `
@@ -145,6 +191,7 @@ export async function findCompanyPlacements(companyId: number): Promise<CompanyP
 
   return result.rows
 }
+
 export async function createCompany(body: CompanyBody, createdBy: number): Promise<Company> {
   const result = await pool.query<Company>(
     `
@@ -188,6 +235,7 @@ export async function createCompany(body: CompanyBody, createdBy: number): Promi
 
   return result.rows[0]
 }
+
 export async function updateCompany(id: number, body: CompanyBody): Promise<Company | null> {
   const result = await pool.query<Company>(
     `
@@ -226,6 +274,157 @@ export async function updateCompany(id: number, body: CompanyBody): Promise<Comp
       body.contactEmail,
       id,
     ],
+  )
+
+  return result.rows[0] ?? null
+}
+
+// List hiring requests with company names and match counts.
+export async function findHiringRequests(
+  query: HiringRequestQuery,
+): Promise<HiringRequestListItem[]> {
+  const result = await pool.query<HiringRequestListItem>(
+    `
+    SELECT
+      hr.HiringRequestID AS "hiringRequestId",
+      hr.CompanyID AS "companyId",
+      c.CompanyName AS "companyName",
+      hr.RoleTitle AS "roleTitle",
+      hr.DevelopersNeeded AS "developersNeeded",
+      hr.Deadline AS "deadline",
+      hr.Status AS "status",
+      hr.CreatedBy AS "createdBy",
+      hr.CreatedAt AS "createdAt",
+      COUNT(m.MatchID) FILTER (
+        WHERE m.Status IN ('Sent', 'Accepted', 'NotAccepted')
+      )::int AS "sentCount",
+      COUNT(m.MatchID) FILTER (
+        WHERE m.Status = 'Accepted'
+      )::int AS "acceptedCount"
+    FROM HiringRequests hr
+    INNER JOIN Companies c
+      ON c.CompanyID = hr.CompanyID
+    LEFT JOIN Matches m
+      ON m.HiringRequestID = hr.HiringRequestID
+    WHERE
+      ($1::hiring_status IS NULL OR hr.Status = $1)
+      AND
+      ($2::int IS NULL OR hr.CompanyID = $2)
+    GROUP BY hr.HiringRequestID, c.CompanyName
+    ORDER BY hr.CreatedAt DESC, hr.HiringRequestID DESC
+    `,
+    [query.status ?? null, query.companyId ?? null],
+  )
+
+  return result.rows
+}
+
+// Get one hiring request with its stored JD information.
+export async function findHiringRequestById(id: number): Promise<HiringRequestDetail | null> {
+  const result = await pool.query<HiringRequestDetail>(
+    `
+    SELECT
+      hr.HiringRequestID AS "hiringRequestId",
+      hr.CompanyID AS "companyId",
+      c.CompanyName AS "companyName",
+      hr.RoleTitle AS "roleTitle",
+      hr.DevelopersNeeded AS "developersNeeded",
+      hr.Deadline AS "deadline",
+      hr.JdFilePath AS "jdFilePath",
+      hr.JdText AS "jdText",
+      hr.Status AS "status",
+      hr.CreatedBy AS "createdBy",
+      hr.CreatedAt AS "createdAt",
+      COUNT(m.MatchID) FILTER (
+        WHERE m.Status IN ('Sent', 'Accepted', 'NotAccepted')
+      )::int AS "sentCount",
+      COUNT(m.MatchID) FILTER (
+        WHERE m.Status = 'Accepted'
+      )::int AS "acceptedCount"
+    FROM HiringRequests hr
+    INNER JOIN Companies c
+      ON c.CompanyID = hr.CompanyID
+    LEFT JOIN Matches m
+      ON m.HiringRequestID = hr.HiringRequestID
+    WHERE hr.HiringRequestID = $1
+    GROUP BY hr.HiringRequestID, c.CompanyName
+    `,
+    [id],
+  )
+
+  return result.rows[0] ?? null
+}
+
+// Save the request and the text extracted from its JD.
+export async function createHiringRequest(
+  body: HiringRequestBody,
+  jdFilePath: string,
+  jdText: string,
+  createdBy: number,
+): Promise<HiringRequest> {
+  const result = await pool.query<HiringRequest>(
+    `
+    INSERT INTO HiringRequests (
+      CompanyID,
+      RoleTitle,
+      DevelopersNeeded,
+      Deadline,
+      JdFilePath,
+      JdText,
+      CreatedBy
+    )
+    VALUES ($1, $2, $3, $4, $5, $6, $7)
+    RETURNING
+      HiringRequestID AS "hiringRequestId",
+      CompanyID AS "companyId",
+      RoleTitle AS "roleTitle",
+      DevelopersNeeded AS "developersNeeded",
+      Deadline AS "deadline",
+      JdFilePath AS "jdFilePath",
+      JdText AS "jdText",
+      Status AS "status",
+      CreatedBy AS "createdBy",
+      CreatedAt AS "createdAt"
+    `,
+    [
+      body.companyId,
+      body.roleTitle,
+      body.developersNeeded,
+      body.deadline ?? null,
+      jdFilePath,
+      jdText,
+      createdBy,
+    ],
+  )
+
+  return result.rows[0]
+}
+
+// Update only if the status has not changed since it was checked.
+export async function updateHiringRequestStatus(
+  id: number,
+  status: HiringRequestStatus['status'],
+  expectedStatus: HiringStatus,
+): Promise<HiringRequest | null> {
+  const result = await pool.query<HiringRequest>(
+    `
+    UPDATE HiringRequests
+    SET Status = $1
+    WHERE HiringRequestID = $2
+      AND Status = $3
+    RETURNING
+      HiringRequestID AS "hiringRequestId",
+      CompanyID AS "companyId",
+      RoleTitle AS "roleTitle",
+      DevelopersNeeded AS "developersNeeded",
+      Deadline AS "deadline",
+      JdFilePath AS "jdFilePath",
+      JdText AS "jdText",
+      Status AS "status",
+      CreatedBy AS "createdBy",
+      CreatedAt AS "createdAt"
+    `,
+    [status, id, expectedStatus],
   )
 
   return result.rows[0] ?? null
