@@ -1,0 +1,517 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { resetPlacementMocks } from '../../mocks/placements'
+import { server } from '../../mocks/server'
+import { renderApp } from '../../test/renderApp'
+
+beforeEach(() => {
+  resetPlacementMocks()
+})
+
+async function renderPlacements(userId = 9) {
+  const browser = userEvent.setup()
+
+  renderApp('/placements', userId)
+
+  await screen.findByRole('region', {
+    name: 'Not matched yet',
+  })
+
+  return browser
+}
+
+function notMatchedColumn() {
+  return within(
+    screen.getByRole('region', {
+      name: 'Not matched yet',
+    }),
+  )
+}
+
+function matchedColumn() {
+  return within(
+    screen.getByRole('region', {
+      name: 'Matched, waiting for the company',
+    }),
+  )
+}
+
+function workingColumn() {
+  return within(
+    screen.getByRole('region', {
+      name: 'Working',
+    }),
+  )
+}
+
+function workingCard(name: string) {
+  const card = workingColumn().getByRole('heading', { name }).closest('article')
+
+  if (!card) {
+    throw new Error('Working trainee card is missing.')
+  }
+
+  return within(card)
+}
+
+async function openOutcomeForm(browser: ReturnType<typeof userEvent.setup>, name = 'Fadi Issa') {
+  await browser.click(
+    screen.getByRole('button', {
+      name: `Update outcome for ${name}`,
+    }),
+  )
+
+  return within(
+    await screen.findByRole('dialog', {
+      name: 'Update outcome',
+    }),
+  )
+}
+
+describe('Placement board', () => {
+  it('displays the three placement columns', async () => {
+    await renderPlacements()
+
+    expect(
+      notMatchedColumn().getByRole('heading', {
+        name: 'Not matched yet',
+      }),
+    ).toBeInTheDocument()
+
+    expect(
+      matchedColumn().getByRole('heading', {
+        name: 'Matched, waiting for the company',
+      }),
+    ).toBeInTheDocument()
+
+    expect(
+      workingColumn().getByRole('heading', {
+        name: 'Working',
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('displays correct counts for each column', async () => {
+    await renderPlacements()
+
+    expect(notMatchedColumn().getByLabelText('8 cards')).toHaveTextContent('8')
+
+    expect(matchedColumn().getByLabelText('2 cards')).toHaveTextContent('2')
+
+    expect(workingColumn().getByLabelText('2 cards')).toHaveTextContent('2')
+  })
+
+  it('displays trainee, company, date and outcome information', async () => {
+    await renderPlacements()
+
+    expect(notMatchedColumn().getByText('Abdalaziz Hweidi')).toBeInTheDocument()
+
+    expect(matchedColumn().getAllByText('Tyre Tech Labs')).toHaveLength(2)
+
+    const card = workingCard('Karim Aoun')
+
+    expect(card.getByText('Phoenician Pay')).toBeInTheDocument()
+
+    expect(card.getByText('Started Jun 15, 2026')).toBeInTheDocument()
+
+    expect(card.getByText('Kept')).toBeInTheDocument()
+  })
+
+  it('leaves Excel export disabled until the export API is ready', async () => {
+    await renderPlacements()
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Export to Excel',
+      }),
+    ).toBeDisabled()
+  })
+
+  it('filters the board by cohort', async () => {
+    const browser = await renderPlacements()
+
+    await browser.selectOptions(screen.getByLabelText('Cohort'), '2')
+
+    await waitFor(() => {
+      expect(notMatchedColumn().getByLabelText('1 cards')).toBeInTheDocument()
+    })
+
+    expect(notMatchedColumn().getByText('Lama Habib')).toBeInTheDocument()
+
+    expect(matchedColumn().getByLabelText('0 cards')).toBeInTheDocument()
+
+    expect(workingColumn().getByText('Karim Aoun')).toBeInTheDocument()
+
+    expect(screen.queryByText('Fadi Issa')).not.toBeInTheDocument()
+  })
+
+  it('filters the board by track', async () => {
+    const browser = await renderPlacements()
+
+    await browser.selectOptions(screen.getByLabelText('Track'), '2')
+
+    await waitFor(() => {
+      expect(notMatchedColumn().getByLabelText('7 cards')).toBeInTheDocument()
+    })
+
+    expect(workingColumn().getByText('Fadi Issa')).toBeInTheDocument()
+
+    expect(screen.queryByText('Karim Aoun')).not.toBeInTheDocument()
+  })
+
+  it('combines filters and shows empty columns', async () => {
+    const browser = await renderPlacements()
+
+    await browser.selectOptions(screen.getByLabelText('Cohort'), '2')
+
+    await browser.selectOptions(screen.getByLabelText('Track'), '2')
+
+    expect(await screen.findByText('No unmatched trainees.')).toBeInTheDocument()
+
+    expect(screen.getByText('No trainees waiting for an answer.')).toBeInTheDocument()
+
+    expect(screen.getByText('No placement records.')).toBeInTheDocument()
+  })
+
+  it('clears both filters and restores the full board', async () => {
+    const browser = await renderPlacements()
+
+    await browser.selectOptions(screen.getByLabelText('Cohort'), '2')
+
+    await browser.selectOptions(screen.getByLabelText('Track'), '2')
+
+    await screen.findByText('No placement records.')
+
+    await browser.click(
+      screen.getByRole('button', {
+        name: 'Clear filters',
+      }),
+    )
+
+    await waitFor(() => {
+      expect(notMatchedColumn().getByLabelText('8 cards')).toBeInTheDocument()
+    })
+
+    expect(screen.getByLabelText('Cohort')).toHaveValue('')
+
+    expect(screen.getByLabelText('Track')).toHaveValue('')
+  })
+
+  it('shows more trainees and collapses the list again', async () => {
+    const browser = await renderPlacements()
+
+    expect(notMatchedColumn().queryByText('Mahmoud Shibli')).not.toBeInTheDocument()
+
+    await browser.click(
+      notMatchedColumn().getByRole('button', {
+        name: 'Show 2 more',
+      }),
+    )
+
+    expect(notMatchedColumn().getByText('Mahmoud Shibli')).toBeInTheDocument()
+
+    await browser.click(
+      notMatchedColumn().getByRole('button', {
+        name: 'Show less',
+      }),
+    )
+
+    expect(notMatchedColumn().queryByText('Mahmoud Shibli')).not.toBeInTheDocument()
+  })
+})
+
+describe('Placement outcome form', () => {
+  it('opens the form with the existing placement information', async () => {
+    const browser = await renderPlacements()
+
+    const dialog = await openOutcomeForm(browser, 'Karim Aoun')
+
+    expect(dialog.getByText('Karim Aoun')).toBeInTheDocument()
+
+    expect(dialog.getByText('Phoenician Pay')).toBeInTheDocument()
+
+    expect(dialog.getByLabelText('Outcome')).toHaveValue('Kept')
+
+    expect(dialog.getByLabelText('End date')).toHaveValue('2026-12-11')
+  })
+
+  it('closes the form without saving when Cancel is clicked', async () => {
+    const browser = await renderPlacements()
+    const dialog = await openOutcomeForm(browser)
+
+    await browser.selectOptions(dialog.getByLabelText('Outcome'), 'Kept')
+
+    await browser.click(
+      dialog.getByRole('button', {
+        name: 'Cancel',
+      }),
+    )
+
+    expect(
+      screen.queryByRole('dialog', {
+        name: 'Update outcome',
+      }),
+    ).not.toBeInTheDocument()
+
+    expect(workingCard('Fadi Issa').getByText('In internship')).toBeInTheDocument()
+  })
+
+  it('updates an outcome to Kept and refreshes the board', async () => {
+    const browser = await renderPlacements()
+    const dialog = await openOutcomeForm(browser)
+
+    await browser.selectOptions(dialog.getByLabelText('Outcome'), 'Kept')
+
+    await browser.click(
+      dialog.getByRole('button', {
+        name: 'Save outcome',
+      }),
+    )
+
+    await waitFor(() => {
+      expect(workingCard('Fadi Issa').getByText('Kept')).toBeInTheDocument()
+    })
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('updates an outcome to Left with an end date', async () => {
+    const browser = await renderPlacements()
+    const dialog = await openOutcomeForm(browser)
+
+    await browser.selectOptions(dialog.getByLabelText('Outcome'), 'Left')
+
+    fireEvent.change(dialog.getByLabelText('End date'), {
+      target: { value: '2026-12-20' },
+    })
+
+    await browser.click(
+      dialog.getByRole('button', {
+        name: 'Save outcome',
+      }),
+    )
+
+    await waitFor(() => {
+      expect(workingCard('Fadi Issa').getByText('Left')).toBeInTheDocument()
+    })
+
+    expect(workingCard('Fadi Issa').getByText('Ended Dec 20, 2026')).toBeInTheDocument()
+  })
+
+  it('requires an end date for Left', async () => {
+    const browser = await renderPlacements()
+    const dialog = await openOutcomeForm(browser)
+
+    await browser.selectOptions(dialog.getByLabelText('Outcome'), 'Left')
+
+    await browser.click(
+      dialog.getByRole('button', {
+        name: 'Save outcome',
+      }),
+    )
+
+    expect(dialog.getByText('An end date is required for this outcome.')).toBeInTheDocument()
+
+    expect(dialog.getByLabelText('End date')).toHaveAttribute('aria-invalid', 'true')
+
+    expect(dialog.getByRole('alert')).toHaveTextContent('Check the fields marked in red.')
+  })
+
+  it('requires an end date for NotKept', async () => {
+    const browser = await renderPlacements()
+    const dialog = await openOutcomeForm(browser)
+
+    await browser.selectOptions(dialog.getByLabelText('Outcome'), 'NotKept')
+
+    await browser.click(
+      dialog.getByRole('button', {
+        name: 'Save outcome',
+      }),
+    )
+
+    expect(dialog.getByText('An end date is required for this outcome.')).toBeInTheDocument()
+  })
+
+  it('rejects an end date before the start date', async () => {
+    const browser = await renderPlacements()
+    const dialog = await openOutcomeForm(browser)
+
+    fireEvent.change(dialog.getByLabelText('End date'), {
+      target: { value: '2026-10-18' },
+    })
+
+    await browser.click(
+      dialog.getByRole('button', {
+        name: 'Save outcome',
+      }),
+    )
+
+    expect(dialog.getByText('The end date must be on or after the start date.')).toBeInTheDocument()
+  })
+
+  it('allows an end date equal to the start date', async () => {
+    const browser = await renderPlacements()
+    const dialog = await openOutcomeForm(browser)
+
+    await browser.selectOptions(dialog.getByLabelText('Outcome'), 'NotKept')
+
+    fireEvent.change(dialog.getByLabelText('End date'), {
+      target: { value: '2026-10-19' },
+    })
+
+    await browser.click(
+      dialog.getByRole('button', {
+        name: 'Save outcome',
+      }),
+    )
+
+    await waitFor(() => {
+      expect(workingCard('Fadi Issa').getByText('Not kept')).toBeInTheDocument()
+    })
+  })
+})
+
+describe('Placement error handling', () => {
+  it('displays an error and retries loading the board', async () => {
+    let attempts = 0
+
+    server.use(
+      http.get('*/api/placements/overview', () => {
+        attempts += 1
+
+        if (attempts === 1) {
+          return HttpResponse.json({ error: 'Could not load placements.' }, { status: 503 })
+        }
+
+        return HttpResponse.json({
+          data: {
+            notMatched: { count: 0, items: [] },
+            matched: { count: 0, items: [] },
+            working: { count: 0, items: [] },
+          },
+        })
+      }),
+    )
+
+    const browser = userEvent.setup()
+
+    renderApp('/placements', 9)
+
+    expect(
+      await screen.findByRole('button', {
+        name: 'Try again',
+      }),
+    ).toBeInTheDocument()
+
+    await browser.click(
+      screen.getByRole('button', {
+        name: 'Try again',
+      }),
+    )
+
+    expect(await screen.findByText('No placement records.')).toBeInTheDocument()
+  })
+
+  it('displays field validation errors from the server', async () => {
+    server.use(
+      http.put('*/api/placements/:id', () =>
+        HttpResponse.json(
+          {
+            error: 'Validation failed.',
+            details: [
+              {
+                field: 'endDate',
+                message: 'The supplied date is invalid.',
+              },
+            ],
+          },
+          { status: 400 },
+        ),
+      ),
+    )
+
+    const browser = await renderPlacements()
+    const dialog = await openOutcomeForm(browser)
+
+    await browser.click(
+      dialog.getByRole('button', {
+        name: 'Save outcome',
+      }),
+    )
+
+    expect(await dialog.findByText('The supplied date is invalid.')).toBeInTheDocument()
+
+    expect(dialog.getByRole('alert')).toHaveTextContent('Check the fields marked in red.')
+  })
+
+  it('displays an active placement conflict without closing the form', async () => {
+    server.use(
+      http.put('*/api/placements/:id', () =>
+        HttpResponse.json(
+          {
+            error: 'This trainee already has an active placement.',
+          },
+          { status: 409 },
+        ),
+      ),
+    )
+
+    const browser = await renderPlacements()
+    const dialog = await openOutcomeForm(browser)
+
+    await browser.click(
+      dialog.getByRole('button', {
+        name: 'Save outcome',
+      }),
+    )
+
+    expect(await dialog.findByRole('alert')).toHaveTextContent(
+      'This trainee already has an active placement.',
+    )
+
+    expect(
+      dialog.getByRole('button', {
+        name: 'Save outcome',
+      }),
+    ).toBeEnabled()
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+})
+
+describe('Placement permissions', () => {
+  it('allows the Director to manage placements', async () => {
+    await renderPlacements(1)
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Update outcome for Karim Aoun',
+      }),
+    ).toBeEnabled()
+  })
+
+  for (const person of [
+    { id: 2, role: 'Admin' },
+    { id: 3, role: 'Lead trainer' },
+    { id: 4, role: 'Regular trainer' },
+    { id: 12, role: 'Trainee' },
+  ]) {
+    it(`denies placement access to ${person.role}`, async () => {
+      renderApp('/placements', person.id)
+
+      expect(
+        await screen.findByRole('heading', {
+          name: "You don't have access to this page",
+        }),
+      ).toBeInTheDocument()
+
+      expect(
+        screen.queryByRole('region', {
+          name: 'Working',
+        }),
+      ).not.toBeInTheDocument()
+    })
+  }
+})

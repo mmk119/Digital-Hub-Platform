@@ -9,6 +9,7 @@ import { companyPaths, companySchemas } from './companyDocs'
 import { profilePaths } from './profileDocs'
 import { staffPaths, staffSchemas } from './staffDocs'
 import { traineePaths } from './traineeDocs'
+import { placementPaths, placementSchemas } from './placementDocs'
 
 export const openApiDocument = {
   openapi: '3.0.3',
@@ -29,6 +30,7 @@ export const openApiDocument = {
     { name: 'Cohorts', description: 'Cohorts and who teaches in them' },
     { name: 'Staff', description: 'Staff accounts, for the director and the admin' },
     { name: 'Companies', description: 'Company management and placement history' },
+    { name: 'Placements', description: 'Placement overview and outcome management' },
   ],
   // Either the sign in cookie or, in development, the dev header
   security: [{ cookieAuth: [] }, { devUser: [] }],
@@ -62,6 +64,7 @@ export const openApiDocument = {
     ...profilePaths,
     ...staffPaths,
     ...companyPaths,
+    ...placementPaths,
   },
   components: {
     securitySchemes: { ...authSecuritySchemes, ...securitySchemes },
@@ -72,6 +75,7 @@ export const openApiDocument = {
       ...cohortSchemas,
       ...staffSchemas,
       ...companySchemas,
+      ...placementSchemas,
     },
     parameters: sharedParameters,
     responses: sharedResponses,
