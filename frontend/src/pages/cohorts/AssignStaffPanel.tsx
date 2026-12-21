@@ -24,9 +24,10 @@ interface AssignStaffPanelProps {
 export function AssignStaffPanel({ cohort, onClose, onSaved }: AssignStaffPanelProps) {
   const formId = useId()
   const [userId, setUserId] = useState('')
-  const [trackId, setTrackId] = useState('1')
+  // Starts on the cohort's own track, the one whose Lead is the cohort's lead trainer
+  const [trackId, setTrackId] = useState(String(cohort.trackId))
   const [position, setPosition] = useState<StaffPosition>(
-    cohort.staff.some((member) => member.trackId === 1 && member.position === 'Lead')
+    cohort.staff.some((member) => member.trackId === cohort.trackId && member.position === 'Lead')
       ? 'Instructor'
       : 'Lead',
   )
@@ -151,7 +152,11 @@ export function AssignStaffPanel({ cohort, onClose, onSaved }: AssignStaffPanelP
                 aria-invalid={props.invalid}
                 onChange={(event) => setTrackId(event.target.value)}
               >
-                {(tracks.data?.data ?? [{ trackId: 1, trackName: 'Full stack' }]).map((track) => (
+                {(
+                  tracks.data?.data ?? [
+                    { trackId: cohort.trackId, trackName: cohort.trackName, isCohortTrack: true },
+                  ]
+                ).map((track) => (
                   <option key={track.trackId} value={track.trackId}>
                     {track.trackName}
                   </option>
@@ -166,7 +171,9 @@ export function AssignStaffPanel({ cohort, onClose, onSaved }: AssignStaffPanelP
             hint={
               currentLead
                 ? `This track's lead trainer is ${currentLead.fullName}. Pick instructor or assistant.`
-                : 'Each track has one lead trainer.'
+                : Number(trackId) === cohort.trackId
+                  ? `The lead on ${cohort.trackName} is this cohort's lead trainer.`
+                  : 'Each track has one lead trainer.'
             }
           >
             {(props) => (

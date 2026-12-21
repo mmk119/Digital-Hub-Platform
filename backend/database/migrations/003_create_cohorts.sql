@@ -2,23 +2,29 @@
 -- cohorts and trainees: Cohorts, Tracks, CohortStaff, TraineeProfiles, Enrollments
 
 
+-- Full stack, Mobile development, English, Life skills
+-- a cohort track is what a whole cohort studies (Full stack, Mobile development);
+-- English and Life skills are subjects every cohort takes
+CREATE TABLE Tracks (
+    TrackID SERIAL PRIMARY KEY,
+    TrackName VARCHAR(50) NOT NULL UNIQUE,
+    IsCohortTrack BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+
 CREATE TABLE Cohorts (
     CohortID SERIAL PRIMARY KEY,
     CohortNumber INT NOT NULL UNIQUE,   -- cohort 4 is CohortNumber 4
+    TrackID INT NOT NULL,               -- one track per cohort: every trainee in it studies this track
     StartDate DATE NOT NULL,
     EndDate DATE NOT NULL,
     Status cohort_status NOT NULL DEFAULT 'Upcoming',   -- a new cohort starts empty
     CreatedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT chk_cohort_number CHECK (CohortNumber > 0),
-    CONSTRAINT chk_cohort_dates CHECK (EndDate > StartDate)
-);
-
-
--- Full stack, Mobile development, English, Life skills
-CREATE TABLE Tracks (
-    TrackID SERIAL PRIMARY KEY,
-    TrackName VARCHAR(50) NOT NULL UNIQUE
+    CONSTRAINT chk_cohort_dates CHECK (EndDate > StartDate),
+    FOREIGN KEY (TrackID) REFERENCES Tracks(TrackID)
+        ON DELETE RESTRICT
 );
 
 

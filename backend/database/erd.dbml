@@ -138,6 +138,7 @@ Table Settings {
 Table Cohorts {
   CohortID serial [pk]
   CohortNumber int [unique, not null]
+  TrackID int [not null, ref: > Tracks.TrackID, note: 'one track per cohort']
   StartDate date [not null]
   EndDate date [note: 'CHECK after StartDate']
   Status cohort_status [default: 'Upcoming']
@@ -149,8 +150,9 @@ Table Cohorts {
 Table Tracks {
   TrackID serial [pk]
   TrackName varchar(50) [unique, not null]
+  IsCohortTrack boolean [default: false, note: 'true for Full stack and Mobile development']
 
-  Note: 'Full stack, English, Life skills'
+  Note: 'Cohort tracks (Full stack, Mobile development) and subjects (English, Life skills)'
 }
 
 Table CohortStaff {

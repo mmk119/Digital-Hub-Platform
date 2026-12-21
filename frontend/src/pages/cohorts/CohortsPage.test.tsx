@@ -26,6 +26,7 @@ describe('cohorts page', () => {
     expect(screen.getByText('3 cohorts, 1 in training now')).toBeInTheDocument()
 
     const four = rowOf(rows, 'Cohort 4')
+    expect(within(four).getByText('Full stack')).toBeInTheDocument()
     expect(within(four).getByText('Oct 15, 2026 to Feb 12, 2027')).toBeInTheDocument()
     expect(within(four).getByText('In training')).toBeInTheDocument()
     expect(within(four).getByText('Rim Al Mahmoud')).toBeInTheDocument()
@@ -113,5 +114,51 @@ describe('cohorts page', () => {
     const rows = await tableRows()
     expect(rows).toHaveLength(1)
     expect(rowOf(rows, 'Cohort 4')).toBeDefined()
+  })
+
+  it('filters by track, and only offers the tracks a cohort can have', async () => {
+    const user = userEvent.setup()
+    renderApp('/cohorts', DIRECTOR)
+    await tableRows()
+
+    const filter = screen.getByLabelText('Track')
+    await waitFor(() =>
+      expect(
+        within(filter)
+          .getAllByRole('option')
+          .map((option) => option.textContent),
+      ).toEqual(['All tracks', 'Full stack', 'Mobile development']),
+    )
+
+    await user.selectOptions(filter, 'Mobile development')
+    expect(await screen.findByText('No cohorts match these filters')).toBeInTheDocument()
+
+    await user.selectOptions(filter, 'Full stack')
+    await waitFor(async () => expect(await tableRows()).toHaveLength(3))
+  })
+
+  it('creates a Mobile development cohort', async () => {
+    const user = userEvent.setup()
+    renderApp('/cohorts', DIRECTOR)
+    await tableRows()
+
+    await user.click(screen.getByRole('button', { name: 'Create cohort' }))
+    const panel = await screen.findByRole('dialog', { name: 'Create cohort' })
+    const track = within(panel).getByLabelText('Track')
+    expect(track).toHaveDisplayValue('Full stack')
+    await waitFor(() =>
+      expect(
+        within(track)
+          .getAllByRole('option')
+          .map((option) => option.textContent),
+      ).toEqual(['Full stack', 'Mobile development']),
+    )
+
+    await user.selectOptions(track, 'Mobile development')
+    await user.type(within(panel).getByLabelText('Start date'), '2027-08-02')
+    await user.type(within(panel).getByLabelText('End date'), '2027-11-26')
+    await user.click(within(panel).getByRole('button', { name: 'Create cohort' }))
+
+    expect(await screen.findByText(/Mobile development cohort\./)).toBeInTheDocument()
   })
 })

@@ -1,6 +1,7 @@
 // Cohorts module service: checks the input, decides the errors, and calls the repository.
 // It never uses req or res.
 
+import type { PoolClient } from 'pg'
 import { parseId, parseInput } from '../../common/schemas'
 import { withTransaction } from '../../db/transaction'
 import { HttpError } from '../../errors/HttpError'
@@ -20,6 +21,21 @@ import {
 } from './cohortSchema'
 
 const COHORT_NOT_FOUND = 'Cohort not found.'
+
+// A cohort's track must be Full stack or Mobile development, never a subject like English
+async function checkCohortTrack(trackId: number, db?: PoolClient): Promise<void> {
+  const track = await cohortRepository.findTrackById(trackId, db)
+
+  if (!track) {
+    throw new HttpError(404, 'Track not found.')
+  }
+
+  if (!track.isCohortTrack) {
+    throw new HttpError(400, 'Validation failed.', [
+      { field: 'trackId', message: 'Pick a cohort track: Full stack or Mobile development.' },
+    ])
+  }
+}
 
 export interface CohortDetail extends Cohort {
   staff: CohortStaffMember[]
@@ -72,6 +88,7 @@ export const cohortService = {
   // A new cohort can start empty: trainees join once they are accepted
   async createCohort(body: unknown): Promise<CohortDetail> {
     const input = parseInput(cohortBodySchema, body)
+    await checkCohortTrack(input.trackId)
     const cohortId = await cohortRepository.createCohort(input)
     return detail(cohortId)
   },
@@ -80,9 +97,25 @@ export const cohortService = {
     const cohortId = parseId(id, 'Cohort id')
     const input = parseInput(cohortBodySchema, body)
 
-    if (!(await cohortRepository.updateCohort(cohortId, input))) {
-      throw new HttpError(404, COHORT_NOT_FOUND)
-    }
+    await withTransaction(async (client) => {
+      const currentTrackId = await cohortRepository.lockCohortTrack(cohortId, client)
+
+      if (currentTrackId === null) {
+        throw new HttpError(404, COHORT_NOT_FOUND)
+      }
+
+      await checkCohortTrack(input.trackId, client)
+
+      // Every trainee's track comes from their cohort, so it can't change under them
+      if (
+        input.trackId !== currentTrackId &&
+        (await cohortRepository.hasEnrollments(cohortId, client))
+      ) {
+        throw new HttpError(409, "This cohort already has trainees, so its track can't change.")
+      }
+
+      await cohortRepository.updateCohort(cohortId, input, client)
+    })
 
     return detail(cohortId)
   },

@@ -117,6 +117,8 @@ test('isCohortStaff knows which cohorts a trainer teaches', async () => {
 test('isLeadTrainer is only true for a Lead in a cohort that is not closed', async () => {
   assert.equal(await isLeadTrainer(3), true)
   assert.equal(await isLeadTrainer(4), false)
+  // Shaghig leads English in cohort 4, but cohort 4 is a Full stack cohort
+  assert.equal(await isLeadTrainer(7), false)
   assert.equal(await isLeadTrainer(1), false)
 })
 

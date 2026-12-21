@@ -40,6 +40,7 @@ const checkMessages: Record<string, string> = {
 const foreignKeyEntities: Record<string, string> = {
   enrollments_cohortid_fkey: 'Cohort',
   enrollments_traineeid_fkey: 'Trainee',
+  cohorts_trackid_fkey: 'Track',
   cohortstaff_cohortid_fkey: 'Cohort',
   cohortstaff_trackid_fkey: 'Track',
   cohortstaff_userid_fkey: 'Staff member',

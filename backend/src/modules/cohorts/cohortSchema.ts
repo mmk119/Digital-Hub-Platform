@@ -12,9 +12,17 @@ const bodyIdSchema = z.int('Must be a whole number.').min(1).max(2147483647)
 // GET /api/tracks?search=full
 export const listTracksSchema = z.object({ search: searchSchema }).strict()
 
-// GET /api/cohorts?status=Upcoming
+// Ids sent in the query string, ex: ?trackId=1
+const queryIdSchema = z
+  .string()
+  .regex(/^\d+$/, 'Must be a whole number.')
+  .transform(Number)
+  .pipe(bodyIdSchema)
+
+// GET /api/cohorts?status=Upcoming&trackId=1
 export const listCohortsSchema = z.strictObject({
   status: cohortStatusSchema.optional(),
+  trackId: queryIdSchema.optional(),
 })
 
 // POST /api/cohorts and PUT /api/cohorts/:id. The cohort's name is "Cohort" and its number.
@@ -22,6 +30,7 @@ export const listCohortsSchema = z.strictObject({
 export const cohortBodySchema = z
   .strictObject({
     cohortNumber: z.int('Use a whole number.').min(1, 'Use a number above 0.').max(10000),
+    trackId: z.int('Pick a track.').min(1, 'Pick a track.').max(2147483647),
     startDate: dateSchema,
     endDate: dateSchema,
     status: cohortStatusSchema,

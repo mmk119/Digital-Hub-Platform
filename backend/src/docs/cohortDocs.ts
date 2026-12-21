@@ -6,6 +6,11 @@ export const trackSchemas = {
     properties: {
       trackId: { type: 'integer', example: 1 },
       trackName: { type: 'string', example: 'Full stack' },
+      isCohortTrack: {
+        type: 'boolean',
+        description: 'True for a track a whole cohort studies (Full stack, Mobile development)',
+        example: true,
+      },
     },
   },
 }
@@ -87,9 +92,14 @@ const cohortBody = {
     'application/json': {
       schema: {
         type: 'object',
-        required: ['cohortNumber', 'startDate', 'endDate', 'status'],
+        required: ['cohortNumber', 'trackId', 'startDate', 'endDate', 'status'],
         properties: {
           cohortNumber: { type: 'integer', minimum: 1, example: 6 },
+          trackId: {
+            type: 'integer',
+            description: 'A cohort track (Full stack or Mobile development). A subject gives 400.',
+            example: 2,
+          },
           startDate: { type: 'string', format: 'date', example: '2027-08-02' },
           endDate: { type: 'string', format: 'date', example: '2027-11-26' },
           status: { type: 'string', enum: statuses, example: 'Upcoming' },
@@ -107,18 +117,24 @@ export const cohortSchemas = {
     properties: {
       cohortId: { type: 'integer', example: 4 },
       cohortNumber: { type: 'integer', example: 4 },
+      trackId: { type: 'integer', example: 1 },
+      trackName: { type: 'string', example: 'Full stack' },
       startDate: { type: 'string', format: 'date', example: '2026-10-15' },
       endDate: { type: 'string', format: 'date', example: '2027-02-12' },
       status: { type: 'string', enum: statuses, example: 'InTraining' },
       traineeCount: { type: 'integer', example: 18 },
-      leadTrainer: { type: 'string', nullable: true, example: 'Rim Al Mahmoud' },
+      leadTrainer: {
+        type: 'string',
+        nullable: true,
+        description: "The Lead on the cohort's own track",
+        example: 'Rim Al Mahmoud',
+      },
       averageAttendance: {
         type: 'integer',
         nullable: true,
         description: 'Present or late out of every record taken. Null before the first day.',
         example: 89,
       },
-      tracks: { type: 'array', items: { type: 'string' }, example: ['Full stack', 'English'] },
     },
   },
   CohortStaffMember: {
@@ -170,7 +186,10 @@ export const cohortPaths = {
       description:
         'Director and admin see every cohort, a trainer only the ones they teach in. ' +
         'The counts, the lead trainer and the average attendance come from the database.',
-      parameters: [{ name: 'status', in: 'query', schema: { type: 'string', enum: statuses } }],
+      parameters: [
+        { name: 'status', in: 'query', schema: { type: 'string', enum: statuses } },
+        { name: 'trackId', in: 'query', schema: { type: 'integer', example: 1 } },
+      ],
       responses: {
         200: {
           description: 'The cohorts, newest first',
@@ -215,6 +234,7 @@ export const cohortPaths = {
     put: {
       tags: cohortTags,
       summary: 'Change a cohort (director only)',
+      description: "The track can't change once the cohort has trainees (409).",
       parameters: [cohortIdParameter],
       requestBody: cohortBody,
       responses: {
