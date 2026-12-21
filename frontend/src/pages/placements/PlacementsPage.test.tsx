@@ -41,7 +41,7 @@ function matchedColumn() {
 function workingColumn() {
   return within(
     screen.getByRole('region', {
-      name: 'Working',
+      name: 'Working now',
     }),
   )
 }
@@ -88,7 +88,7 @@ describe('Placement board', () => {
 
     expect(
       workingColumn().getByRole('heading', {
-        name: 'Working',
+        name: 'Working now',
       }),
     ).toBeInTheDocument()
   })
@@ -291,6 +291,13 @@ describe('Placement board', () => {
 })
 
 describe('Placement outcome form', () => {
+  it('displays the formatted placement start date', async () => {
+    const browser = await renderPlacements()
+    const dialog = await openOutcomeForm(browser)
+
+    expect(dialog.getByText('Start date: Oct 19, 2026')).toBeInTheDocument()
+  })
+
   it('opens the form with the existing placement information', async () => {
     const browser = await renderPlacements()
 
@@ -577,7 +584,7 @@ describe('Placement permissions', () => {
 
       expect(
         screen.queryByRole('region', {
-          name: 'Working',
+          name: 'Working now',
         }),
       ).not.toBeInTheDocument()
     })

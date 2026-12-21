@@ -77,7 +77,7 @@ export async function findPlacementOverview(
         c.CohortID AS "cohortId",
         c.CohortNumber AS "cohortNumber",
         t.TrackID AS "trackId",
-t.TrackName AS "trackName"
+        t.TrackName AS "trackName"
       FROM Users u
       LEFT JOIN LATERAL (
         SELECT
@@ -89,12 +89,12 @@ t.TrackName AS "trackName"
         LIMIT 1
       ) e ON TRUE
       LEFT JOIN Cohorts c
-  ON c.CohortID = e.CohortID
-LEFT JOIN Tracks t
-  ON t.TrackID = c.TrackID
-WHERE u.Role = 'Trainee'
-  AND ($1::int IS NULL OR c.CohortID = $1)
-  AND ($2::int IS NULL OR c.TrackID = $2)
+        ON c.CohortID = e.CohortID
+      LEFT JOIN Tracks t
+        ON t.TrackID = c.TrackID
+      WHERE u.Role = 'Trainee'
+        AND ($1::int IS NULL OR c.CohortID = $1)
+        AND ($2::int IS NULL OR c.TrackID = $2)
     ),
 
     not_matched AS (

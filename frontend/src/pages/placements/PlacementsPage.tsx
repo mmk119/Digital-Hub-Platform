@@ -4,6 +4,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { Button, ErrorState, LoadingRows, StatusPill } from '../../components'
 import { useApi } from '../../hooks/useApi'
 import PlacementOutcomeForm from './PlacementOutcomeForm'
+import { formatDate } from './formatDate'
 import type { Track } from '../cohorts/cohortTypes'
 import type {
   MatchedTrainee,
@@ -14,17 +15,6 @@ import type {
 } from './types'
 
 const initialVisibleCount = 6
-
-const dateFormat = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
-
-function formatDate(value: string): string {
-  return dateFormat.format(new Date(`${value.slice(0, 10)}T00:00:00Z`))
-}
 
 function cohortLabel(trainee: PlacementTrainee): string {
   return trainee.cohortNumber === null ? 'No cohort' : `Cohort ${trainee.cohortNumber}`
@@ -308,7 +298,7 @@ export default function PlacementsPage() {
 
           <BoardColumn
             key={`working:${filterKey}`}
-            title="Working"
+            title="Working now"
             group={overview.working}
             emptyMessage="No placement records."
             itemKey={(item) => item.placementId}

@@ -734,70 +734,6 @@ test('Rejects a second active placement for the same trainee', async () => {
     }),
     200,
   )
-  test('Returns placements for a Mobile development cohort', async () => {
-    const { traineeId, placementId } = await getFixture()
-
-    const result = await pool.query<{ id: number }>(
-      `
-    INSERT INTO Cohorts (
-      CohortNumber,
-      TrackID,
-      StartDate,
-      EndDate,
-      Status
-    )
-    VALUES (
-      $1, 2, '2026-05-18', '2026-06-12', 'Closed'
-    )
-    RETURNING CohortID AS id
-    `,
-      [1000000 + traineeId],
-    )
-
-    const cohortId = result.rows[0].id
-
-    try {
-      await pool.query(
-        `
-      INSERT INTO Enrollments (
-        TraineeID,
-        CohortID,
-        Status,
-        JoinedAt
-      )
-      VALUES (
-        $1, $2, 'Graduated', '2026-05-18'
-      )
-      `,
-        [traineeId, cohortId],
-      )
-
-      const overview = await getOverview('?trackId=2')
-
-      const row = overview.working.items.find((item) => item.placementId === placementId)
-
-      assert.ok(row)
-      assert.equal(row.cohortId, cohortId)
-      assert.equal(row.trackId, 2)
-      assert.equal(row.trackName, 'Mobile development')
-
-      const combined = await getOverview(`?cohortId=${cohortId}&trackId=2`)
-
-      assert.equal(combined.working.count, 1)
-      assert.equal(combined.working.items[0].placementId, placementId)
-
-      const wrongTrack = await getOverview(`?cohortId=${cohortId}&trackId=1`)
-
-      assert.equal(wrongTrack.working.count, 0)
-    } finally {
-      await pool.query('DELETE FROM Enrollments WHERE TraineeID = $1 AND CohortID = $2', [
-        traineeId,
-        cohortId,
-      ])
-
-      await pool.query('DELETE FROM Cohorts WHERE CohortID = $1', [cohortId])
-    }
-  })
 
   const result = await pool.query<{ id: number }>(
     `
@@ -863,5 +799,70 @@ test('Rejects a second active placement for the same trainee', async () => {
     await pool.query('DELETE FROM Matches WHERE HiringRequestID = $1', [requestId])
 
     await pool.query('DELETE FROM HiringRequests WHERE HiringRequestID = $1', [requestId])
+  }
+})
+
+test('Returns placements for a Mobile development cohort', async () => {
+  const { traineeId, placementId } = await getFixture()
+
+  const result = await pool.query<{ id: number }>(
+    `
+  INSERT INTO Cohorts (
+    CohortNumber,
+    TrackID,
+    StartDate,
+    EndDate,
+    Status
+  )
+  VALUES (
+    $1, 2, '2026-05-18', '2026-06-12', 'Closed'
+  )
+  RETURNING CohortID AS id
+  `,
+    [1000000 + traineeId],
+  )
+
+  const cohortId = result.rows[0].id
+
+  try {
+    await pool.query(
+      `
+    INSERT INTO Enrollments (
+      TraineeID,
+      CohortID,
+      Status,
+      JoinedAt
+    )
+    VALUES (
+      $1, $2, 'Graduated', '2026-05-18'
+    )
+    `,
+      [traineeId, cohortId],
+    )
+
+    const overview = await getOverview('?trackId=2')
+
+    const row = overview.working.items.find((item) => item.placementId === placementId)
+
+    assert.ok(row)
+    assert.equal(row.cohortId, cohortId)
+    assert.equal(row.trackId, 2)
+    assert.equal(row.trackName, 'Mobile development')
+
+    const combined = await getOverview(`?cohortId=${cohortId}&trackId=2`)
+
+    assert.equal(combined.working.count, 1)
+    assert.equal(combined.working.items[0].placementId, placementId)
+
+    const wrongTrack = await getOverview(`?cohortId=${cohortId}&trackId=1`)
+
+    assert.equal(wrongTrack.working.count, 0)
+  } finally {
+    await pool.query('DELETE FROM Enrollments WHERE TraineeID = $1 AND CohortID = $2', [
+      traineeId,
+      cohortId,
+    ])
+
+    await pool.query('DELETE FROM Cohorts WHERE CohortID = $1', [cohortId])
   }
 })

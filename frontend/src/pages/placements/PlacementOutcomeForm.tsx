@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { api, errorMessage, fieldErrorsOf } from '../../api/client'
 import { Button, Field, SidePanel, statusLabel } from '../../components'
+import { formatDate } from './formatDate'
 import type {
   PlacementOutcome,
   PlacementOutcomeBody,
@@ -117,7 +118,7 @@ export default function PlacementOutcomeForm({
 
         <p className="mt-1 text-sm text-muted">{placement.roleTitle}</p>
 
-        <p className="mt-2 text-sm">Start date: {placement.startDate}</p>
+        <p className="mt-2 text-sm">Start date: {formatDate(placement.startDate)}</p>
       </div>
 
       <form id="placement-outcome-form" noValidate onSubmit={handleSubmit} className="space-y-5">
