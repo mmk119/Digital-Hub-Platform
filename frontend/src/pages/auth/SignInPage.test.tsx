@@ -7,7 +7,8 @@ import { server } from '../../mocks/server'
 import { renderApp } from '../../test/renderApp'
 
 async function signIn(email: string, password = MOCK_PASSWORD) {
-  const user = userEvent.setup()
+  // No pause between letters, so a slow laptop doesn't hit the 5 second limit
+  const user = userEvent.setup({ delay: null })
   await user.type(await screen.findByLabelText('Email'), email)
   await user.type(screen.getByLabelText('Password'), password)
   await user.click(screen.getByRole('button', { name: 'Sign in' }))
@@ -15,22 +16,18 @@ async function signIn(email: string, password = MOCK_PASSWORD) {
 }
 
 describe('sign in page', () => {
-  it('sends each role to its own start page', async () => {
-    const cases: [string, string][] = [
-      ['joseph.atallah@digitalhub.test', '/overview'],
-      ['razan.aata@digitalhub.test', '/overview'],
-      ['rim.almahmoud@digitalhub.test', '/attendance'],
-      ['mona.yehia@digitalhub.test', '/hiring-requests'],
-      ['jeneen.aboulaila@digitalhub.test', '/home'],
-    ]
-
-    for (const [email, path] of cases) {
-      const { router, unmount } = renderApp('/sign-in', null)
-      await signIn(email)
-      await screen.findByRole('navigation', { name: 'Main menu' })
-      expect(router.state.location.pathname).toBe(path)
-      unmount()
-    }
+  // One test per role, so each sign in has its own time limit
+  it.each([
+    ['joseph.atallah@digitalhub.test', '/overview'],
+    ['razan.aata@digitalhub.test', '/overview'],
+    ['rim.almahmoud@digitalhub.test', '/attendance'],
+    ['mona.yehia@digitalhub.test', '/hiring-requests'],
+    ['jeneen.aboulaila@digitalhub.test', '/home'],
+  ])('sends %s to %s after signing in', async (email, path) => {
+    const { router } = renderApp('/sign-in', null)
+    await signIn(email)
+    await screen.findByRole('navigation', { name: 'Main menu' })
+    expect(router.state.location.pathname).toBe(path)
   })
 
   it('says the email or password is wrong, without saying which', async () => {
