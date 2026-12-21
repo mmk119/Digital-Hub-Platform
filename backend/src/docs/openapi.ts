@@ -26,7 +26,11 @@ export const openApiDocument = {
   tags: [
     { name: 'Health', description: 'Is the API and the database up' },
     { name: 'Auth', description: 'Sign in, stay signed in, sign out' },
-    { name: 'Tracks', description: 'Full stack, Mobile development, English, Life skills' },
+    {
+      name: 'Tracks',
+      description:
+        'Cohort tracks (Full stack, Mobile development) and subjects (English, Life skills)',
+    },
     { name: 'Cohorts', description: 'Cohorts and who teaches in them' },
     { name: 'Staff', description: 'Staff accounts, for the director and the admin' },
     { name: 'Companies', description: 'Company management and placement history' },

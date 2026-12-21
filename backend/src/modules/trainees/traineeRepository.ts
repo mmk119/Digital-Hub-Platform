@@ -35,7 +35,8 @@ export interface TraineeListItem extends EnrollmentHistory {
   userId: number
   fullName: string
   email: string
-  cohortTracks: string[]
+  // The cohort's track: every trainee in a cohort studies the same track
+  trackName: string
 }
 
 // Both queries use e for the enrollment and c for the cohort.
@@ -186,9 +187,7 @@ export const traineeRepository = {
          SELECT DISTINCT ON (u.UserID)
                 u.UserID AS "userId", u.FullName AS "fullName", u.Email AS "email",
                 ${enrollmentColumns}, ${rateSql} AS "attendanceRate",
-                ARRAY(SELECT DISTINCT t.TrackName FROM CohortStaff cs
-                      JOIN Tracks t ON t.TrackID = cs.TrackID
-                      WHERE cs.CohortID = c.CohortID ORDER BY t.TrackName) AS "cohortTracks"
+                (SELECT t.TrackName FROM Tracks t WHERE t.TrackID = c.TrackID) AS "trackName"
          FROM Users u JOIN Enrollments e ON e.TraineeID = u.UserID
          JOIN Cohorts c ON c.CohortID = e.CohortID
          WHERE u.Role = 'Trainee'

@@ -32,7 +32,9 @@ describe('useApi', () => {
     rerender({ search: 'eng' })
     expect(result.current.loading).toBe(true)
     await waitFor(() =>
-      expect(result.current.data?.data).toEqual([{ trackId: 3, trackName: 'English' }]),
+      expect(result.current.data?.data).toEqual([
+        { trackId: 3, trackName: 'English', isCohortTrack: false },
+      ]),
     )
   })
 

@@ -17,9 +17,7 @@ describe('cohort detail page', () => {
     renderApp('/cohorts/4', DIRECTOR)
 
     expect(await screen.findByRole('heading', { name: 'Cohort 4' })).toBeInTheDocument()
-    expect(
-      screen.getByText('Oct 15, 2026 to Feb 12, 2027. Full stack, Mobile development.'),
-    ).toBeInTheDocument()
+    expect(screen.getByText('Oct 15, 2026 to Feb 12, 2027. Full stack cohort.')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: /Trainees/ })).toHaveAttribute('aria-selected', 'true')
 
     const rows = await rowsOf('Cohort 4 trainees')
@@ -130,5 +128,48 @@ describe('cohort detail page', () => {
 
     expect(await screen.findByText('Changes saved.')).toBeInTheDocument()
     expect(await screen.findByText('In training')).toBeInTheDocument()
+  })
+
+  it('locks the track of a cohort that has trainees, and lets an empty cohort change it', async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderApp('/cohorts/4', DIRECTOR)
+
+    await user.click(await screen.findByRole('button', { name: 'Edit cohort' }))
+    const four = await screen.findByRole('dialog', { name: 'Edit Cohort 4' })
+    expect(within(four).getByLabelText('Track')).toBeDisabled()
+    expect(within(four).getByLabelText('Track')).toHaveAccessibleDescription(
+      "The track can't change once a cohort has trainees.",
+    )
+    unmount()
+
+    renderApp('/cohorts/5', DIRECTOR)
+    await user.click(await screen.findByRole('button', { name: 'Edit cohort' }))
+    const five = await screen.findByRole('dialog', { name: 'Edit Cohort 5' })
+    const track = within(five).getByLabelText('Track')
+    expect(track).toBeEnabled()
+    await user.selectOptions(track, 'Mobile development')
+    await user.click(within(five).getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByText('Changes saved.')).toBeInTheDocument()
+    expect(await screen.findByText(/Mobile development cohort\./)).toBeInTheDocument()
+  })
+
+  it("starts the staff panel on the cohort's own track", async () => {
+    const user = userEvent.setup()
+    renderApp('/cohorts/5', DIRECTOR)
+
+    await user.click(await screen.findByRole('button', { name: 'Assign staff' }))
+    const panel = await screen.findByRole('dialog', { name: /Assign staff/ })
+    expect(within(panel).getByLabelText('Track')).toHaveDisplayValue('Full stack')
+    // Rim already leads Full stack here, so the role starts on instructor
+    expect(within(panel).getByLabelText('Role in this cohort')).toHaveAccessibleDescription(
+      "This track's lead trainer is Rim Al Mahmoud. Pick instructor or assistant.",
+    )
+
+    // English can have a lead too, but that lead is not the cohort's lead trainer
+    await user.selectOptions(within(panel).getByLabelText('Track'), 'English')
+    expect(within(panel).getByLabelText('Role in this cohort')).toHaveAccessibleDescription(
+      'Each track has one lead trainer.',
+    )
   })
 })

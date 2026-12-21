@@ -12,9 +12,11 @@ import {
   COHORT_STATUSES,
   cohortDates,
   cohortName,
+  cohortTracks,
   percent,
   type Cohort,
   type CohortStatus,
+  type Track,
 } from './cohortTypes'
 
 const columns: Column<Cohort>[] = [
@@ -31,6 +33,7 @@ const columns: Column<Cohort>[] = [
       </Link>
     ),
   },
+  { key: 'trackName', header: 'Track' },
   { key: 'dates', header: 'Dates', render: cohortDates },
   { key: 'status', header: 'Status', render: (cohort) => <StatusPill status={cohort.status} /> },
   { key: 'traineeCount', header: 'Trainees', align: 'right' },
@@ -58,16 +61,18 @@ export default function CohortsPage() {
   const isDirector = user?.role === 'Director'
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<CohortStatus | ''>('')
+  const [trackId, setTrackId] = useState('')
   const [creating, setCreating] = useState(false)
 
   const cohorts = useApi(
     (signal) =>
       api.get<{ data: Cohort[] }>('/cohorts', {
         signal,
-        query: { status: status || undefined },
+        query: { status: status || undefined, trackId: trackId || undefined },
       }),
-    [status],
+    [status, trackId],
   )
+  const tracks = useApi((signal) => api.get<{ data: Track[] }>('/tracks', { signal }), [])
 
   // Only a few cohorts a year, so the search runs here: "4", "cohort 4" or a lead's name
   const searchText = useDeferredValue(search.trim().toLowerCase())
@@ -126,6 +131,24 @@ export default function CohortsPage() {
             ))}
           </select>
         </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="cohort-track" className="text-sm font-semibold">
+            Track
+          </label>
+          <select
+            id="cohort-track"
+            className="input"
+            value={trackId}
+            onChange={(event) => setTrackId(event.target.value)}
+          >
+            <option value="">All tracks</option>
+            {cohortTracks(tracks.data?.data).map((track) => (
+              <option key={track.trackId} value={track.trackId}>
+                {track.trackName}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       <Table
@@ -137,8 +160,11 @@ export default function CohortsPage() {
         error={cohorts.error}
         onRetry={cohorts.reload}
         empty={
-          searchText || status
-            ? { title: 'No cohorts match these filters', message: 'Try another number or status.' }
+          searchText || status || trackId
+            ? {
+                title: 'No cohorts match these filters',
+                message: 'Try another number, status or track.',
+              }
             : {
                 title: 'No cohorts yet',
                 message: isDirector
