@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Navigate, Outlet, useLocation, useMatches } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { SidePanel } from '../components'
+import { SearchBox } from './SearchBox'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
 
@@ -55,9 +56,13 @@ export function AppLayout() {
       </div>
 
       <SidePanel open={menuOpen} title="Menu" side="left" onClose={() => setMenuOpen(false)}>
-        <div className="-mx-6 -my-5 h-full">
+        <div className="-mx-6 -my-5 flex h-full flex-col">
+          {/* On phones the search lives in the menu, which closes when you pick a result */}
+          <SearchBox className="relative mx-4 mt-5" onNavigate={() => setMenuOpen(false)} />
           {/* The phone menu closes when you pick a page */}
-          <Sidebar onNavigate={() => setMenuOpen(false)} />
+          <div className="min-h-0 flex-1">
+            <Sidebar onNavigate={() => setMenuOpen(false)} />
+          </div>
         </div>
       </SidePanel>
     </div>

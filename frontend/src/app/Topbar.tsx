@@ -1,38 +1,14 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
-import { useAuth } from '../auth/AuthContext'
-import { BellIcon, MenuIcon, SearchIcon } from '../components/icons'
-import { menuFor } from './access'
+import { useEffect, useId, useRef, useState } from 'react'
+import { BellIcon, MenuIcon } from '../components/icons'
+import { SearchBox } from './SearchBox'
 
 interface TopbarProps {
   title: string
   onOpenMenu: () => void
 }
 
-// Page title, a box to jump to any page, and notifications.
+// Page title, the search box, and notifications.
 export function Topbar({ title, onOpenMenu }: TopbarProps) {
-  const { user } = useAuth()
-  const navigate = useNavigate()
-  const searchId = useId()
-  const listId = useId()
-  const [query, setQuery] = useState('')
-  const [notFound, setNotFound] = useState(false)
-  const pages = user ? menuFor(user) : []
-
-  function onSearch(event: FormEvent) {
-    event.preventDefault()
-    const text = query.trim().toLowerCase()
-    const match = pages.find((page) => page.title.toLowerCase().includes(text))
-
-    if (text && match) {
-      navigate(match.path)
-      setQuery('')
-      setNotFound(false)
-    } else {
-      setNotFound(text.length > 0)
-    }
-  }
-
   return (
     <header className="flex min-h-[72px] flex-wrap items-center gap-4 border-b border-line bg-page px-4 py-3 md:px-8">
       <button
@@ -48,46 +24,7 @@ export function Topbar({ title, onOpenMenu }: TopbarProps) {
         {title}
       </h1>
 
-      <form
-        role="search"
-        onSubmit={onSearch}
-        className="relative hidden min-w-[220px] flex-[0_1_380px] md:block"
-      >
-        <label className="sr-only" htmlFor={searchId}>
-          Go to a page
-        </label>
-        <span className="pointer-events-none absolute top-[13px] left-[13px] flex text-muted">
-          <SearchIcon />
-        </span>
-        <input
-          id={searchId}
-          className="input pl-[42px]"
-          type="search"
-          list={listId}
-          placeholder="Go to a page, ex: Companies"
-          value={query}
-          aria-invalid={notFound || undefined}
-          onChange={(event) => {
-            setQuery(event.target.value)
-            setNotFound(false)
-          }}
-        />
-        <datalist id={listId}>
-          {pages.map((page) => (
-            <option key={page.path} value={page.title}>
-              {page.title}
-            </option>
-          ))}
-        </datalist>
-        {notFound && (
-          <p
-            role="alert"
-            className="absolute top-full left-0 mt-1 text-sm font-semibold text-danger"
-          >
-            No page called "{query}" in your menu.
-          </p>
-        )}
-      </form>
+      <SearchBox className="relative hidden min-w-[220px] flex-[0_1_380px] md:block" />
 
       <Notifications />
     </header>
