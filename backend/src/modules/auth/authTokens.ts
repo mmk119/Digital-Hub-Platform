@@ -1,11 +1,15 @@
 // Auth module tokens and cookies.
-// The access token is a short JWT. The refresh token is a long random string,
-// and the database only keeps its SHA-256 hash, so a leaked table can't sign anyone in.
+// The access token is a short JWT with the user id and role, so normal requests never read Users.
+// The refresh token is a long random string, and the database only keeps its SHA-256 hash,
+// so a leaked table can't sign anyone in.
 
 import { createHash, randomBytes } from 'node:crypto'
 import type { CookieOptions, Request, Response } from 'express'
 import jwt from 'jsonwebtoken'
 import { env, isProduction } from '../../config/env'
+import type { AuthUser, UserRole } from '../../middleware/auth'
+
+const ROLES: readonly UserRole[] = ['Director', 'Admin', 'Trainer', 'EmploymentOfficer', 'Trainee']
 
 const ACCESS_TOKEN_MINUTES = 15
 const REFRESH_TOKEN_DAYS = 7
@@ -28,16 +32,18 @@ const refreshCookieOptions: CookieOptions = {
   path: '/api/auth',
 }
 
-export function createAccessToken(userId: number): string {
-  return jwt.sign({}, env.jwtAccessSecret, {
+// Signed with our secret, so nobody can change the id or the role inside it
+export function createAccessToken(userId: number, role: UserRole): string {
+  return jwt.sign({ role }, env.jwtAccessSecret, {
     subject: String(userId),
     expiresIn: ACCESS_TOKEN_MINUTES * 60,
     algorithm: 'HS256',
   })
 }
 
-// Gives the user id, or null when the token is fake, changed or expired
-export function readAccessToken(token: string): number | null {
+// Gives the user id and role, or null when the token is fake, changed, expired or too old
+// (a token from before the role was added has no role, so that person just signs in again)
+export function readAccessToken(token: string): AuthUser | null {
   try {
     const payload = jwt.verify(token, env.jwtAccessSecret, { algorithms: ['HS256'] })
 
@@ -45,7 +51,13 @@ export function readAccessToken(token: string): number | null {
       return null
     }
 
-    return Number(payload.sub)
+    const role = payload.role as UserRole
+
+    if (!ROLES.includes(role)) {
+      return null
+    }
+
+    return { id: Number(payload.sub), role }
   } catch (error) {
     if (error instanceof jwt.JsonWebTokenError) {
       return null

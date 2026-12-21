@@ -106,7 +106,7 @@ export const staffService = {
       checkDirectorRule(user, current.role)
       await staffRepository.setActive(userId, isActive, client)
 
-      // Turned off: signed out everywhere at once, not after their cookie expires
+      // Turned off: no new sign in tokens from now on, so they are out within 15 minutes at most
       if (!isActive) {
         await staffRepository.revokeRefreshTokens(userId, client)
       }
