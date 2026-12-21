@@ -68,3 +68,9 @@ export function saveDay(userId: number, target: Target, input: AttendanceInput) 
     }
   })
 }
+
+export async function getRegister(cohortId: number, month: string) {
+  const register = await repo.readRegister(cohortId, month + '-01')
+  if (!register) throw new HttpError(404, 'Cohort not found.')
+  return register
+}

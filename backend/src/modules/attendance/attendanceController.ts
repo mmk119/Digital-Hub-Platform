@@ -5,8 +5,8 @@ import type { Request, Response } from 'express'
 import { dateSchema, parseId, parseInput } from '../../common/schemas'
 import { HttpError } from '../../errors/HttpError'
 import { assignedCohorts } from './attendanceRepository'
-import { attendanceSchema } from './attendanceSchema'
-import { getDay, saveDay } from './attendanceService'
+import { attendanceSchema, registerQuery } from './attendanceSchema'
+import { getDay, getRegister, saveDay } from './attendanceService'
 
 function signedInUserId(req: Request): number {
   if (!req.user) {
@@ -16,6 +16,12 @@ function signedInUserId(req: Request): number {
 }
 
 export const attendanceController = {
+  async register(req: Request, res: Response): Promise<void> {
+    const { month } = parseInput(registerQuery, req.query)
+    const data = await getRegister(parseId(req.params.id), month)
+    res.json({ data })
+  },
+
   async listMyCohorts(req: Request, res: Response): Promise<void> {
     const cohorts = await assignedCohorts(signedInUserId(req))
     res.json({ data: cohorts })

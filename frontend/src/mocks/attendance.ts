@@ -32,6 +32,33 @@ async function save(request: Request) {
   return HttpResponse.json({ data: day }, { status: creating ? 201 : 200 })
 }
 export const attendanceHandlers = [
+  http.get('*/api/cohorts/:id/register', ({ params, request }) => {
+    const month = new URL(request.url).searchParams.get('month')
+    if (params.id !== '4' || month !== '2026-12')
+      return HttpResponse.json({ data: { days: [], minRate: 80, trainees: [] } })
+    const days = ['01', '02', '03', '04', '07'].map((d, i) => ({
+      date: '2026-12-' + d,
+      mode: i === 1 ? 'Remote' : 'Onsite',
+    }))
+    const trainees = [
+      {
+        traineeId: 24,
+        fullName: 'Bilal Odeh',
+        rate: 40,
+        statuses: ['Present', 'Late', 'Absent', 'Excused', 'Absent'],
+      },
+      {
+        traineeId: 12,
+        fullName: 'Jeneen Abou Laila',
+        rate: 80,
+        statuses: ['Present', 'Present', 'Late', 'Present', 'Absent'],
+      },
+    ].map(({ statuses, ...person }) => ({
+      ...person,
+      marks: Object.fromEntries(days.map(({ date }, i) => [date, statuses[i]])),
+    }))
+    return HttpResponse.json({ data: { days, minRate: 80, trainees } })
+  }),
   http.get('*/api/me/attendance-cohorts', () =>
     HttpResponse.json({ data: [{ cohortId: 4, cohortNumber: 4, today: today() }] }),
   ),
