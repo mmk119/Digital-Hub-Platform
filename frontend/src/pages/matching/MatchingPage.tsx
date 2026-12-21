@@ -15,6 +15,7 @@ import {
 } from '../../components'
 import { useApi } from '../../hooks/useApi'
 import type { HiringRequestListItem } from '../companies/types'
+import { JobPanel } from './JobPanel'
 import { MatchCard } from './MatchCard'
 import { CAN_RUN, formatDate, type MatchingList, type MatchingRun } from './matchingTypes'
 
@@ -137,6 +138,28 @@ function RequestMatching({ requestId }: { requestId: string }) {
   // A new run replaces the AI suggestions, so the lead confirms first when there are some
   const startRun = () => (aiSuggestions ? setAsking(true) : void runMatching())
 
+  // The places the company has, the spares in case one isn't accepted, and the ones taken out
+  const active = matches.filter((item) => item.status !== 'Removed')
+  const removed = matches.filter((item) => item.status === 'Removed')
+  const groups = canRun
+    ? [
+        {
+          title: 'Top picks',
+          note: `The best fit for the ${request.developersNeeded} ${request.developersNeeded === 1 ? 'place' : 'places'}`,
+          items: active.slice(0, request.developersNeeded),
+        },
+        {
+          title: 'Backups',
+          note: "In case a top pick isn't accepted",
+          items: active.slice(request.developersNeeded),
+        },
+        { title: 'Removed', note: 'Taken off the list by the lead', items: removed },
+      ]
+    : [
+        { title: 'Sent list', note: `What ${request.companyName} received`, items: active },
+        { title: 'Removed', note: 'Taken off the list before sending', items: removed },
+      ]
+
   return (
     <div className="flex min-w-0 flex-col gap-5">
       <nav aria-label="Breadcrumb" className="text-sm text-muted">
@@ -146,58 +169,29 @@ function RequestMatching({ requestId }: { requestId: string }) {
         / {request.companyName}
       </nav>
 
-      <div className="flex flex-col gap-1">
-        <h2 className="text-2xl font-bold text-heading [overflow-wrap:anywhere]">
-          {request.companyName}: {request.roleTitle}
-        </h2>
-        <p className="text-muted">
-          {request.developersNeeded} {request.developersNeeded === 1 ? 'trainee' : 'trainees'}{' '}
-          needed. Status: {request.status}.
-        </p>
-      </div>
+      <h2 className="text-2xl font-bold text-heading [overflow-wrap:anywhere]">
+        {request.companyName}: {request.roleTitle}
+      </h2>
 
       <div className="flex flex-wrap items-start gap-5">
-        <aside
-          aria-label="Request summary"
-          className="flex min-w-0 flex-[1_1_250px] flex-col gap-4 rounded-2xl border border-line bg-paper p-5 lg:max-w-80"
-        >
-          <h3 className="text-lg font-bold text-heading">Request summary</h3>
-          <dl className="flex flex-col gap-2.5 text-[15px]">
-            <SummaryRow label="Company" value={request.companyName} />
-            <SummaryRow label="Role" value={request.roleTitle} />
-            <SummaryRow label="Trainees needed" value={String(request.developersNeeded)} />
-            <SummaryRow
-              label="Deadline"
-              value={request.deadline ? formatDate(request.deadline) : 'No deadline'}
-            />
-            <div>
-              <dt className="text-sm text-muted">Status</dt>
-              <dd className="mt-1">
-                <StatusPill status={request.status} />
-              </dd>
-            </div>
-          </dl>
-          <div className="border-t border-line" />
-          <h3 className="text-lg font-bold text-heading">Job description</h3>
-          <p className="text-sm whitespace-pre-line [overflow-wrap:anywhere]">
-            {request.jdText?.trim() || "The text of this JD couldn't be read."}
-          </p>
-          <a
-            href={request.jdUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline-offset-4 hover:underline focus-visible:outline-2"
-          >
-            Open the JD (PDF)
-          </a>
-        </aside>
+        <JobPanel request={request} matches={matches} />
 
         <section
           aria-label="Ranked trainees"
           className="flex min-w-0 flex-[999_1_420px] flex-col gap-4"
         >
-          {canRun && (
-            <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-col gap-3 rounded-2xl border border-line bg-paper p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-0.5">
+              <p className="font-bold text-heading">
+                {canRun
+                  ? `${suggested} suggested, ${request.developersNeeded} needed`
+                  : `${sent.length} sent, ${request.developersNeeded} needed`}
+              </p>
+              <p className="text-sm text-muted">
+                Names and contact details are never sent to the AI.
+              </p>
+            </div>
+            {canRun && (
               <Button
                 variant={matches.length ? 'secondary' : 'primary'}
                 loading={running}
@@ -209,12 +203,8 @@ function RequestMatching({ requestId }: { requestId: string }) {
                     ? 'Run AI matching again'
                     : 'Run AI matching'}
               </Button>
-            </div>
-          )}
-
-          <p className="rounded-control bg-brand-tint px-4 py-2.5 text-sm font-semibold text-brand-dark">
-            Names and contact details are never sent to the AI.
-          </p>
+            )}
+          </div>
 
           <div aria-live="polite" className="flex flex-col gap-3 empty:hidden">
             {runError && (
@@ -246,7 +236,9 @@ function RequestMatching({ requestId }: { requestId: string }) {
             )}
           </div>
 
-          {matches.length === 0 ? (
+          {running && matches.length === 0 ? (
+            <LoadingRows label="Reading the job description and profiles" />
+          ) : matches.length === 0 ? (
             <EmptyState
               title="No suggestions yet"
               message={
@@ -256,20 +248,36 @@ function RequestMatching({ requestId }: { requestId: string }) {
               }
             />
           ) : (
-            <ol className="flex flex-col gap-3" aria-busy={running}>
-              {matches.map((item, index) => (
-                <MatchCard key={item.matchId} match={item} rank={index + 1} />
-              ))}
-            </ol>
-          )}
-
-          {matches.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-heading bg-paper px-6 py-4">
-              <p className="text-lg font-bold text-heading">
-                {canRun
-                  ? `${suggested} suggested, ${request.developersNeeded} needed`
-                  : `${sent.length} sent, ${request.developersNeeded} needed`}
-              </p>
+            <div
+              aria-busy={running}
+              className={`flex flex-col gap-6 transition-opacity ${running ? 'opacity-50' : ''}`}
+            >
+              {groups
+                .filter((group) => group.items.length > 0)
+                .map((group) => {
+                  // Ranks go on from one group to the next
+                  const first = matches.indexOf(group.items[0])
+                  return (
+                    <section
+                      key={group.title}
+                      aria-label={group.title}
+                      className="flex flex-col gap-3"
+                    >
+                      <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2">
+                        <h3 className="font-bold text-heading">
+                          {group.title}{' '}
+                          <span className="font-normal text-muted">({group.items.length})</span>
+                        </h3>
+                        <p className="text-right text-sm text-muted">{group.note}</p>
+                      </div>
+                      <ol className="flex flex-col gap-3">
+                        {group.items.map((item, index) => (
+                          <MatchCard key={item.matchId} match={item} rank={first + index + 1} />
+                        ))}
+                      </ol>
+                    </section>
+                  )
+                })}
             </div>
           )}
         </section>
@@ -286,15 +294,6 @@ function RequestMatching({ requestId }: { requestId: string }) {
         The new list replaces the current AI suggestions. Trainees you added or removed stay as they
         are.
       </ConfirmDialog>
-    </div>
-  )
-}
-
-function SummaryRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="font-semibold [overflow-wrap:anywhere]">{value}</dd>
     </div>
   )
 }

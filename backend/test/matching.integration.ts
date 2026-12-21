@@ -128,7 +128,13 @@ test('A run sends at most 20 anonymous profiles and saves the best (needed + 2)'
     assert.match(match.aiReason, /^Fit for T\d+\.$/)
     // 25 trainees were never sent anywhere, so the AI read only that group
     assert.equal(match.group, 'A')
+    // The card shows the trainee's skills, and the ones this JD names
+    assert.ok(Array.isArray(match.skills))
+    assert.ok(match.jdSkills.every((skill: string) => match.skills.includes(skill)))
+    assert.ok(match.jdSkills.every((skill: string) => /html|css|javascript|react/i.test(skill)))
+    assert.equal('skillsText' in match, false)
   }
+  assert.ok(body.data.matches.some((match: { jdSkills: string[] }) => match.jdSkills.length > 0))
 
   // Nothing that names a trainee leaves our server
   const sent = JSON.stringify(seen[0])

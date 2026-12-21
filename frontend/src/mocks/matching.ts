@@ -47,6 +47,8 @@ function match(matchId: number, fullName: string, changes: Partial<Match> = {}):
     sentAt: null,
     answeredAt: null,
     createdAt: '2026-12-21 10:00:00',
+    skills: ['React', 'Node.js', 'PostgreSQL', 'Git', 'Tailwind'],
+    jdSkills: ['React', 'Node.js', 'PostgreSQL'],
     ...changes,
   }
 }
@@ -58,7 +60,12 @@ function ranked(): Match[] {
     match(22, 'Maya Hamdan', { aiScore: 89 }),
     match(23, 'Bilal Odeh', { aiScore: 90, attendanceRate: 40 }),
     match(24, 'Samer Khoury', { aiScore: 88, group: 'B' }),
-    match(25, 'Omar Saleh', { aiScore: 45, aiReason: 'Backend skills, little React.' }),
+    match(25, 'Omar Saleh', {
+      aiScore: 45,
+      aiReason: 'Backend skills, little React.',
+      skills: ['Python', 'Django', 'PostgreSQL', 'Docker', 'Linux', 'Redis', 'Celery', 'Nginx'],
+      jdSkills: ['PostgreSQL'],
+    }),
     match(26, 'Rasha Hijazi', { aiScore: 93, group: 'C', waitingFor: 'Tyre Tech Labs' }),
   ]
 }
@@ -80,6 +87,8 @@ function seed(): Map<number, MatchingList> {
             status: 'Sent',
             sentAt: '2026-12-13 12:00:00',
           }),
+          // Taken off before sending: the company never saw this one
+          match(33, 'Nour Awad', { status: 'Removed' }),
         ],
       },
     ],

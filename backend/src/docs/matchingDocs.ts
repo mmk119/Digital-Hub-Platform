@@ -52,6 +52,18 @@ export const matchingSchemas = {
       waitingFor: { type: 'string', nullable: true, example: null },
       attendanceRate: { type: 'integer', nullable: true, example: 96 },
       averageGrade: { type: 'integer', nullable: true, example: 83 },
+      skills: {
+        type: 'array',
+        items: { type: 'string' },
+        example: ['React', 'Node.js', 'SQL'],
+        description: "The trainee's skills from their profile.",
+      },
+      jdSkills: {
+        type: 'array',
+        items: { type: 'string' },
+        example: ['React'],
+        description: 'The skills of this trainee that the JD names, as whole words.',
+      },
       sentAt: { type: 'string', nullable: true },
       answeredAt: { type: 'string', nullable: true },
       createdAt: { type: 'string' },
