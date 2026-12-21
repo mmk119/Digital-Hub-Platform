@@ -47,7 +47,7 @@ export const attendancePaths = {
       tags,
       summary: 'Read a monthly attendance register for a cohort',
       description:
-        'Returns days, minRate from Settings and trainees with marks keyed by date. Rate is the percentage of days taken marked Present or Late.',
+        'Returns days, minRate from Settings and trainees with marks keyed by date. Rate is the percentage of recorded days during enrollment marked Present or Late. It is null when no recorded days fall within enrollment.',
       parameters: [
         id,
         {

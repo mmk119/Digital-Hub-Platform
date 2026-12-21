@@ -8,7 +8,7 @@ export type Register = {
     traineeId: number
     fullName: string
     marks: Partial<Record<string, Mark>>
-    rate: number
+    rate: number | null
   }[]
 }
 
@@ -35,7 +35,7 @@ const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: '
 
 export function RegisterGrid({ register }: { register: Register }) {
   const { days, trainees, minRate } = register
-  const below = trainees.filter((row) => row.rate < minRate).length
+  const below = trainees.filter((row) => row.rate !== null && row.rate < minRate).length
   return (
     <div className="overflow-hidden rounded-card border border-line bg-paper">
       <div className="flex flex-wrap items-center justify-between gap-3 p-5">
@@ -121,7 +121,9 @@ export function RegisterGrid({ register }: { register: Register }) {
                   )
                 })}
                 <td className="sticky right-0 border-b border-line bg-paper px-2 font-bold group-hover:bg-page">
-                  {row.rate < minRate ? (
+                  {row.rate === null ? (
+                    <span className="whitespace-nowrap font-medium text-muted">No days</span>
+                  ) : row.rate < minRate ? (
                     <span className="inline-block rounded-lg bg-danger-tint px-2 py-1 text-danger">
                       <span className="sr-only">Below minimum </span>
                       {row.rate}%
@@ -135,7 +137,9 @@ export function RegisterGrid({ register }: { register: Register }) {
           </tbody>
         </table>
       </div>
-      <p className="px-5 py-4 text-sm text-muted">Rate = (Present + Late) ÷ days recorded × 100</p>
+      <p className="px-5 py-4 text-sm text-muted">
+        Rate = (Present + Late) ÷ days recorded during enrollment × 100
+      </p>
     </div>
   )
 }

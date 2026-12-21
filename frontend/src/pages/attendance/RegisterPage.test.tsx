@@ -31,6 +31,7 @@ function openRegister() {
         trainees: [
           { traineeId: 24, fullName: 'Bilal Odeh', marks: { '2026-12-02': 'Late' }, rate: 40 },
           { traineeId: 12, fullName: 'Jeneen', marks: {}, rate: 75 },
+          { traineeId: 14, fullName: 'Sam', marks: {}, rate: null },
         ],
       },
     })
@@ -47,6 +48,7 @@ test('shows remote days, marks and only flags rates strictly below the API minim
   const row = await screen.findByRole('row', { name: /Bilal Odeh/ })
   expect(within(row).getByTitle('Late').textContent).toContain('L')
   expect(screen.getByTitle('2026-12-02 · Remote').className).toContain('bg-accent-tint')
+  expect(screen.getByText('No days').className).not.toContain('text-danger')
   expect(screen.getByText('40%').className).toContain('text-danger')
   expect(screen.getByText('75%').className).not.toContain('text-danger')
   expect(screen.getByText('1 below 75%')).toBeTruthy()

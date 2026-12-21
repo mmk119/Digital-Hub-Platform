@@ -6,7 +6,7 @@ import { app } from '../src/app'
 import { pool } from '../src/db/database'
 import { listen } from './helpers'
 
-test('Monthly register counts Present and Late over all days taken and checks staff access', async (t) => {
+test('Monthly register counts Present and Late over enrolled days and checks staff access', async (t) => {
   const server = await listen(app)
   const cohort = await pool.query(
     `INSERT INTO Cohorts (CohortNumber,TrackID,StartDate,EndDate,Status)
@@ -63,6 +63,44 @@ test('Monthly register counts Present and Late over all days taken and checks st
     '2026-12-02': 'Late',
     '2026-12-03': 'Excused',
     '2026-12-04': 'Absent',
+  })
+  await t.test('a trainee who leaves mid-month keeps full credit for enrolled days', async () => {
+    await pool.query(
+      `UPDATE Enrollments SET JoinedAt='2026-12-02', LeftAt='2026-12-08', Status='Dropped'
+       WHERE CohortID=$1 AND TraineeID=24`,
+      [id],
+    )
+    await pool.query(
+      `UPDATE AttendanceRecords a SET Status='Present', ArrivalTime=NULL
+       FROM AttendanceDays d WHERE d.AttendanceDayID=a.AttendanceDayID AND d.CohortID=$1
+         AND a.TraineeID=24 AND d.AttendanceDate IN ('2026-12-03','2026-12-04')`,
+      [id],
+    )
+    const { data: partial } = await (await get('2026-12')).json()
+    assert.deepEqual(partial.days, data.days)
+    assert.equal(partial.trainees[0].rate, 100)
+    assert.deepEqual(partial.trainees[0].marks, {
+      '2026-12-02': 'Late',
+      '2026-12-03': 'Present',
+      '2026-12-04': 'Present',
+    })
+  })
+  await t.test('includes both enrollment boundaries and keeps trainees with no days', async () => {
+    await pool.query(
+      `UPDATE Enrollments SET JoinedAt='2026-12-02', LeftAt='2026-12-02'
+       WHERE CohortID=$1 AND TraineeID=24`,
+      [id],
+    )
+    const { data: single } = await (await get('2026-12')).json()
+    assert.deepEqual(single.trainees[0].marks, { '2026-12-02': 'Late' })
+    assert.equal(single.trainees[0].rate, 100)
+    await pool.query(
+      `UPDATE Enrollments SET JoinedAt='2026-12-05', LeftAt='2026-12-08'
+       WHERE CohortID=$1 AND TraineeID=24`,
+      [id],
+    )
+    const { data: gap } = await (await get('2026-12')).json()
+    assert.deepEqual(gap.trainees, [{ ...data.trainees[0], marks: {}, rate: null }])
   })
   const settings = await pool.query(
     "SELECT SettingValue FROM Settings WHERE SettingKey='min_attendance_rate'",

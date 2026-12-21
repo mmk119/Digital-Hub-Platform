@@ -2,6 +2,8 @@
 import { useState } from 'react'
 import { api } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
+import { ErrorState } from '../../components/ErrorState'
+import { LoadingRows } from '../../components/LoadingRows'
 import { useApi } from '../../hooks/useApi'
 import { cohortName, type Cohort } from '../cohorts/cohortTypes'
 import { RegisterGrid, type Register } from './RegisterGrid'
@@ -13,25 +15,14 @@ function currentMonth() {
   return date.slice(0, 7)
 }
 
-function Retry({ message, reload }: { message: string; reload: () => void }) {
-  return (
-    <p role="alert" className="rounded-card border border-line bg-paper p-6">
-      {message}{' '}
-      <button className="text-brand underline" onClick={reload}>
-        Try again
-      </button>
-    </p>
-  )
-}
-
 export default function RegisterPage() {
   const { user } = useAuth()
   const result = useApi(
     (signal) => api.get<{ data: Choice[] }>('/cohorts', { signal }),
     [user?.userId],
   )
-  if (result.loading) return <p role="status">Loading cohorts…</p>
-  if (result.error) return <Retry message={result.error} reload={result.reload} />
+  if (result.loading) return <LoadingRows label="Loading cohorts" />
+  if (result.error) return <ErrorState message={result.error} onRetry={result.reload} />
   const cohorts = result.data?.data
   if (!cohorts?.length) return <p>No cohorts available.</p>
   return <MonthlyRegister key={user?.userId} cohorts={cohorts} />
@@ -83,8 +74,8 @@ function Results({ id, month }: { id: number; month: string }) {
       api.get<{ data: Register }>(`/cohorts/${id}/register`, { query: { month }, signal }),
     [id, month],
   )
-  if (result.loading) return <p role="status">Loading register…</p>
-  if (result.error) return <Retry message={result.error} reload={result.reload} />
+  if (result.loading) return <LoadingRows columns={7} label="Loading register" />
+  if (result.error) return <ErrorState message={result.error} onRetry={result.reload} />
   const register = result.data?.data
   if (!register?.days.length)
     return (
