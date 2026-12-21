@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import { app } from '../src/app'
 import { pool } from '../src/db/database'
+import jwt from 'jsonwebtoken'
+import { env } from '../src/config/env'
 import { hashRefreshToken } from '../src/modules/auth/authTokens'
 import { listen } from './helpers'
 
@@ -229,4 +231,58 @@ test('The database keeps only a hash of the refresh token', async () => {
   )
 
   assert.equal(result.rows[0].count, 0)
+})
+
+test('The access token holds only the id and the role, signed with our secret', async () => {
+  const cookies = await signIn('mohammad.kassem@digitalhub.test')
+  const payload = jwt.verify(cookies.accessToken, env.jwtAccessSecret) as jwt.JwtPayload
+
+  assert.equal(payload.sub, '10')
+  assert.equal(payload.role, 'Trainee')
+  // No name, email or anything else about the person rides in the token
+  assert.deepEqual(Object.keys(payload).sort(), ['exp', 'iat', 'role', 'sub'])
+})
+
+test('A signed in request trusts the role in the token and does not read Users', async () => {
+  // Jeneen is a trainee in the database. A token signed with our secret that says Director
+  // is believed, which shows the role comes from the token. That is why the secret stays secret.
+  const token = jwt.sign({ role: 'Director' }, env.jwtAccessSecret, {
+    subject: '12',
+    expiresIn: 60,
+    algorithm: 'HS256',
+  })
+  const response = await fetch(`${baseUrl}/api/staff`, {
+    headers: { Cookie: `accessToken=${token}` },
+  })
+
+  assert.equal(response.status, 200)
+  await response.text()
+})
+
+test('A forged, old or broken token is refused', async () => {
+  const cases = [
+    // Signed with another secret
+    jwt.sign({ role: 'Director' }, 'not-our-secret-not-our-secret-not-our', {
+      subject: '1',
+      algorithm: 'HS256',
+    }),
+    // From before the role was in the token
+    jwt.sign({}, env.jwtAccessSecret, { subject: '1', algorithm: 'HS256' }),
+    // A role that doesn't exist
+    jwt.sign({ role: 'Hacker' }, env.jwtAccessSecret, { subject: '1', algorithm: 'HS256' }),
+    // Expired
+    jwt.sign({ role: 'Director' }, env.jwtAccessSecret, {
+      subject: '1',
+      expiresIn: -10,
+      algorithm: 'HS256',
+    }),
+  ]
+
+  for (const token of cases) {
+    const response = await fetch(`${baseUrl}/api/tracks`, {
+      headers: { Cookie: `accessToken=${token}` },
+    })
+    assert.equal(response.status, 401)
+    await response.text()
+  }
 })

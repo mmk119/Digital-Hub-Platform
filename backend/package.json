@@ -14,7 +14,8 @@
     "test:all": "npm run typecheck && npm test && npm run test:integration",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "db:reset": "tsx scripts/db-reset.ts"
+    "db:reset": "tsx scripts/db-reset.ts",
+    "ai:check": "tsx scripts/check-openai.ts"
   },
   "author": "Mohammad Kassem, Abdalaziz Hussam Hweidi, Jeneen Mohamad Abou laila",
   "dependencies": {

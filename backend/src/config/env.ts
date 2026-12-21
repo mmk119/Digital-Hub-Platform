@@ -62,4 +62,12 @@ export const env = {
 
   // The X-Dev-User-Id header for tests and Postman, never in production
   allowDevUserHeader: !isProduction && process.env.ALLOW_DEV_USER_HEADER === 'true',
+
+  // AI matching (SCRUM-34). Without a key the app still runs: matching uses the rules only.
+  openai: {
+    apiKey: process.env.OPENAI_API_KEY ?? '',
+    model: process.env.OPENAI_MODEL || 'gpt-6.1-terra',
+    // low keeps a run quick; off for older models that don't support reasoning
+    reasoningEffort: process.env.OPENAI_REASONING_EFFORT || 'low',
+  },
 }

@@ -44,7 +44,7 @@ async function startSession(account: UserAccount, db?: Database): Promise<SignIn
 
   return {
     user: toSignedInUser(account),
-    accessToken: createAccessToken(account.userId),
+    accessToken: createAccessToken(account.userId, account.role),
     refreshToken: refresh.token,
   }
 }

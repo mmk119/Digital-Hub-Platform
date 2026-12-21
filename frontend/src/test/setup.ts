@@ -3,6 +3,7 @@ import { cleanup } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 import { mockSignIn } from '../mocks/auth'
 import { resetMockCohorts } from '../mocks/cohorts'
+import { resetMockMatching } from '../mocks/matching'
 import { server } from '../mocks/server'
 import { resetMockStaff } from '../mocks/staff'
 
@@ -14,6 +15,7 @@ afterEach(() => {
   mockSignIn(null)
   resetMockStaff()
   resetMockCohorts()
+  resetMockMatching()
   window.localStorage.clear()
 })
 afterAll(() => server.close())
