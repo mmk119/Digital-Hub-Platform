@@ -5,6 +5,7 @@ import { cohortRoutes } from './modules/cohorts/cohortRoutes'
 import { companyRoutes } from './modules/companies/companyRoutes'
 import { staffRoutes } from './modules/staff/staffRoutes'
 import { traineeRoutes } from './modules/trainees/traineeRoutes'
+import { placementRoutes } from './modules/placements/placementRoutes'
 
 export const routes: Router = Router()
 
@@ -14,3 +15,4 @@ routes.use(traineeRoutes)
 routes.use(staffRoutes)
 routes.use(attendanceRoutes)
 routes.use(companyRoutes)
+routes.use(placementRoutes)
