@@ -18,6 +18,7 @@ const positiveIntegerSchema = z
   )
 
 // GET /api/placements/overview
+// trackId refers to the cohort's own track, not its taught subjects.
 export const placementOverviewQuerySchema = z.strictObject({
   cohortId: positiveIntegerSchema.optional(),
   trackId: positiveIntegerSchema.optional(),

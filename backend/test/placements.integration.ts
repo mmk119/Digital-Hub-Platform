@@ -415,21 +415,19 @@ test('Working joins placement, match, hiring request and company correctly', asy
   assert.equal(karim.startDate, '2026-06-15')
 })
 
-test('Returns unique track information for each trainee card', async () => {
+test('Returns one cohort track for each trainee card', async () => {
   const overview = await getOverview()
 
-  const row = overview.notMatched.items.find((item) => item.traineeId === 11)
+  const rows = allItems(overview).filter((item) => item.cohortId !== null)
 
-  assert.ok(row)
+  assert.ok(rows.length > 0)
 
-  assert.deepEqual(
-    row.tracks.map((track) => track.trackId),
-    [1, 2, 3],
-  )
-
-  assert.equal(new Set(row.tracks.map((track) => track.trackId)).size, row.tracks.length)
+  for (const row of rows) {
+    assert.equal(row.trackId, 1)
+    assert.equal(row.trackName, 'Full stack')
+    assert.equal('tracks' in row, false)
+  }
 })
-
 // Cohort and track filters.
 
 test('Filters placement groups by cohort', async () => {
@@ -447,28 +445,27 @@ test('Filters placement groups by cohort', async () => {
 })
 
 test('Filters placement groups by cohort track', async () => {
-  const overview = await getOverview('?trackId=2')
+  const overview = await getOverview('?trackId=1')
 
   assertCounts(overview)
   assert.ok(allItems(overview).length > 0)
 
   for (const row of allItems(overview)) {
-    assert.ok(row.tracks.some((track) => track.trackId === 2))
-
-    assert.ok([3, 4].includes(row.cohortId!))
+    assert.equal(row.trackId, 1)
+    assert.equal(row.trackName, 'Full stack')
   }
 })
 
 test('Combines cohort and track filters', async () => {
-  const overview = await getOverview('?cohortId=3&trackId=2')
+  const overview = await getOverview('?cohortId=3&trackId=1')
 
   assertCounts(overview)
   assert.ok(allItems(overview).length > 0)
 
   for (const row of allItems(overview)) {
     assert.equal(row.cohortId, 3)
-
-    assert.ok(row.tracks.some((track) => track.trackId === 2))
+    assert.equal(row.trackId, 1)
+    assert.equal(row.trackName, 'Full stack')
   }
 })
 
@@ -702,6 +699,31 @@ test('Rejects invalid placement IDs', async () => {
   }
 })
 
+test('Does not treat taught subjects as the cohort track', async () => {
+  for (const trackId of [2, 3, 4]) {
+    const overview = await getOverview(`?trackId=${trackId}`)
+
+    assert.deepEqual(overview, {
+      notMatched: { count: 0, items: [] },
+      matched: { count: 0, items: [] },
+      working: { count: 0, items: [] },
+    })
+  }
+})
+
+test('Preserves placements without a cohort or track', async () => {
+  const { placementId } = await getFixture()
+
+  const overview = await getOverview()
+
+  const row = overview.working.items.find((item) => item.placementId === placementId)
+
+  assert.ok(row)
+  assert.equal(row.cohortId, null)
+  assert.equal(row.trackId, null)
+  assert.equal(row.trackName, null)
+})
+
 test('Rejects a second active placement for the same trainee', async () => {
   const { traineeId, placementId } = await getFixture()
 
@@ -712,6 +734,70 @@ test('Rejects a second active placement for the same trainee', async () => {
     }),
     200,
   )
+  test('Returns placements for a Mobile development cohort', async () => {
+    const { traineeId, placementId } = await getFixture()
+
+    const result = await pool.query<{ id: number }>(
+      `
+    INSERT INTO Cohorts (
+      CohortNumber,
+      TrackID,
+      StartDate,
+      EndDate,
+      Status
+    )
+    VALUES (
+      $1, 2, '2026-05-18', '2026-06-12', 'Closed'
+    )
+    RETURNING CohortID AS id
+    `,
+      [1000000 + traineeId],
+    )
+
+    const cohortId = result.rows[0].id
+
+    try {
+      await pool.query(
+        `
+      INSERT INTO Enrollments (
+        TraineeID,
+        CohortID,
+        Status,
+        JoinedAt
+      )
+      VALUES (
+        $1, $2, 'Graduated', '2026-05-18'
+      )
+      `,
+        [traineeId, cohortId],
+      )
+
+      const overview = await getOverview('?trackId=2')
+
+      const row = overview.working.items.find((item) => item.placementId === placementId)
+
+      assert.ok(row)
+      assert.equal(row.cohortId, cohortId)
+      assert.equal(row.trackId, 2)
+      assert.equal(row.trackName, 'Mobile development')
+
+      const combined = await getOverview(`?cohortId=${cohortId}&trackId=2`)
+
+      assert.equal(combined.working.count, 1)
+      assert.equal(combined.working.items[0].placementId, placementId)
+
+      const wrongTrack = await getOverview(`?cohortId=${cohortId}&trackId=1`)
+
+      assert.equal(wrongTrack.working.count, 0)
+    } finally {
+      await pool.query('DELETE FROM Enrollments WHERE TraineeID = $1 AND CohortID = $2', [
+        traineeId,
+        cohortId,
+      ])
+
+      await pool.query('DELETE FROM Cohorts WHERE CohortID = $1', [cohortId])
+    }
+  })
 
   const result = await pool.query<{ id: number }>(
     `

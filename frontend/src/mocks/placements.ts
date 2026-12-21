@@ -9,7 +9,6 @@ import type {
   WorkingTrainee,
 } from '../pages/placements/types'
 import { signedInUser } from './auth'
-import { tracks } from './cohorts'
 
 function trainee(traineeId: number, traineeName: string, cohortNumber: number): PlacementTrainee {
   return {
@@ -17,12 +16,10 @@ function trainee(traineeId: number, traineeName: string, cohortNumber: number): 
     traineeName,
     cohortId: cohortNumber,
     cohortNumber,
-    tracks: tracks.filter((track) =>
-      cohortNumber >= 3 ? [1, 2, 3].includes(track.trackId) : [1, 3].includes(track.trackId),
-    ),
+    trackId: 1,
+    trackName: 'Full stack',
   }
 }
-
 const notMatched: NotMatchedTrainee[] = [
   {
     ...trainee(10, 'Mohammad Kassem', 4),
@@ -158,7 +155,7 @@ export const placementHandlers = [
     function visible(item: PlacementTrainee) {
       return (
         (!cohortId || item.cohortId === Number(cohortId)) &&
-        (!trackId || item.tracks.some((track) => track.trackId === Number(trackId)))
+        (!trackId || item.trackId === Number(trackId))
       )
     }
 

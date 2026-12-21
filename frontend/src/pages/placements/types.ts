@@ -1,16 +1,12 @@
 export type PlacementOutcome = 'InInternship' | 'Kept' | 'NotKept' | 'Left'
 
-export type PlacementTrack = {
-  trackId: number
-  trackName: string
-}
-
 export type PlacementTrainee = {
   traineeId: number
   traineeName: string
   cohortId: number | null
   cohortNumber: number | null
-  tracks: PlacementTrack[]
+  trackId: number | null
+  trackName: string | null
 }
 
 export type NotMatchedTrainee = PlacementTrainee & {

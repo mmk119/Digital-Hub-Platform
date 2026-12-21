@@ -20,9 +20,15 @@ const traineeProperties = {
   traineeName: { type: 'string', example: 'Karim Aoun' },
   cohortId: { ...id, nullable: true, example: 2 },
   cohortNumber: { ...id, nullable: true, example: 2 },
-  tracks: {
-    type: 'array',
-    items: { $ref: '#/components/schemas/PlacementTrack' },
+  trackId: {
+    ...id,
+    nullable: true,
+    example: 1,
+  },
+  trackName: {
+    type: 'string',
+    nullable: true,
+    example: 'Full stack',
   },
 }
 
@@ -67,14 +73,6 @@ function placementGroup(schemaName: string) {
 
 export const placementSchemas = {
   PlacementOutcome: outcome,
-
-  PlacementTrack: {
-    type: 'object',
-    properties: {
-      trackId: { ...id, example: 1 },
-      trackName: { type: 'string', example: 'Full stack' },
-    },
-  },
 
   NotMatchedTrainee: {
     type: 'object',
@@ -191,7 +189,7 @@ export const placementPaths = {
           name: 'trackId',
           in: 'query',
           schema: id,
-          description: "Filter by tracks assigned to the trainee's cohort.",
+          description: "Filter by the trainee's latest cohort track.",
         },
       ],
       responses: {

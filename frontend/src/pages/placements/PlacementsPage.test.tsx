@@ -93,6 +93,66 @@ describe('Placement board', () => {
     ).toBeInTheDocument()
   })
 
+  it('offers only cohort tracks in the track filter', async () => {
+    await renderPlacements()
+
+    const trackSelect = within(screen.getByLabelText('Track'))
+
+    expect(
+      trackSelect.getByRole('option', {
+        name: 'All tracks',
+      }),
+    ).toBeInTheDocument()
+
+    expect(
+      trackSelect.getByRole('option', {
+        name: 'Full stack',
+      }),
+    ).toBeInTheDocument()
+
+    expect(
+      trackSelect.getByRole('option', {
+        name: 'Mobile development',
+      }),
+    ).toBeInTheDocument()
+
+    expect(
+      trackSelect.queryByRole('option', {
+        name: 'English',
+      }),
+    ).not.toBeInTheDocument()
+
+    expect(
+      trackSelect.queryByRole('option', {
+        name: 'Life skills',
+      }),
+    ).not.toBeInTheDocument()
+
+    expect(trackSelect.getAllByRole('option')).toHaveLength(3)
+  })
+
+  it('displays one cohort track on trainee cards', async () => {
+    await renderPlacements()
+
+    const card = notMatchedColumn()
+      .getByRole('heading', {
+        name: 'Abdalaziz Hweidi',
+      })
+      .closest('article')
+
+    if (!card) {
+      throw new Error('Trainee card is missing.')
+    }
+
+    expect(within(card).getByText('Cohort 4 · Full stack')).toBeInTheDocument()
+
+    expect(card).not.toHaveTextContent('Mobile development')
+
+    expect(card).not.toHaveTextContent('English')
+
+    expect(workingCard('Karim Aoun').getByText('Cohort 2 · Full stack')).toBeInTheDocument()
+  })
+
   it('displays correct counts for each column', async () => {
     await renderPlacements()
 
@@ -147,18 +207,26 @@ describe('Placement board', () => {
     expect(screen.queryByText('Fadi Issa')).not.toBeInTheDocument()
   })
 
-  it('filters the board by track', async () => {
+  it('filters the board by cohort track', async () => {
     const browser = await renderPlacements()
 
     await browser.selectOptions(screen.getByLabelText('Track'), '2')
 
+    expect(await screen.findByText('No unmatched trainees.')).toBeInTheDocument()
+
+    expect(screen.getByText('No trainees waiting for an answer.')).toBeInTheDocument()
+
+    expect(screen.getByText('No placement records.')).toBeInTheDocument()
+
+    await browser.selectOptions(screen.getByLabelText('Track'), '1')
+
     await waitFor(() => {
-      expect(notMatchedColumn().getByLabelText('7 cards')).toBeInTheDocument()
+      expect(notMatchedColumn().getByLabelText('8 cards')).toBeInTheDocument()
     })
 
-    expect(workingColumn().getByText('Fadi Issa')).toBeInTheDocument()
+    expect(matchedColumn().getByLabelText('2 cards')).toBeInTheDocument()
 
-    expect(screen.queryByText('Karim Aoun')).not.toBeInTheDocument()
+    expect(workingColumn().getByLabelText('2 cards')).toBeInTheDocument()
   })
 
   it('combines filters and shows empty columns', async () => {

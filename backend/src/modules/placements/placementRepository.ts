@@ -3,18 +3,14 @@ import type { PlacementOutcome, PlacementOverviewQuery } from './placementSchema
 import type { PoolClient } from 'pg'
 type Database = typeof pool | PoolClient
 
-export type PlacementTrack = {
-  trackId: number
-  trackName: string
-}
-
 // Information shared by all three board columns.
 export type PlacementTrainee = {
   traineeId: number
   traineeName: string
   cohortId: number | null
   cohortNumber: number | null
-  tracks: PlacementTrack[]
+  trackId: number | null
+  trackName: string | null
 }
 
 export type NotMatchedTrainee = PlacementTrainee & {
@@ -80,25 +76,8 @@ export async function findPlacementOverview(
         e.Status AS "enrollmentStatus",
         c.CohortID AS "cohortId",
         c.CohortNumber AS "cohortNumber",
-        COALESCE(
-          (
-            SELECT jsonb_agg(
-              jsonb_build_object(
-                'trackId', t.TrackID,
-                'trackName', t.TrackName
-              )
-              ORDER BY t.TrackID
-            )
-            FROM Tracks t
-            WHERE EXISTS (
-              SELECT 1
-              FROM CohortStaff cs
-              WHERE cs.CohortID = c.CohortID
-                AND cs.TrackID = t.TrackID
-            )
-          ),
-          '[]'::jsonb
-        ) AS "tracks"
+        t.TrackID AS "trackId",
+t.TrackName AS "trackName"
       FROM Users u
       LEFT JOIN LATERAL (
         SELECT
@@ -110,18 +89,12 @@ export async function findPlacementOverview(
         LIMIT 1
       ) e ON TRUE
       LEFT JOIN Cohorts c
-        ON c.CohortID = e.CohortID
-      WHERE u.Role = 'Trainee'
-        AND ($1::int IS NULL OR c.CohortID = $1)
-        AND (
-          $2::int IS NULL
-          OR EXISTS (
-            SELECT 1
-            FROM CohortStaff cs
-            WHERE cs.CohortID = c.CohortID
-              AND cs.TrackID = $2
-          )
-        )
+  ON c.CohortID = e.CohortID
+LEFT JOIN Tracks t
+  ON t.TrackID = c.TrackID
+WHERE u.Role = 'Trainee'
+  AND ($1::int IS NULL OR c.CohortID = $1)
+  AND ($2::int IS NULL OR c.TrackID = $2)
     ),
 
     not_matched AS (
@@ -130,7 +103,8 @@ export async function findPlacementOverview(
         tc."traineeName",
         tc."cohortId",
         tc."cohortNumber",
-        tc."tracks",
+        tc."trackId",
+        tc."trackName",
         tc."enrollmentStatus"
       FROM trainee_context tc
       WHERE tc."enrollmentStatus" IN ('InTraining', 'Graduated')
@@ -155,7 +129,8 @@ export async function findPlacementOverview(
         tc."traineeName",
         tc."cohortId",
         tc."cohortNumber",
-        tc."tracks",
+        tc."trackId",
+        tc."trackName",
         m.MatchID AS "matchId",
         hr.HiringRequestID AS "hiringRequestId",
         c.CompanyID AS "companyId",
@@ -179,7 +154,8 @@ export async function findPlacementOverview(
         tc."traineeName",
         tc."cohortId",
         tc."cohortNumber",
-        tc."tracks",
+        tc."trackId",
+        tc."trackName",
         p.PlacementID AS "placementId",
         m.MatchID AS "matchId",
         hr.HiringRequestID AS "hiringRequestId",

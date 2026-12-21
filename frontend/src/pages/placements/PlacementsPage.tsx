@@ -4,11 +4,11 @@ import { useAuth } from '../../auth/AuthContext'
 import { Button, ErrorState, LoadingRows, StatusPill } from '../../components'
 import { useApi } from '../../hooks/useApi'
 import PlacementOutcomeForm from './PlacementOutcomeForm'
+import type { Track } from '../cohorts/cohortTypes'
 import type {
   MatchedTrainee,
   PlacementGroup,
   PlacementOverview,
-  PlacementTrack,
   PlacementTrainee,
   WorkingTrainee,
 } from './types'
@@ -38,9 +38,7 @@ function TraineeCard({ trainee, children }: { trainee: PlacementTrainee; childre
       <p className="text-sm text-muted">
         {cohortLabel(trainee)}
         {' · '}
-        {trainee.tracks.length > 0
-          ? trainee.tracks.map((track) => track.trackName).join(', ')
-          : 'No tracks assigned'}
+        {trainee.trackName ?? 'No track assigned'}
       </p>
 
       {children}
@@ -175,13 +173,13 @@ export default function PlacementsPage() {
       const [all, filtered, tracks] = await Promise.all([
         allRequest,
         filteredRequest,
-        api.get<{ data: PlacementTrack[] }>('/tracks', { signal }),
+        api.get<{ data: Track[] }>('/tracks', { signal }),
       ])
 
       return {
         all: all.data,
         overview: filtered.data,
-        tracks: tracks.data,
+        tracks: tracks.data.filter((track) => track.isCohortTrack),
       }
     },
     [user?.userId, cohortId, trackId],
