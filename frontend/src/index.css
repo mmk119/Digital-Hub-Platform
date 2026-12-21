@@ -77,4 +77,11 @@
   .input[aria-invalid='true'] {
     border-color: var(--color-danger);
   }
+
+  /* A field that can't change looks it, ex: a cohort's track once it has trainees */
+  .input:disabled {
+    background: var(--color-paper-2);
+    color: var(--color-muted);
+    cursor: not-allowed;
+  }
 }

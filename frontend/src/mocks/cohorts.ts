@@ -12,10 +12,10 @@ import type {
 import { signedInUser } from './auth'
 
 export const tracks = [
-  { trackId: 1, trackName: 'Full stack' },
-  { trackId: 2, trackName: 'Mobile development' },
-  { trackId: 3, trackName: 'English' },
-  { trackId: 4, trackName: 'Life skills' },
+  { trackId: 1, trackName: 'Full stack', isCohortTrack: true },
+  { trackId: 2, trackName: 'Mobile development', isCohortTrack: true },
+  { trackId: 3, trackName: 'English', isCohortTrack: false },
+  { trackId: 4, trackName: 'Life skills', isCohortTrack: false },
 ]
 
 // The trainers the mock knows, with their seed ids
@@ -54,7 +54,7 @@ function trainee(userId: number, fullName: string, attendanceRate: number): Coho
 
 type StoredCohort = Omit<
   CohortDetail,
-  'traineeCount' | 'leadTrainer' | 'averageAttendance' | 'tracks'
+  'traineeCount' | 'leadTrainer' | 'averageAttendance' | 'trackName'
 > & { averageAttendance: number | null }
 
 function seed(): StoredCohort[] {
@@ -62,6 +62,7 @@ function seed(): StoredCohort[] {
     {
       cohortId: 5,
       cohortNumber: 5,
+      trackId: 1,
       startDate: '2027-03-15',
       endDate: '2027-07-16',
       status: 'Upcoming',
@@ -72,6 +73,7 @@ function seed(): StoredCohort[] {
     {
       cohortId: 4,
       cohortNumber: 4,
+      trackId: 1,
       startDate: '2026-10-15',
       endDate: '2027-02-12',
       status: 'InTraining',
@@ -86,6 +88,7 @@ function seed(): StoredCohort[] {
     {
       cohortId: 1,
       cohortNumber: 1,
+      trackId: 1,
       startDate: '2025-09-01',
       endDate: '2025-12-31',
       status: 'Closed',
@@ -106,16 +109,16 @@ export function resetMockCohorts(): void {
 
 // The numbers the real API works out in SQL
 function withCounts(cohort: StoredCohort): CohortDetail {
-  const lead = [...cohort.staff]
-    .sort((a, b) => a.trackId - b.trackId)
-    .find((member) => member.position === 'Lead')
-  const trackIds = new Set(cohort.staff.map((member) => member.trackId))
+  // Only the Lead on the cohort's own track is its lead trainer
+  const lead = cohort.staff.find(
+    (member) => member.trackId === cohort.trackId && member.position === 'Lead',
+  )
 
   return {
     ...cohort,
+    trackName: tracks[cohort.trackId - 1].trackName,
     traineeCount: cohort.trainees.filter((item) => item.status !== 'Dropped').length,
     leadTrainer: lead?.fullName ?? null,
-    tracks: tracks.filter((track) => trackIds.has(track.trackId)).map((track) => track.trackName),
   }
 }
 
@@ -136,10 +139,10 @@ function findCohort(id: unknown): StoredCohort | undefined {
   return cohorts.find((cohort) => cohort.cohortId === Number(id))
 }
 
-type CohortBody = Pick<Cohort, 'cohortNumber' | 'startDate' | 'endDate' | 'status'>
+type CohortBody = Pick<Cohort, 'cohortNumber' | 'trackId' | 'startDate' | 'endDate' | 'status'>
 
-// The two rules the real API checks first: the end date, then a free number
-function checkCohort(body: CohortBody, cohortId?: number) {
+// The rules the real API checks: the end date, a cohort track, a free number, a locked track
+function checkCohort(body: CohortBody, current?: StoredCohort) {
   if (!(body.endDate > body.startDate)) {
     return HttpResponse.json(
       {
@@ -150,9 +153,35 @@ function checkCohort(body: CohortBody, cohortId?: number) {
     )
   }
 
-  if (cohorts.some((c) => c.cohortNumber === body.cohortNumber && c.cohortId !== cohortId)) {
+  const track = tracks.find((item) => item.trackId === body.trackId)
+  if (!track) {
+    return HttpResponse.json({ error: 'Track not found.' }, { status: 404 })
+  }
+
+  if (!track.isCohortTrack) {
+    return HttpResponse.json(
+      {
+        error: 'Validation failed.',
+        details: [
+          { field: 'trackId', message: 'Pick a cohort track: Full stack or Mobile development.' },
+        ],
+      },
+      { status: 400 },
+    )
+  }
+
+  if (
+    cohorts.some((c) => c.cohortNumber === body.cohortNumber && c.cohortId !== current?.cohortId)
+  ) {
     return HttpResponse.json(
       { error: 'A cohort with this number already exists.' },
+      { status: 409 },
+    )
+  }
+
+  if (current && current.trackId !== body.trackId && current.trainees.length > 0) {
+    return HttpResponse.json(
+      { error: "This cohort already has trainees, so its track can't change." },
       { status: 409 },
     )
   }
@@ -177,10 +206,13 @@ export const cohortHandlers = [
   }),
 
   http.get('*/api/cohorts', ({ request }) => {
-    const status = new URL(request.url).searchParams.get('status')
+    const params = new URL(request.url).searchParams
+    const status = params.get('status')
+    const trackId = params.get('trackId')
     const list = cohorts
       .filter(visible)
       .filter((cohort) => !status || cohort.status === status)
+      .filter((cohort) => !trackId || cohort.trackId === Number(trackId))
       .sort((a, b) => b.cohortNumber - a.cohortNumber)
     return HttpResponse.json({ data: list.map(summary) })
   }),
@@ -215,7 +247,7 @@ export const cohortHandlers = [
     }
 
     const body = (await request.json()) as CohortBody
-    const refused = checkCohort(body, cohort.cohortId)
+    const refused = checkCohort(body, cohort)
     if (refused) {
       return refused
     }

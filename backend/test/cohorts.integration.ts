@@ -6,23 +6,28 @@ import { app } from '../src/app'
 import { pool } from '../src/db/database'
 import { listen } from './helpers'
 
-// Seed people: 1 director, 2 admin, 4 trainer in cohorts 3 and 4, 6 and 8 trainers,
-// 9 employment officer, 12 trainee. Rim (3) is left alone: other tests count her cohorts.
+// Seed people: 1 director, 2 admin, 3 Rim (Full stack lead), 4 trainer in cohorts 3 and 4,
+// 6 and 8 trainers, 7 Shaghig (English lead in cohort 4), 9 employment officer, 12 trainee.
+// Rim is never assigned here: other tests count her cohorts.
 const DIRECTOR = 1
 const ADMIN = 2
+const RIM = 3
 const TRAINER = 4
 const AHMAD = 6
+const SHAGHIG = 7
 const SHAGHAPH = 8
 const OFFICER = 9
 const TRAINEE = 12
 const FULL_STACK = 1
+const MOBILE = 2
+const ENGLISH = 3
 
 let baseUrl: string
 let close: () => Promise<void>
 
 // Cohort numbers made here are random and far above the seed (1 to 5), and after() deletes them
 const first = randomInt(1000, 9000)
-const numbers = [first, first + 1, first + 2]
+const numbers = [first, first + 1, first + 2, first + 3, first + 4, first + 5]
 
 before(async () => {
   ;({ baseUrl, close } = await listen(app))
@@ -58,6 +63,7 @@ async function call(
 function cohortBody(cohortNumber: number, changes: object = {}) {
   return {
     cohortNumber,
+    trackId: FULL_STACK,
     startDate: '2027-08-02',
     endDate: '2027-11-26',
     status: 'Upcoming',
@@ -83,7 +89,10 @@ test('The list computes trainees, the lead trainer and the average attendance', 
   assert.ok(four.traineeCount > 0)
   assert.equal(four.leadTrainer, 'Rim Al Mahmoud')
   assert.equal(typeof four.averageAttendance, 'number')
-  assert.deepEqual(four.tracks, ['Full stack', 'Mobile development', 'English'])
+  // One track per cohort, even though Mobile development and English are taught in it too
+  assert.equal(four.trackId, FULL_STACK)
+  assert.equal(four.trackName, 'Full stack')
+  assert.equal('tracks' in four, false)
 
   // Cohort 5 is upcoming: no trainees and no attendance yet, but it has its lead
   assert.equal(five.traineeCount, 0)
@@ -185,7 +194,6 @@ test('Assign and remove staff; the same person twice on a track is 409', async (
   const assigned = await call('POST', staffPath, DIRECTOR, lead)
   assert.equal(assigned.status, 201)
   assert.equal(assigned.body.data.leadTrainer, 'Ahmad Khalaf')
-  assert.deepEqual(assigned.body.data.tracks, ['Full stack'])
 
   const twice = await call('POST', staffPath, DIRECTOR, { ...lead, position: 'Assistant' })
   assert.equal(twice.status, 409)
@@ -209,4 +217,115 @@ test('Assign and remove staff; the same person twice on a track is 409', async (
   assert.deepEqual(removed.body.data.staff, [])
   assert.equal(removed.body.data.leadTrainer, null)
   assert.equal((await call('DELETE', `${staffPath}/${cohortStaffId}`, DIRECTOR)).status, 404)
+})
+
+test('GET /api/tracks says which tracks a cohort can have', async () => {
+  const { status, body } = await call('GET', '/tracks', TRAINEE)
+
+  assert.equal(status, 200)
+  assert.deepEqual(
+    body.data.map((track: { trackName: string; isCohortTrack: boolean }) => [
+      track.trackName,
+      track.isCohortTrack,
+    ]),
+    [
+      ['Full stack', true],
+      ['Mobile development', true],
+      ['English', false],
+      ['Life skills', false],
+    ],
+  )
+})
+
+test('A cohort gets one cohort track: Full stack or Mobile development, never a subject', async () => {
+  const mobile = await call(
+    'POST',
+    '/cohorts',
+    DIRECTOR,
+    cohortBody(numbers[3], { trackId: MOBILE }),
+  )
+  assert.equal(mobile.status, 201)
+  assert.equal(mobile.body.data.trackId, MOBILE)
+  assert.equal(mobile.body.data.trackName, 'Mobile development')
+
+  const english = await call(
+    'POST',
+    '/cohorts',
+    DIRECTOR,
+    cohortBody(numbers[4], { trackId: ENGLISH }),
+  )
+  assert.equal(english.status, 400)
+  assert.deepEqual(english.body.details, [
+    { field: 'trackId', message: 'Pick a cohort track: Full stack or Mobile development.' },
+  ])
+
+  const unknown = await call('POST', '/cohorts', DIRECTOR, cohortBody(numbers[4], { trackId: 999 }))
+  assert.equal(unknown.status, 404)
+  assert.equal(unknown.body.error, 'Track not found.')
+
+  const { trackId: _trackId, ...noTrack } = cohortBody(numbers[4])
+  const missing = await call('POST', '/cohorts', DIRECTOR, noTrack)
+  assert.equal(missing.status, 400)
+  assert.equal(missing.body.details[0].field, 'trackId')
+
+  // The list filters by track
+  const listed = await call('GET', `/cohorts?trackId=${MOBILE}`, DIRECTOR)
+  assert.equal(listed.status, 200)
+  assert.deepEqual(
+    listed.body.data.map((c: { cohortNumber: number }) => c.cohortNumber),
+    [numbers[3]],
+  )
+  assert.equal((await call('GET', '/cohorts?trackId=abc', DIRECTOR)).status, 400)
+})
+
+test("A cohort's track can change only while it has no trainees", async () => {
+  const empty = await call('POST', '/cohorts', DIRECTOR, cohortBody(numbers[4]))
+  assert.equal(empty.status, 201)
+
+  const changed = await call(
+    'PUT',
+    `/cohorts/${empty.body.data.cohortId}`,
+    DIRECTOR,
+    cohortBody(numbers[4], { trackId: MOBILE }),
+  )
+  assert.equal(changed.status, 200)
+  assert.equal(changed.body.data.trackName, 'Mobile development')
+
+  // Cohort 4 has trainees: its other fields could change, but not its track
+  const four = (await call('GET', '/cohorts/4', DIRECTOR)).body.data
+  const sameFour = {
+    cohortNumber: four.cohortNumber,
+    startDate: four.startDate,
+    endDate: four.endDate,
+    status: four.status,
+  }
+  const refused = await call('PUT', '/cohorts/4', DIRECTOR, { ...sameFour, trackId: MOBILE })
+  assert.equal(refused.status, 409)
+  assert.equal(refused.body.error, "This cohort already has trainees, so its track can't change.")
+
+  const kept = await call('PUT', '/cohorts/4', DIRECTOR, { ...sameFour, trackId: FULL_STACK })
+  assert.equal(kept.status, 200)
+  assert.equal(kept.body.data.trackName, 'Full stack')
+})
+
+test("Only the Lead on the cohort's own track is its lead trainer", async () => {
+  // Shaghig leads English in cohort 4, which is a Full stack cohort
+  const four = (await call('GET', '/cohorts/4', DIRECTOR)).body.data
+  assert.equal(four.leadTrainer, 'Rim Al Mahmoud')
+
+  const shaghig = await call('GET', '/auth/me', SHAGHIG)
+  assert.equal(shaghig.status, 200)
+  assert.equal(shaghig.body.data.isLead, false)
+  assert.equal((await call('GET', '/hiring-requests', SHAGHIG)).status, 403)
+
+  const rim = await call('GET', '/auth/me', RIM)
+  assert.equal(rim.body.data.isLead, true)
+  assert.equal((await call('GET', '/hiring-requests', RIM)).status, 200)
+
+  // A Lead of English in a new cohort doesn't make it have a lead trainer
+  const cohort = await createCohort(numbers[5])
+  const englishLead = { userId: SHAGHAPH, trackId: ENGLISH, position: 'Lead' }
+  const assigned = await call('POST', `/cohorts/${cohort.cohortId}/staff`, DIRECTOR, englishLead)
+  assert.equal(assigned.status, 201)
+  assert.equal(assigned.body.data.leadTrainer, null)
 })

@@ -19,13 +19,15 @@ export async function isCohortStaff(userId: number, cohortId: number): Promise<b
   return result.rows[0].found
 }
 
-// True when the user is Lead in a cohort that isn't closed, the same rule as isLead in /auth/me
+// True when the user is Lead on the cohort's own track in a cohort that isn't closed,
+// the same rule as isLead in /auth/me. A Lead of English is not the lead trainer.
 export async function isLeadTrainer(userId: number): Promise<boolean> {
   const result = await pool.query<{ found: boolean }>(
     `SELECT EXISTS (
        SELECT 1 FROM CohortStaff cs
        JOIN Cohorts c ON c.CohortID = cs.CohortID
-       WHERE cs.UserID = $1 AND cs.Position = 'Lead' AND c.Status <> 'Closed'
+       WHERE cs.UserID = $1 AND cs.Position = 'Lead' AND cs.TrackID = c.TrackID
+         AND c.Status <> 'Closed'
      ) AS "found"`,
     [userId],
   )

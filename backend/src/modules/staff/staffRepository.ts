@@ -24,7 +24,8 @@ const staffColumns = `
   u.IsActive AS "isActive",
   EXISTS (
     SELECT 1 FROM CohortStaff cs JOIN Cohorts c ON c.CohortID = cs.CohortID
-    WHERE cs.UserID = u.UserID AND cs.Position = 'Lead' AND c.Status <> 'Closed'
+    WHERE cs.UserID = u.UserID AND cs.Position = 'Lead' AND cs.TrackID = c.TrackID
+      AND c.Status <> 'Closed'
   ) AS "isLead",
   COALESCE((
     SELECT json_agg(json_build_object('cohortId', c.CohortID, 'cohortNumber', c.CohortNumber)

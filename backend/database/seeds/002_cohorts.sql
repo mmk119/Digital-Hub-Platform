@@ -3,22 +3,23 @@
 -- run 001_accounts.sql first
 
 
--- TrackID 1 to 4
-INSERT INTO Tracks (TrackName) VALUES
-('Full stack'),           -- 1
-('Mobile development'),   -- 2
-('English'),              -- 3
-('Life skills');          -- 4
+-- TrackID 1 to 4: the first two are cohort tracks, the last two are subjects every cohort takes
+INSERT INTO Tracks (TrackName, IsCohortTrack) VALUES
+('Full stack', TRUE),           -- 1
+('Mobile development', TRUE),   -- 2
+('English', FALSE),             -- 3
+('Life skills', FALSE);         -- 4
 
 
 -- CohortID 1 to 5 (the same as the cohort number)
 -- cohort 5 is Upcoming and still empty: trainees are added once they are accepted
-INSERT INTO Cohorts (CohortNumber, StartDate, EndDate, Status) VALUES
-(1, '2025-09-01', '2025-12-31', 'Closed'),
-(2, '2026-01-12', '2026-05-08', 'Closed'),
-(3, '2026-05-18', '2026-09-18', 'Closed'),
-(4, '2026-10-15', '2027-02-12', 'InTraining'),
-(5, '2027-03-15', '2027-07-16', 'Upcoming');
+-- every cohort so far is Full stack (TrackID 1)
+INSERT INTO Cohorts (CohortNumber, TrackID, StartDate, EndDate, Status) VALUES
+(1, 1, '2025-09-01', '2025-12-31', 'Closed'),
+(2, 1, '2026-01-12', '2026-05-08', 'Closed'),
+(3, 1, '2026-05-18', '2026-09-18', 'Closed'),
+(4, 1, '2026-10-15', '2027-02-12', 'InTraining'),
+(5, 1, '2027-03-15', '2027-07-16', 'Upcoming');
 
 
 -- who teaches what

@@ -48,7 +48,9 @@ test('GET /api/tracks lists the 4 seeded tracks', async () => {
 
 test('GET /api/tracks?search= filters by name', async () => {
   const response = await fetch(`${baseUrl}/api/tracks?search=eng`, { headers: director })
-  assert.deepEqual((await response.json()).data, [{ trackId: 3, trackName: 'English' }])
+  assert.deepEqual((await response.json()).data, [
+    { trackId: 3, trackName: 'English', isCohortTrack: false },
+  ])
 })
 
 test('GET /api/tracks refuses unknown query parameters', async () => {

@@ -15,22 +15,25 @@ import type {
 export interface Track {
   trackId: number
   trackName: string
+  // Full stack and Mobile development are cohort tracks; English and Life skills are subjects
+  isCohortTrack: boolean
 }
 
 export interface Cohort {
   cohortId: number
   cohortNumber: number
+  // One track per cohort: every trainee in it studies this track
+  trackId: number
+  trackName: string
   startDate: string
   endDate: string
   status: CohortStatus
   // Everyone who joined, except the ones who dropped
   traineeCount: number
-  // The first Lead by track (Full stack first), null until one is assigned
+  // The Lead on the cohort's own track, null until one is assigned
   leadTrainer: string | null
   // Present or late out of every record taken, null before the first attendance day
   averageAttendance: number | null
-  // The tracks that have staff, ex: ["Full stack", "English"]
-  tracks: string[]
 }
 
 export interface CohortStaffMember {
@@ -60,24 +63,22 @@ export interface StaffCandidate {
 // The pool, or one client inside a transaction
 type Database = typeof pool | PoolClient
 
-const trackColumns = `TrackID AS "trackId", TrackName AS "trackName"`
+const trackColumns = `TrackID AS "trackId", TrackName AS "trackName", IsCohortTrack AS "isCohortTrack"`
 
 // Every number is computed here, so the list never goes stale. c is the cohort.
 const cohortColumns = `
-  c.CohortID AS "cohortId", c.CohortNumber AS "cohortNumber",
+  c.CohortID AS "cohortId", c.CohortNumber AS "cohortNumber", c.TrackID AS "trackId",
+  (SELECT t.TrackName FROM Tracks t WHERE t.TrackID = c.TrackID) AS "trackName",
   c.StartDate::text AS "startDate", c.EndDate::text AS "endDate", c.Status AS "status",
   (SELECT COUNT(*)::int FROM Enrollments e
    WHERE e.CohortID = c.CohortID AND e.Status <> 'Dropped') AS "traineeCount",
   (SELECT u.FullName FROM CohortStaff cs JOIN Users u ON u.UserID = cs.UserID
-   WHERE cs.CohortID = c.CohortID AND cs.Position = 'Lead'
-   ORDER BY cs.TrackID, cs.CohortStaffID LIMIT 1) AS "leadTrainer",
+   WHERE cs.CohortID = c.CohortID AND cs.TrackID = c.TrackID AND cs.Position = 'Lead'
+   LIMIT 1) AS "leadTrainer",
   (SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE r.Status IN ('Present', 'Late'))
                 / NULLIF(COUNT(*), 0), 0)::int
    FROM AttendanceDays d JOIN AttendanceRecords r ON r.AttendanceDayID = d.AttendanceDayID
-   WHERE d.CohortID = c.CohortID) AS "averageAttendance",
-  ARRAY(SELECT t.TrackName FROM Tracks t
-        WHERE t.TrackID IN (SELECT cs.TrackID FROM CohortStaff cs WHERE cs.CohortID = c.CohortID)
-        ORDER BY t.TrackID) AS "tracks"`
+   WHERE d.CohortID = c.CohortID) AS "averageAttendance"`
 
 // The same rate as the trainee profile: days since joining, a day with no record counts as absent
 const traineeRateSql = `(
@@ -117,8 +118,9 @@ export const cohortRepository = {
          AND ($2::int IS NULL OR EXISTS (
            SELECT 1 FROM CohortStaff cs WHERE cs.CohortID = c.CohortID AND cs.UserID = $2
          ))
+         AND ($3::int IS NULL OR c.TrackID = $3)
        ORDER BY c.CohortNumber DESC`,
-      [query.status ?? null, trainerId],
+      [query.status ?? null, trainerId, query.trackId ?? null],
     )
     return result.rows
   },
@@ -134,6 +136,23 @@ export const cohortRepository = {
   // Locks the cohort so two people can't change it at the same moment
   async lockCohort(id: number, client: PoolClient): Promise<boolean> {
     const result = await client.query('SELECT 1 FROM Cohorts WHERE CohortID = $1 FOR UPDATE', [id])
+    return result.rowCount === 1
+  },
+
+  // Locks the cohort and gives its current track, or null when it doesn't exist
+  async lockCohortTrack(id: number, client: PoolClient): Promise<number | null> {
+    const result = await client.query<{ trackId: number }>(
+      `SELECT TrackID AS "trackId" FROM Cohorts WHERE CohortID = $1 FOR UPDATE`,
+      [id],
+    )
+    return result.rows[0]?.trackId ?? null
+  },
+
+  // Any enrollment counts, dropped ones too: their track would change with the cohort's
+  async hasEnrollments(cohortId: number, client: PoolClient): Promise<boolean> {
+    const result = await client.query('SELECT 1 FROM Enrollments WHERE CohortID = $1 LIMIT 1', [
+      cohortId,
+    ])
     return result.rowCount === 1
   },
 
@@ -167,19 +186,19 @@ export const cohortRepository = {
 
   async createCohort(input: CohortInput): Promise<number> {
     const result = await pool.query<{ cohortId: number }>(
-      `INSERT INTO Cohorts (CohortNumber, StartDate, EndDate, Status)
-       VALUES ($1, $2, $3, $4)
+      `INSERT INTO Cohorts (CohortNumber, TrackID, StartDate, EndDate, Status)
+       VALUES ($1, $2, $3, $4, $5)
        RETURNING CohortID AS "cohortId"`,
-      [input.cohortNumber, input.startDate, input.endDate, input.status],
+      [input.cohortNumber, input.trackId, input.startDate, input.endDate, input.status],
     )
     return result.rows[0].cohortId
   },
 
-  async updateCohort(id: number, input: CohortInput): Promise<boolean> {
-    const result = await pool.query(
-      `UPDATE Cohorts SET CohortNumber = $2, StartDate = $3, EndDate = $4, Status = $5
+  async updateCohort(id: number, input: CohortInput, db: Database = pool): Promise<boolean> {
+    const result = await db.query(
+      `UPDATE Cohorts SET CohortNumber = $2, TrackID = $3, StartDate = $4, EndDate = $5, Status = $6
        WHERE CohortID = $1`,
-      [id, input.cohortNumber, input.startDate, input.endDate, input.status],
+      [id, input.cohortNumber, input.trackId, input.startDate, input.endDate, input.status],
     )
     return result.rowCount === 1
   },

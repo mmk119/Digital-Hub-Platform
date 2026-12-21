@@ -274,8 +274,7 @@ export default function CohortDetailPage() {
         <div className="flex flex-col gap-1">
           <h2 className="text-2xl font-bold text-heading">{name}</h2>
           <p className="text-muted">
-            {cohortDates(cohort)}.{' '}
-            {cohort.tracks.length ? `${cohort.tracks.join(', ')}.` : 'No tracks yet.'}
+            {cohortDates(cohort)}. {cohort.trackName} cohort.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">

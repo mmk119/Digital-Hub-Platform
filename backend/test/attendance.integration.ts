@@ -27,8 +27,8 @@ test('Attendance commits the whole class and rolls back failed writes', async (t
     }
   })
   const result = await pool.query(
-    `INSERT INTO Cohorts (CohortNumber, StartDate, EndDate, Status)
-       VALUES ($1, CURRENT_DATE-5, CURRENT_DATE+5, 'InTraining') RETURNING CohortID AS id,
+    `INSERT INTO Cohorts (CohortNumber, TrackID, StartDate, EndDate, Status)
+       VALUES ($1, 1, CURRENT_DATE-5, CURRENT_DATE+5, 'InTraining') RETURNING CohortID AS id,
        (now() AT TIME ZONE 'Asia/Beirut')::date::text AS today,
        ((now() AT TIME ZONE 'Asia/Beirut')::date+1)::text AS tomorrow,
        ((now() AT TIME ZONE 'Asia/Beirut')::date-1)::text AS yesterday`,

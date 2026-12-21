@@ -29,7 +29,7 @@ const profile = {
 const listItem = {
   ...identity,
   ...enrollment,
-  cohortTracks: { type: 'array', items: text },
+  trackName: text,
 }
 const parameters = [{ $ref: '#/components/parameters/Id' }]
 const errors = {

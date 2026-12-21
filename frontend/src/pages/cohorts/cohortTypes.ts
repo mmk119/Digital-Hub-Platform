@@ -19,18 +19,23 @@ export const ATTENDANCE_MINIMUM = 80
 export interface Track {
   trackId: number
   trackName: string
+  // Full stack and Mobile development are cohort tracks; English and Life skills are subjects
+  isCohortTrack: boolean
 }
 
 export interface Cohort {
   cohortId: number
   cohortNumber: number
+  // One track per cohort: every trainee in it studies this track
+  trackId: number
+  trackName: string
   startDate: string
   endDate: string
   status: CohortStatus
   traineeCount: number
+  // The Lead on the cohort's own track
   leadTrainer: string | null
   averageAttendance: number | null
-  tracks: string[]
 }
 
 export interface CohortStaffMember {
@@ -65,6 +70,14 @@ export const POSITION_LABELS: Record<StaffPosition, string> = {
 
 export function cohortName(cohort: { cohortNumber: number }): string {
   return `Cohort ${cohort.cohortNumber}`
+}
+
+// Shown until GET /api/tracks answers, so the select is never empty
+export const DEFAULT_TRACK: Track = { trackId: 1, trackName: 'Full stack', isCohortTrack: true }
+
+// The tracks a whole cohort can study, for the cohort form and the filters
+export function cohortTracks(tracks: Track[] | undefined): Track[] {
+  return tracks?.filter((track) => track.isCohortTrack) ?? [DEFAULT_TRACK]
 }
 
 // Dates come as 2026-10-15; read them as UTC so the day never shifts
