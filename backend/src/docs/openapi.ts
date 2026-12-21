@@ -6,6 +6,7 @@ import { authPaths, authSchemas, authSecuritySchemes } from './authDocs'
 import { securitySchemes, sharedParameters, sharedResponses, sharedSchemas } from './components'
 import { cohortPaths, cohortSchemas, trackPaths, trackSchemas } from './cohortDocs'
 import { companyPaths, companySchemas } from './companyDocs'
+import { matchingPaths, matchingSchemas } from './matchingDocs'
 import { profilePaths } from './profileDocs'
 import { staffPaths, staffSchemas } from './staffDocs'
 import { traineePaths } from './traineeDocs'
@@ -33,6 +34,11 @@ export const openApiDocument = {
     { name: 'Cohorts', description: 'Cohorts and who teaches in them' },
     { name: 'Staff', description: 'Staff accounts, for the director and the admin' },
     { name: 'Companies', description: 'Company management and placement history' },
+    {
+      name: 'AI matching',
+      description:
+        'The lead trainer runs AI matching on a hiring request and reads the ranked list',
+    },
   ],
   // Either the sign in cookie or, in development, the dev header
   security: [{ cookieAuth: [] }, { devUser: [] }],
@@ -66,6 +72,7 @@ export const openApiDocument = {
     ...profilePaths,
     ...staffPaths,
     ...companyPaths,
+    ...matchingPaths,
   },
   components: {
     securitySchemes: { ...authSecuritySchemes, ...securitySchemes },
@@ -76,6 +83,7 @@ export const openApiDocument = {
       ...cohortSchemas,
       ...staffSchemas,
       ...companySchemas,
+      ...matchingSchemas,
     },
     parameters: sharedParameters,
     responses: sharedResponses,

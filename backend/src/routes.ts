@@ -3,6 +3,7 @@ import { attendanceRoutes } from './modules/attendance/attendanceRoutes'
 import { authRoutes } from './modules/auth/authRoutes'
 import { cohortRoutes } from './modules/cohorts/cohortRoutes'
 import { companyRoutes } from './modules/companies/companyRoutes'
+import { matchingRoutes } from './modules/matching/matchingRoutes'
 import { staffRoutes } from './modules/staff/staffRoutes'
 import { traineeRoutes } from './modules/trainees/traineeRoutes'
 
@@ -14,3 +15,4 @@ routes.use(traineeRoutes)
 routes.use(staffRoutes)
 routes.use(attendanceRoutes)
 routes.use(companyRoutes)
+routes.use(matchingRoutes)
