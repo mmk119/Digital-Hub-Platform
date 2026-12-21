@@ -73,13 +73,46 @@ describe('AI matching page', () => {
     expect(within(rana).getByText('Never sent to a company')).toBeInTheDocument()
     expect(within(rana).getByText('React, Node.js and PostgreSQL fit the JD.')).toBeInTheDocument()
     expect(within(rana).getByText(/92/)).toBeInTheDocument()
+    expect(within(rana).getByText('Strong fit')).toBeInTheDocument()
+    expect(within(rana).getByText('Scored by AI')).toBeInTheDocument()
+    // The JD skills come first and are marked for screen readers too
+    const skills = within(within(rana).getByRole('list', { name: 'Skills' })).getAllByRole(
+      'listitem',
+    )
+    expect(skills.map((chip) => chip.textContent)).toEqual([
+      'React, in the JD',
+      'Node.js, in the JD',
+      'PostgreSQL, in the JD',
+      'Git',
+      'Tailwind',
+    ])
+    // Omar has 8 skills: 6 show, the rest are counted
+    expect(within(items[4]).getByText('+2 more')).toBeInTheDocument()
+    expect(within(items[4]).getByText('Weak fit')).toBeInTheDocument()
 
-    expect(within(items[2]).getByText(/Attendance 40%.*under the 80% minimum/)).toBeInTheDocument()
+    expect(within(items[2]).getByText('40%, under the 80% minimum')).toBeInTheDocument()
     expect(within(items[3]).getByText('Sent to a company before, not accepted')).toBeInTheDocument()
     expect(within(items[5]).getByText("Waiting for Tyre Tech Labs's answer")).toBeInTheDocument()
 
     expect(screen.getByText('6 suggested, 4 needed')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Run AI matching again' })).toBeInTheDocument()
+
+    // The 4 places first, then the 2 spares, with the ranks going on
+    const top = screen.getByRole('region', { name: 'Top picks' })
+    const backups = screen.getByRole('region', { name: 'Backups' })
+    expect(within(top).getAllByRole('listitem', { name: /^\d+\. / })).toHaveLength(4)
+    expect(
+      within(backups)
+        .getAllByRole('listitem', { name: /^\d+\. / })
+        .map((item) => item.getAttribute('aria-label')),
+    ).toEqual(['5. Omar Saleh', '6. Rasha Hijazi'])
+
+    // The panel lists the JD skills the trainees have, and marks them in the JD
+    const panel = screen.getByRole('complementary', { name: 'Job description' })
+    expect(within(panel).getByText('React', { selector: 'li' })).toHaveTextContent(
+      'React · 5 trainees on the list',
+    )
+    expect(within(panel).getAllByText('PostgreSQL', { selector: 'mark' })).toHaveLength(1)
   })
 
   it('asks before running again, and keeps the trainees the lead added', async () => {
@@ -121,9 +154,10 @@ describe('AI matching page', () => {
     expect(
       await screen.findByText("The AI didn't answer, so this list uses the matching rules only."),
     ).toBeInTheDocument()
-    expect(
-      within((await listItems())[0]).getByText('Rules only: React and Node.js are in the JD.'),
-    ).toBeInTheDocument()
+    const first = (await listItems())[0]
+    expect(within(first).getByText('React and Node.js are in the JD.')).toBeInTheDocument()
+    expect(within(first).getByText('Scored by rules')).toBeInTheDocument()
+    expect(within(first).queryByText(/Rules only/)).not.toBeInTheDocument()
   })
 
   it('shows a sent list read only, without the run button', async () => {
@@ -135,8 +169,15 @@ describe('AI matching page', () => {
     expect(screen.queryByRole('button', { name: /Run AI matching/ })).not.toBeInTheDocument()
     expect(screen.getByText('2 sent, 3 needed')).toBeInTheDocument()
     const items = await listItems()
-    expect(within(items[0]).getByText('Sent')).toBeInTheDocument()
     expect(within(items[0]).getByText('Sent on Dec 13, 2026')).toBeInTheDocument()
+    // "Sent on" says it already, so there is no second Sent pill
+    expect(within(items[0]).queryByText('Sent', { exact: true })).not.toBeInTheDocument()
+
+    // The removed trainee is kept apart from what the company received
+    const sentList = screen.getByRole('region', { name: 'Sent list' })
+    expect(within(sentList).getAllByRole('listitem', { name: /^\d+\. / })).toHaveLength(2)
+    const removed = screen.getByRole('region', { name: 'Removed' })
+    expect(within(removed).getByRole('listitem', { name: '3. Nour Awad' })).toBeInTheDocument()
   })
 
   it('shows not found for a request that does not exist', async () => {

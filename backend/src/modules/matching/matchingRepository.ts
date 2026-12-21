@@ -37,6 +37,8 @@ export interface MatchRow {
   sentAt: string | null
   answeredAt: string | null
   createdAt: string
+  // The profile's skills as typed, ex: "React, Node.js, SQL"
+  skillsText: string | null
 }
 
 // The pool, or one client inside a transaction
@@ -185,10 +187,11 @@ export const matchingRepository = {
               m.Source AS "source", m.Status AS "status",
               m.AiScore AS "aiScore", m.AiReason AS "aiReason",
               m.SentAt::text AS "sentAt", m.AnsweredAt::text AS "answeredAt",
-              m.CreatedAt::text AS "createdAt",
+              m.CreatedAt::text AS "createdAt", tp.Skills AS "skillsText",
               ${traineeFacts}
        FROM Matches m
        JOIN Users u ON u.UserID = m.TraineeID
+       LEFT JOIN TraineeProfiles tp ON tp.UserID = u.UserID
        LEFT JOIN (${latestEnrollment}) l ON l.TraineeID = u.UserID
        LEFT JOIN Cohorts c ON c.CohortID = l.CohortID
        LEFT JOIN Tracks t ON t.TrackID = c.TrackID

@@ -16,6 +16,8 @@ import {
 import {
   compareRows,
   pickCandidates,
+  skillsInJd,
+  splitSkills,
   rulesScore,
   toAnonymousProfiles,
   topSuggestions,
@@ -33,10 +35,13 @@ export interface MatchingRequestSummary extends Omit<MatchingRequest, 'createdAt
   jdUrl: string
 }
 
+// What the page gets for each trainee: their skills, and which of them the JD names
+export type MatchView = Omit<MatchRow, 'skillsText'> & { skills: string[]; jdSkills: string[] }
+
 export interface MatchingList {
   request: MatchingRequestSummary
   // In the order the lead sees: worked out on every read, so it follows the live data
-  matches: MatchRow[]
+  matches: MatchView[]
 }
 
 export interface MatchingRun extends MatchingList {
@@ -66,7 +71,15 @@ async function findRequestOr404(requestId: number): Promise<MatchingRequest> {
 
 async function list(request: MatchingRequest): Promise<MatchingList> {
   const matches = await matchingRepository.findMatches(request.hiringRequestId)
-  return { request: summary(request), matches: [...matches].sort(compareRows) }
+  const jd = request.jdText ?? ''
+  return {
+    request: summary(request),
+    matches: [...matches].sort(compareRows).map(({ skillsText, ...row }) => ({
+      ...row,
+      skills: splitSkills(skillsText),
+      jdSkills: skillsInJd(skillsText, jd),
+    })),
+  }
 }
 
 // Logged on the server only: the reason, without the key or anything secret
