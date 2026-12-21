@@ -115,16 +115,4 @@ describe('app shell', () => {
     expect(screen.queryByRole('dialog', { name: 'Menu' })).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: 'My profile' })).toBeInTheDocument()
   })
-
-  it('jumps to a page from the search box', async () => {
-    const user = userEvent.setup()
-    const { router } = renderApp('/overview', 1)
-    await screen.findByRole('heading', { level: 1, name: 'Overview' })
-
-    await user.type(screen.getByRole('combobox', { name: 'Go to a page' }), 'placem{Enter}')
-    expect(router.state.location.pathname).toBe('/placements')
-
-    await user.type(screen.getByRole('combobox', { name: 'Go to a page' }), 'xyz{Enter}')
-    expect(screen.getByRole('alert')).toHaveTextContent('No page called "xyz" in your menu.')
-  })
 })

@@ -6,6 +6,7 @@ import { hiringRequestHandlers } from './hiringRequests'
 import { matchingHandlers } from './matching'
 import { myProfileHandlers } from './myProfile'
 import { placementHandlers } from './placements'
+import { searchHandlers } from './search'
 import { staffHandlers } from './staff'
 import { traineeHandlers } from './trainees'
 
@@ -20,4 +21,5 @@ export const handlers = [
   ...hiringRequestHandlers,
   ...matchingHandlers,
   ...placementHandlers,
+  ...searchHandlers,
 ]

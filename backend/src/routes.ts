@@ -7,6 +7,7 @@ import { matchingRoutes } from './modules/matching/matchingRoutes'
 import { staffRoutes } from './modules/staff/staffRoutes'
 import { traineeRoutes } from './modules/trainees/traineeRoutes'
 import { placementRoutes } from './modules/placements/placementRoutes'
+import { searchRoutes } from './modules/search/searchRoutes'
 
 export const routes: Router = Router()
 
@@ -18,3 +19,4 @@ routes.use(attendanceRoutes)
 routes.use(companyRoutes)
 routes.use(matchingRoutes)
 routes.use(placementRoutes)
+routes.use(searchRoutes)

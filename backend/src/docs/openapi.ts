@@ -11,6 +11,7 @@ import { profilePaths } from './profileDocs'
 import { staffPaths, staffSchemas } from './staffDocs'
 import { traineePaths } from './traineeDocs'
 import { placementPaths, placementSchemas } from './placementDocs'
+import { searchPaths, searchSchemas } from './searchDocs'
 
 export const openApiDocument = {
   openapi: '3.0.3',
@@ -41,6 +42,7 @@ export const openApiDocument = {
         'The lead trainer runs AI matching on a hiring request and reads the ranked list',
     },
     { name: 'Placements', description: 'Placement overview and outcome management' },
+    { name: 'Search', description: 'The top bar search, scoped to what each role can open' },
   ],
   // Either the sign in cookie or, in development, the dev header
   security: [{ cookieAuth: [] }, { devUser: [] }],
@@ -76,6 +78,7 @@ export const openApiDocument = {
     ...companyPaths,
     ...matchingPaths,
     ...placementPaths,
+    ...searchPaths,
   },
   components: {
     securitySchemes: { ...authSecuritySchemes, ...securitySchemes },
@@ -88,6 +91,7 @@ export const openApiDocument = {
       ...companySchemas,
       ...matchingSchemas,
       ...placementSchemas,
+      ...searchSchemas,
     },
     parameters: sharedParameters,
     responses: sharedResponses,
