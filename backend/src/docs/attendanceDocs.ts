@@ -42,6 +42,54 @@ const errors = {
 }
 const success = { description: 'The day with its complete list of trainee names and records.' }
 export const attendancePaths = {
+  '/cohorts/{id}/register': {
+    get: {
+      tags,
+      summary: 'Read a monthly attendance register for a cohort',
+      description:
+        'Returns days, minRate from Settings and trainees with marks keyed by date. Rate is the percentage of recorded days during enrollment marked Present or Late. It is null when no recorded days fall within enrollment.',
+      parameters: [
+        id,
+        {
+          name: 'month',
+          in: 'query',
+          required: true,
+          schema: {
+            type: 'string',
+            example: '2026-12',
+            pattern: '^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$',
+          },
+        },
+      ],
+      responses: {
+        200: {
+          description: 'No recorded days returns empty days and trainees.',
+          content: {
+            'application/json': {
+              example: {
+                data: {
+                  days: [{ date: '2026-12-01', mode: 'Remote' }],
+                  minRate: 80,
+                  trainees: [
+                    {
+                      traineeId: 24,
+                      fullName: 'Bilal Odeh',
+                      marks: { '2026-12-01': 'Late' },
+                      rate: 100,
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        },
+        400: { description: 'Invalid cohort ID or month.' },
+        401: errors[401],
+        403: { description: 'Only directors, admins and assigned trainers can read the register.' },
+        404: errors[404],
+      },
+    },
+  },
   '/me/attendance-cohorts': {
     get: {
       tags,

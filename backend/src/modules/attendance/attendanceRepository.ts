@@ -124,3 +124,44 @@ export async function insertRecords(
     ],
   )
 }
+
+// Read days, marks and rates in a single snapshot, even during a correction.
+// A missing mark stays blank. Count recorded days within each enrollment, including both endpoints.
+export async function readRegister(cohortId: number, monthStart: string) {
+  const result = await pool.query(
+    `WITH days AS (
+       SELECT AttendanceDayID, AttendanceDate, Mode
+       FROM AttendanceDays
+       WHERE CohortID = $1 AND AttendanceDate >= $2::date
+         AND AttendanceDate < $2::date + INTERVAL '1 month'
+     ), roster AS (
+       SELECT e.TraineeID, u.FullName, e.JoinedAt, e.LeftAt
+       FROM Enrollments e JOIN Users u ON u.UserID = e.TraineeID
+       WHERE EXISTS (SELECT 1 FROM days)
+         AND e.CohortID = $1 AND e.JoinedAt < $2::date + INTERVAL '1 month'
+         AND (e.LeftAt IS NULL OR e.LeftAt >= $2::date)
+     ), totals AS (
+       SELECT r.TraineeID, r.FullName,
+         COALESCE(jsonb_object_agg(d.AttendanceDate::text, a.Status)
+           FILTER (WHERE a.Status IS NOT NULL), '{}') AS marks,
+         ROUND(100.0 * COUNT(*) FILTER (WHERE a.Status IN ('Present','Late'))
+           / NULLIF(COUNT(d.AttendanceDayID), 0), 1) AS rate
+       FROM roster r
+       LEFT JOIN days d ON d.AttendanceDate >= r.JoinedAt
+         AND (r.LeftAt IS NULL OR d.AttendanceDate <= r.LeftAt)
+       LEFT JOIN AttendanceRecords a ON a.AttendanceDayID = d.AttendanceDayID
+         AND a.TraineeID = r.TraineeID
+       GROUP BY r.TraineeID, r.FullName
+     )
+     SELECT COALESCE((SELECT jsonb_agg(jsonb_build_object(
+              'date', AttendanceDate, 'mode', Mode) ORDER BY AttendanceDate) FROM days), '[]') AS days,
+       COALESCE((SELECT SettingValue::numeric FROM Settings
+         WHERE SettingKey = 'min_attendance_rate'), 80) AS "minRate",
+       COALESCE((SELECT jsonb_agg(jsonb_build_object(
+         'traineeId', TraineeID, 'fullName', FullName, 'marks', marks, 'rate', rate)
+         ORDER BY FullName, TraineeID) FROM totals), '[]') AS trainees
+     FROM Cohorts WHERE CohortID = $1`,
+    [cohortId, monthStart],
+  )
+  return result.rows[0]
+}

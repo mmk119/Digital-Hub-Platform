@@ -1,4 +1,4 @@
-// Attendance module routes: only trainers of the cohort take its attendance.
+// Attendance routes: assigned trainers take attendance and cohort staff read registers.
 // requireCohortStaff answers 404 for another trainer's cohort, like the other modules.
 
 import { Router } from 'express'
@@ -24,3 +24,10 @@ attendanceRoutes.post(
   attendanceController.createDay,
 )
 attendanceRoutes.put('/attendance-days/:dayId', ...trainer, attendanceController.correctDay)
+
+attendanceRoutes.get(
+  '/cohorts/:id/register',
+  requireAuth,
+  requireCohortStaff(),
+  attendanceController.register,
+)
