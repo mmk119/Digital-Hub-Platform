@@ -15,6 +15,8 @@ interface SidePanelProps {
   footer?: ReactNode
   // Opens from the left (the phone menu uses this)
   side?: 'left' | 'right'
+  // wide fits reading, ex: a trainee's CV next to the matching list
+  size?: 'default' | 'wide'
 }
 
 export function SidePanel({
@@ -24,6 +26,7 @@ export function SidePanel({
   children,
   footer,
   side = 'right',
+  size = 'default',
 }: SidePanelProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
@@ -47,7 +50,7 @@ export function SidePanel({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`relative flex h-full w-full flex-col bg-paper shadow-xl sm:max-w-[440px] ${side === 'right' ? 'ml-auto' : 'mr-auto'}`}
+        className={`relative flex h-full w-full flex-col bg-paper shadow-xl ${size === 'wide' ? 'sm:max-w-[640px]' : 'sm:max-w-[440px]'} ${side === 'right' ? 'ml-auto' : 'mr-auto'}`}
       >
         <div className="flex items-center justify-between gap-3 border-b border-line px-6 py-4">
           <h2 id={titleId} className="text-xl font-bold text-heading">

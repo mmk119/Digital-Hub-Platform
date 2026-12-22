@@ -54,13 +54,95 @@ export interface MatchingList {
   matches: Match[]
 }
 
+// A trainee the lead can add from the search box (GET /hiring-requests/:id/trainees)
+export interface AddableTrainee {
+  traineeId: number
+  fullName: string
+  cohortNumber: number | null
+  trackName: string | null
+  group: PriorityGroup
+  waitingFor: string | null
+  attendanceRate: number | null
+  averageGrade: number | null
+  skills: string[]
+  jdSkills: string[]
+}
+
+export interface AddableList {
+  // Best first, at most 20
+  trainees: AddableTrainee[]
+  // How many match the search in all
+  total: number
+}
+
+// One trainee's profile and CV, for the panel next to the list
+export interface TraineeProfile {
+  traineeId: number
+  fullName: string
+  email: string
+  phone: string | null
+  githubUrl: string | null
+  bio: string | null
+  // The text read from the CV when it was uploaded
+  cvText: string | null
+  // The PDF, or null when no file was uploaded
+  cvUrl: string | null
+  cohortNumber: number | null
+  trackName: string | null
+  skills: string[]
+  jdSkills: string[]
+}
+
 export interface MatchingRun extends MatchingList {
   // candidates: how many the AI scored; suggested: how many were saved (the trainees needed plus 2)
   run: { usedAi: boolean; candidates: number; suggested: number; message: string | null }
 }
 
+// The last thing the lead did, shown in the bottom bar (and in the CV panel when it's open)
+export interface Notice {
+  // A new id each time, so the same words twice still show and hide again
+  id: number
+  tone: 'ok' | 'info' | 'error'
+  text: string
+  // Only after a removal: puts the trainee back
+  undo?: () => void
+}
+
+// The lead can only take out or put back trainees who weren't sent yet
+export function canChange(match: Match): boolean {
+  return match.status === 'Suggested' || match.status === 'Removed'
+}
+
+// The id of a card's Remove / Put back button: the page puts the focus back on it after a
+// change moves the card to another group
+export const toggleButtonId = (matchId: number) => `match-${matchId}-toggle`
+
+// The line in the bottom bar under "4 selected, 3 needed"
+export function selectionNote(
+  selected: number,
+  needed: number,
+): { text: string; tone: 'ok' | 'warn' | 'info' } {
+  if (selected < needed) {
+    const missing = needed - selected
+    return {
+      text: `Add ${missing} more to fill every place.`,
+      tone: 'warn',
+    }
+  }
+  if (selected === needed) {
+    return { text: 'Every place has a trainee.', tone: 'ok' }
+  }
+  const spare = selected - needed
+  return {
+    text: `${spare} ${spare === 1 ? 'backup' : 'backups'} in case one isn't accepted.`,
+    tone: 'info',
+  }
+}
+
 // The first line under a trainee's name: why they are where they are in the list
-export function priorityLine(match: Match): string {
+export function priorityLine(
+  match: Pick<Match, 'group' | 'waitingFor'> & { sentAt?: string | null },
+): string {
   // Once sent on this request, that is the news, not the priority it was ranked by
   if (match.sentAt) {
     return `Sent on ${formatDate(match.sentAt)}`
@@ -114,6 +196,17 @@ export function deadlineNote(deadline: string, today = new Date()): string {
   if (days === 0) return 'today'
   if (days > 0) return `in ${days} ${days === 1 ? 'day' : 'days'}`
   return `passed ${-days} ${days === -1 ? 'day' : 'days'} ago`
+}
+
+// "Bilal" for Bilal Odeh, for short messages
+export function firstName(fullName: string): string {
+  return fullName.trim().split(/\s+/)[0] ?? fullName
+}
+
+// The trainee's skills with the JD ones first, so the reason to pick them shows first
+export function skillsJdFirst(skills: string[], jdSkills: string[]): string[] {
+  const inJd = new Set(jdSkills.map((skill) => skill.toLowerCase()))
+  return [...jdSkills, ...skills.filter((skill) => !inJd.has(skill.toLowerCase()))]
 }
 
 // "MK" for Mohammad Kassem

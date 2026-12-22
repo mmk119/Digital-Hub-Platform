@@ -94,7 +94,10 @@ describe('AI matching page', () => {
     expect(within(items[3]).getByText('Sent to a company before, not accepted')).toBeInTheDocument()
     expect(within(items[5]).getByText("Waiting for Tyre Tech Labs's answer")).toBeInTheDocument()
 
-    expect(screen.getByText('6 suggested, 4 needed')).toBeInTheDocument()
+    // The bottom bar counts the selected trainees against the places
+    expect(screen.getByText('6 selected')).toBeInTheDocument()
+    expect(screen.getByText(', 4 needed')).toBeInTheDocument()
+    expect(screen.getByText("2 backups in case one isn't accepted.")).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Run AI matching again' })).toBeInTheDocument()
 
     // The 4 places first, then the 2 spares, with the ranks going on
