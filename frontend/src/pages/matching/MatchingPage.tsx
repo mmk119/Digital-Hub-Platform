@@ -201,15 +201,20 @@ function RequestMatching({ requestId }: { requestId: string }) {
     setNotice({ id: noticeCount.current, tone, text, undo })
   }
 
-  // After a 404 or 409 the list changed somewhere else: show it as it is now
-  async function refreshAfterClash(caught: unknown) {
-    if (!(caught instanceof ApiError) || (caught.status !== 409 && caught.status !== 404)) return
+  // After a 404 or 409 the list changed somewhere else: show it as it is now. Gives the new list,
+  // or null when there was no clash or it couldn't load.
+  async function refreshAfterClash(caught: unknown): Promise<MatchingList | null> {
+    if (!(caught instanceof ApiError) || (caught.status !== 409 && caught.status !== 404)) {
+      return null
+    }
     try {
-      showList(
-        (await api.get<{ data: MatchingList }>(`/hiring-requests/${requestId}/matches`)).data,
-      )
+      const fresh = (await api.get<{ data: MatchingList }>(`/hiring-requests/${requestId}/matches`))
+        .data
+      showList(fresh)
+      return fresh
     } catch {
       // The message already on screen says what went wrong; the old list stays
+      return null
     }
   }
 
@@ -297,8 +302,9 @@ function RequestMatching({ requestId }: { requestId: string }) {
     }
   }
 
-  // Every Suggested trainee goes to the employment officer in one step; the list is read only after
-  async function sendList() {
+  // The lead sends exactly the trainees the dialog shows. The server checks they are still the
+  // Suggested ones, so a list changed meanwhile (another lead, another tab) is never sent.
+  async function sendList(confirmed: number[]) {
     if (busy.current) return
     busy.current = true
     setSending(true)
@@ -307,22 +313,29 @@ function RequestMatching({ requestId }: { requestId: string }) {
     try {
       const answer = await api.post<{ data: SentList }>(
         `/hiring-requests/${requestId}/matching/send`,
+        { traineeIds: confirmed },
       )
       showList(answer.data)
       setConfirmingSend(false)
       say(
         'ok',
-        `Sent ${trainees(answer.data.sent)} to ${answer.data.request.companyName}. The employment officer takes it from here.`,
+        `Sent ${trainees(answer.data.sent)} to the employment officer for ${answer.data.request.companyName}.`,
       )
     } catch (caught) {
-      // A clash (sent meanwhile, or a trainee who can't be matched any more) is fixed on the list,
-      // so the dialog closes and the list shows as it is now. Anything else stays in the dialog.
-      if (caught instanceof ApiError && (caught.status === 409 || caught.status === 404)) {
+      const fresh = await refreshAfterClash(caught)
+      const stillOpen =
+        fresh !== null &&
+        CAN_RUN.includes(fresh.request.status) &&
+        fresh.matches.some((item) => item.status === 'Suggested')
+
+      if (stillOpen || fresh === null) {
+        // The dialog now shows the list as it is: the lead checks the names and confirms again.
+        // An error with no clash (a lost connection) stays in the dialog too.
+        setSendError(errorMessage(caught))
+      } else {
+        // Sent somewhere else, closed, or nobody left to send: nothing to confirm here any more
         setConfirmingSend(false)
         say('error', errorMessage(caught))
-        await refreshAfterClash(caught)
-      } else {
-        setSendError(errorMessage(caught))
       }
     } finally {
       busy.current = false
@@ -351,9 +364,16 @@ function RequestMatching({ requestId }: { requestId: string }) {
         { title: 'Removed', note: 'Taken off the list. Put them back any time.', items: removed },
       ]
     : [
-        { title: 'Sent list', note: `What ${request.companyName} received`, items: active },
+        {
+          title: 'Sent list',
+          note: `What the employment officer took to ${request.companyName}`,
+          items: active,
+        },
         { title: 'Removed', note: 'Taken off the list before sending', items: removed },
       ]
+  // The trainees the send dialog shows, in list order: exactly what goes to the server
+  const toSend = active.filter((item) => item.status === 'Suggested')
+
   // The order the lead reads the list in, for the CV panel's Previous and Next
   const readingOrder = groups.flatMap((group) => group.items)
 
@@ -454,7 +474,7 @@ function RequestMatching({ requestId }: { requestId: string }) {
             {!canRun && (
               <p className="rounded-control bg-paper-2 px-4 py-3 text-muted">
                 {sent.length
-                  ? `This list was sent to ${request.companyName}, so it can't change.`
+                  ? `This list was sent to the employment officer for ${request.companyName}, so it can't change.`
                   : `This request is ${request.status.toLowerCase()}, so matching is closed.`}
               </p>
             )}
@@ -535,7 +555,7 @@ function RequestMatching({ requestId }: { requestId: string }) {
                   setConfirmingSend(true)
                 }}
               >
-                Send list to company
+                Send list to employment officer
               </Button>
             </SelectionBar>
           )}
@@ -572,39 +592,37 @@ function RequestMatching({ requestId }: { requestId: string }) {
 
       <ConfirmDialog
         open={confirmingSend}
-        title={`Send ${trainees(suggested)} to ${request.companyName}?`}
+        title={`Send ${trainees(toSend.length)} to the employment officer for ${request.companyName}?`}
         confirmLabel="Send list"
         cancelLabel="Keep editing"
         loading={sending}
         error={sendError}
-        onConfirm={() => void sendList()}
+        onConfirm={() => void sendList(toSend.map((item) => item.traineeId))}
         onCancel={() => setConfirmingSend(false)}
       >
         <div className="flex flex-col gap-3">
           <ol className="flex list-decimal flex-col gap-1 pl-5 font-semibold text-ink">
-            {active
-              .filter((item) => item.status === 'Suggested')
-              .map((item) => (
-                <li key={item.matchId} className="[overflow-wrap:anywhere]">
-                  {item.fullName}
-                  <span className="font-normal text-muted">
-                    {item.source === 'Lead' ? ', added by you' : ''}
-                  </span>
-                </li>
-              ))}
+            {toSend.map((item) => (
+              <li key={item.matchId} className="[overflow-wrap:anywhere]">
+                {item.fullName}
+                <span className="font-normal text-muted">
+                  {item.source === 'Lead' ? ', added by lead' : ''}
+                </span>
+              </li>
+            ))}
           </ol>
           <p
             className={
-              suggested < request.developersNeeded ? 'font-semibold text-warn' : 'text-muted'
+              toSend.length < request.developersNeeded ? 'font-semibold text-warn' : 'text-muted'
             }
           >
-            {sendNote(suggested, request.developersNeeded)}
+            {sendNote(toSend.length, request.developersNeeded)}
           </p>
           <p className="text-muted">
             {removed.length > 0 &&
               `The ${removed.length === 1 ? 'trainee' : `${removed.length} trainees`} you removed ${removed.length === 1 ? "isn't" : "aren't"} sent. `}
-            After sending, the list can't change. The employment officer takes it to the company and
-            records each answer.
+            After sending, the list can't change. The employment officer takes it to{' '}
+            {request.companyName} and records each answer.
           </p>
         </div>
       </ConfirmDialog>

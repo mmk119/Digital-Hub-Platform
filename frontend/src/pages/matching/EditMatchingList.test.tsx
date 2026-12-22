@@ -183,7 +183,9 @@ describe('Editing the matching list', () => {
       "This list was already sent, so it can't change.",
     )
     expect(
-      await screen.findByText("This list was sent to Phoenician Pay, so it can't change."),
+      await screen.findByText(
+        "This list was sent to the employment officer for Phoenician Pay, so it can't change.",
+      ),
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Remove / })).not.toBeInTheDocument()
     expect(screen.queryByRole('combobox', { name: 'Add a trainee' })).not.toBeInTheDocument()

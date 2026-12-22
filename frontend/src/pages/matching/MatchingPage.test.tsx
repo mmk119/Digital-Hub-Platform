@@ -167,7 +167,9 @@ describe('AI matching page', () => {
     renderApp('/matching/3', RIM)
 
     expect(
-      await screen.findByText("This list was sent to Tyre Tech Labs, so it can't change."),
+      await screen.findByText(
+        "This list was sent to the employment officer for Tyre Tech Labs, so it can't change.",
+      ),
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Run AI matching/ })).not.toBeInTheDocument()
     expect(screen.getByText('2 sent, 3 needed')).toBeInTheDocument()

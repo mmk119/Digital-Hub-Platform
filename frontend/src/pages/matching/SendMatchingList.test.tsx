@@ -2,7 +2,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { sendMockList } from '../../mocks/matching'
+import { addToMockListElsewhere, sendMockList } from '../../mocks/matching'
 import { renderApp } from '../../test/renderApp'
 import { sendNote } from './matchingTypes'
 
@@ -19,14 +19,16 @@ describe('Sending the matching list', () => {
     const user = userEvent.setup()
     await openRequest4()
 
-    await user.click(screen.getByRole('button', { name: 'Send list to company' }))
+    await user.click(screen.getByRole('button', { name: 'Send list to employment officer' }))
 
-    const dialog = screen.getByRole('alertdialog', { name: 'Send 3 trainees to Phoenician Pay?' })
+    const dialog = screen.getByRole('alertdialog', {
+      name: 'Send 3 trainees to the employment officer for Phoenician Pay?',
+    })
     expect(
       within(dialog)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
-    ).toEqual(['Mohammad Kassem', 'Jeneen Abou Laila', 'Lina Haddad, added by you'])
+    ).toEqual(['Mohammad Kassem', 'Jeneen Abou Laila', 'Lina Haddad, added by lead'])
     expect(within(dialog).getByText('2 places, so 1 is a backup. The company picks.')).toBeVisible()
 
     await user.click(within(dialog).getByRole('button', { name: 'Keep editing' }))
@@ -41,23 +43,25 @@ describe('Sending the matching list', () => {
 
     await user.click(screen.getByRole('button', { name: 'Remove Lina Haddad from the list' }))
     await screen.findByText('Removed Lina Haddad from the list.')
-    await user.click(screen.getByRole('button', { name: 'Send list to company' }))
+    await user.click(screen.getByRole('button', { name: 'Send list to employment officer' }))
 
-    const dialog = screen.getByRole('alertdialog', { name: 'Send 2 trainees to Phoenician Pay?' })
+    const dialog = screen.getByRole('alertdialog', {
+      name: 'Send 2 trainees to the employment officer for Phoenician Pay?',
+    })
     expect(within(dialog).getByText('One for each of the 2 places.')).toBeVisible()
     expect(within(dialog).getByText(/The trainee you removed isn't sent\./)).toBeVisible()
 
     await user.click(within(dialog).getByRole('button', { name: 'Send list' }))
 
     expect(
-      await screen.findByText(
-        'Sent 2 trainees to Phoenician Pay. The employment officer takes it from here.',
-      ),
+      await screen.findByText('Sent 2 trainees to the employment officer for Phoenician Pay.'),
     ).toBeVisible()
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     expect(screen.getByText('2 sent, 2 needed')).toBeVisible()
     expect(
-      screen.getByText("This list was sent to Phoenician Pay, so it can't change."),
+      screen.getByText(
+        "This list was sent to the employment officer for Phoenician Pay, so it can't change.",
+      ),
     ).toBeVisible()
 
     const sentList = screen.getByRole('region', { name: 'Sent list' })
@@ -70,7 +74,9 @@ describe('Sending the matching list', () => {
     // Read only: no more editing, adding or sending, but the CVs still open
     expect(screen.queryByRole('button', { name: /^Remove / })).not.toBeInTheDocument()
     expect(screen.queryByRole('combobox', { name: 'Add a trainee' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Send list to company' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Send list to employment officer' }),
+    ).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'View CV of Mohammad Kassem' })).toBeVisible()
   })
 
@@ -82,9 +88,11 @@ describe('Sending the matching list', () => {
     await screen.findByText('Removed Lina Haddad from the list.')
     await user.click(screen.getByRole('button', { name: 'Remove Jeneen Abou Laila from the list' }))
     await screen.findByText('Removed Jeneen Abou Laila from the list.')
-    await user.click(screen.getByRole('button', { name: 'Send list to company' }))
+    await user.click(screen.getByRole('button', { name: 'Send list to employment officer' }))
 
-    const dialog = screen.getByRole('alertdialog', { name: 'Send 1 trainee to Phoenician Pay?' })
+    const dialog = screen.getByRole('alertdialog', {
+      name: 'Send 1 trainee to the employment officer for Phoenician Pay?',
+    })
     expect(within(dialog).getByText("The company asked for 2. You're sending 1.")).toBeVisible()
     expect(within(dialog).getByText(/The 2 trainees you removed aren't sent\./)).toBeVisible()
   })
@@ -98,7 +106,7 @@ describe('Sending the matching list', () => {
       await screen.findByText(`Removed ${name} from the list.`)
     }
 
-    expect(screen.getByRole('button', { name: 'Send list to company' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Send list to employment officer' })).toBeDisabled()
     expect(screen.getByText('Add 2 more to fill every place.')).toBeVisible()
   })
 
@@ -107,14 +115,49 @@ describe('Sending the matching list', () => {
     await openRequest4()
 
     sendMockList(4)
-    await user.click(screen.getByRole('button', { name: 'Send list to company' }))
+    await user.click(screen.getByRole('button', { name: 'Send list to employment officer' }))
     await user.click(screen.getByRole('button', { name: 'Send list' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('This list was already sent.')
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     expect(
-      await screen.findByText("This list was sent to Phoenician Pay, so it can't change."),
+      await screen.findByText(
+        "This list was sent to the employment officer for Phoenician Pay, so it can't change.",
+      ),
     ).toBeVisible()
+  })
+
+  it('a list changed by another lead meanwhile: the dialog shows the new names to confirm again', async () => {
+    const user = userEvent.setup()
+    await openRequest4()
+
+    await user.click(screen.getByRole('button', { name: 'Send list to employment officer' }))
+    screen.getByRole('alertdialog', {
+      name: 'Send 3 trainees to the employment officer for Phoenician Pay?',
+    })
+
+    // Another lead adds Hiba while this dialog is open
+    addToMockListElsewhere(4, 201)
+    await user.click(screen.getByRole('button', { name: 'Send list' }))
+
+    // Nothing was sent: the dialog stays, says why, and now names all 4
+    const dialog = await screen.findByRole('alertdialog', {
+      name: 'Send 4 trainees to the employment officer for Phoenician Pay?',
+    })
+    expect(
+      within(dialog).getByText(
+        'The list changed since you opened it. Check the names and send again.',
+      ),
+    ).toBeVisible()
+    expect(within(dialog).getByText('Hiba Mansour')).toBeVisible()
+    expect(screen.getByRole('listitem', { name: /Hiba Mansour/ })).toBeInTheDocument()
+
+    // Confirming the new list sends it
+    await user.click(within(dialog).getByRole('button', { name: 'Send list' }))
+    expect(
+      await screen.findByText('Sent 4 trainees to the employment officer for Phoenician Pay.'),
+    ).toBeVisible()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 
   it('a sent list shows each answer: waiting, accepted, removed', async () => {
