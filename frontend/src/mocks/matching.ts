@@ -4,6 +4,7 @@
 
 import { delay, http, HttpResponse } from 'msw'
 import type {
+  AddableCohort,
   AddableTrainee,
   Match,
   MatchingList,
@@ -124,6 +125,7 @@ function addable(
   return {
     traineeId,
     fullName,
+    cohortId: 4,
     cohortNumber: 4,
     trackName: 'Full stack',
     group: 'A',
@@ -155,7 +157,9 @@ function pool(): AddableTrainee[] {
     addable(205, 'Tala Fares', ['Java', 'Spring'], {
       group: 'C',
       waitingFor: 'Cedar Soft',
+      cohortId: 3,
       cohortNumber: 3,
+      attendanceRate: null,
     }),
   ]
 }
@@ -325,29 +329,74 @@ export const matchingHandlers = [
     return HttpResponse.json({ data: answer })
   }),
 
-  // SCRUM-35: who can be added, best first, by name or skill
+  // SCRUM-35 and 102: who can be added, best first, by name or skill and the panel's filters
   http.get('*/api/hiring-requests/:id/trainees', ({ params, request }) => {
     const list = lists.get(Number(params.id))
     if (!list) {
       return notFound()
     }
-    const search = (new URL(request.url).searchParams.get('search') ?? '').trim().toLowerCase()
+    const query = new URL(request.url).searchParams
+    const text = (name: string) => (query.get(name) ?? '').trim().toLowerCase()
+    const search = text('search')
+    const skill = text('skill')
+    const cohortId = Number(query.get('cohortId') ?? 0)
+    const minAttendance = query.has('minAttendance') ? Number(query.get('minAttendance')) : null
+    const neverSent = query.get('neverSent') === 'true'
+    const limit = Number(query.get('limit') ?? 20)
+    if (minAttendance !== null && (minAttendance < 0 || minAttendance > 100)) {
+      return HttpResponse.json(
+        {
+          error: 'Some of the details are not right.',
+          details: [{ field: 'minAttendance', message: 'Attendance is from 0 to 100.' }],
+        },
+        { status: 400 },
+      )
+    }
+
     const onList = new Set(list.matches.map((item) => item.traineeId))
-    const found = pool()
-      .filter((trainee) => !onList.has(trainee.traineeId))
+    const matchable = pool().filter((trainee) => !onList.has(trainee.traineeId))
+    const hasSkill = (trainee: AddableTrainee, part: string) =>
+      trainee.skills.some((name) => name.toLowerCase().includes(part))
+    const found = matchable
       .filter(
         (trainee) =>
-          !search ||
-          trainee.fullName.toLowerCase().includes(search) ||
-          trainee.skills.some((skill) => skill.toLowerCase().includes(search)),
+          !search || trainee.fullName.toLowerCase().includes(search) || hasSkill(trainee, search),
       )
+      .filter((trainee) => !cohortId || trainee.cohortId === cohortId)
+      .filter((trainee) => !skill || hasSkill(trainee, skill))
+      .filter(
+        (trainee) =>
+          minAttendance === null ||
+          (trainee.attendanceRate !== null && trainee.attendanceRate >= minAttendance),
+      )
+      .filter((trainee) => !neverSent || trainee.group === 'A')
       .sort(
         (a, b) =>
           groupOrder[a.group] - groupOrder[b.group] ||
           b.jdSkills.length - a.jdSkills.length ||
           (b.attendanceRate ?? -1) - (a.attendanceRate ?? -1),
       )
-    return HttpResponse.json({ data: { trainees: found.slice(0, 20), total: found.length } })
+
+    const cohorts = new Map<number, AddableCohort>()
+    for (const trainee of matchable) {
+      const cohort = cohorts.get(trainee.cohortId) ?? {
+        cohortId: trainee.cohortId,
+        cohortNumber: trainee.cohortNumber,
+        trackName: trainee.trackName,
+        trainees: 0,
+      }
+      cohort.trainees += 1
+      cohorts.set(trainee.cohortId, cohort)
+    }
+
+    return HttpResponse.json({
+      data: {
+        trainees: found.slice(0, limit),
+        total: found.length,
+        matchable: matchable.length,
+        cohorts: [...cohorts.values()].sort((a, b) => b.cohortId - a.cohortId),
+      },
+    })
   }),
 
   http.get('*/api/hiring-requests/:id/trainees/:traineeId', ({ params }) => {

@@ -58,6 +58,7 @@ export interface MatchingList {
 export interface AddableTrainee {
   traineeId: number
   fullName: string
+  cohortId: number
   cohortNumber: number | null
   trackName: string | null
   group: PriorityGroup
@@ -68,11 +69,68 @@ export interface AddableTrainee {
   jdSkills: string[]
 }
 
+// A cohort the All trainees panel can filter by, with how many of its trainees can be added
+export interface AddableCohort {
+  cohortId: number
+  cohortNumber: number | null
+  trackName: string | null
+  trainees: number
+}
+
 export interface AddableList {
-  // Best first, at most 20
+  // Best first, at most the limit asked for (20 when none)
   trainees: AddableTrainee[]
-  // How many match the search in all
+  // How many pass the search and filters in all
   total: number
+  // How many could be added before any filter
+  matchable: number
+  // Where those come from, newest first; filters don't change it, so the choices stay put
+  cohorts: AddableCohort[]
+}
+
+// The filters of the All trainees panel (SCRUM-102)
+export interface TraineeFilters {
+  search: string
+  cohortId: string
+  skill: string
+  goodAttendance: boolean
+  neverSent: boolean
+}
+
+export const NO_FILTERS: TraineeFilters = {
+  search: '',
+  cohortId: '',
+  skill: '',
+  goodAttendance: false,
+  neverSent: false,
+}
+
+export function hasFilters(filters: TraineeFilters): boolean {
+  return (
+    filters.search.trim() !== '' ||
+    filters.cohortId !== '' ||
+    filters.skill.trim() !== '' ||
+    filters.goodAttendance ||
+    filters.neverSent
+  )
+}
+
+// The query the API takes; blank filters are left out by the client
+export function filterQuery(filters: TraineeFilters, limit: number) {
+  return {
+    search: filters.search.trim(),
+    cohortId: filters.cohortId,
+    skill: filters.skill.trim(),
+    minAttendance: filters.goodAttendance ? ATTENDANCE_MINIMUM : undefined,
+    neverSent: filters.neverSent ? 'true' : undefined,
+    limit,
+  }
+}
+
+// "Cohort 4, Full stack (14)"
+export function cohortLabel(cohort: AddableCohort): string {
+  const name = `Cohort ${cohort.cohortNumber ?? '?'}${cohort.trackName ? `, ${cohort.trackName}` : ''}`
+  return `${name} (${cohort.trainees})`
 }
 
 // One trainee's profile and CV, for the panel next to the list
