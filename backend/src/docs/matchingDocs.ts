@@ -358,29 +358,62 @@ export const matchingPaths = {
       tags: ['AI matching'],
       summary: 'Send the final list to the employment officer (director and lead trainer)',
       description:
-        'In one transaction every Suggested trainee becomes Sent (SentAt = now) and the request ' +
-        'becomes Sent. Removed trainees stay with the lead and are never shown to the employment ' +
-        'officer. A Suggested trainee who got an internship or left since blocks the send (409), ' +
-        'so the list never goes out with them.',
+        'The lead sends the trainees they confirmed in the dialog. In one transaction every ' +
+        'Suggested trainee becomes Sent (SentAt = now) and the request becomes Sent; the ' +
+        'employment officer then takes the list to the company and records each answer. ' +
+        'traineeIds must be exactly the Suggested trainees at that moment, in any order: if ' +
+        'someone added, removed or swapped a trainee after the dialog opened, nothing is sent ' +
+        '(409) and the lead checks the list again. The trainees and their enrollments are locked ' +
+        "while sending, so a placement, a closed account or a drop can't slip in between. " +
+        'Removed trainees are never sent.',
       parameters: [requestIdParameter],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              required: ['traineeIds'],
+              additionalProperties: false,
+              properties: {
+                traineeIds: {
+                  type: 'array',
+                  minItems: 1,
+                  maxItems: 100,
+                  uniqueItems: true,
+                  items: { type: 'integer', minimum: 1 },
+                  example: [16, 17, 18],
+                  description:
+                    'The trainees shown in the confirm dialog: whole number ids, each once.',
+                },
+              },
+            },
+          },
+        },
+      },
       responses: {
         200: {
           description: 'The sent list, read only from now on, and how many were sent',
           ...listResponse({
             allOf: [
               { $ref: '#/components/schemas/MatchingList' },
-              { type: 'object', properties: { sent: { type: 'integer', example: 4 } } },
+              { type: 'object', properties: { sent: { type: 'integer', example: 3 } } },
             ],
           }),
         },
-        400: { description: '"Add at least one trainee before sending."' },
+        400: {
+          description:
+            'A bad traineeIds (missing, empty, not whole numbers, a trainee twice, over 100), or ' +
+            '"Add at least one trainee before sending." when nobody is Suggested.',
+        },
         401: { $ref: '#/components/responses/Unauthorized' },
         403: { $ref: '#/components/responses/Forbidden' },
         404: { $ref: '#/components/responses/NotFound' },
         409: {
           description:
-            '"This list was already sent.", the request is closed or cancelled, or a trainee on ' +
-            "the list can't be matched any more.",
+            '"The list changed since you opened it. Check the names and send again.", "This list ' +
+            'was already sent.", the request is closed or cancelled, or a trainee on the list ' +
+            "can't be matched any more. Nothing is sent.",
         },
       },
     },

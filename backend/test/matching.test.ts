@@ -6,6 +6,7 @@ import {
   anonymize,
   compareCandidates,
   compareRows,
+  sameIds,
   MAX_CANDIDATES,
   pickCandidates,
   rulesScore,
@@ -20,6 +21,7 @@ import {
   addableQuerySchema,
   addMatchSchema,
   matchStatusSchema,
+  sendListSchema,
 } from '../src/modules/matching/matchingSchema'
 
 const realFetch = globalThis.fetch
@@ -313,4 +315,28 @@ test('joinNames writes names the way a sentence does', () => {
   assert.equal(joinNames(['Bilal Odeh']), 'Bilal Odeh')
   assert.equal(joinNames(['Bilal Odeh', 'Lina Haddad']), 'Bilal Odeh and Lina Haddad')
   assert.equal(joinNames(['A', 'B', 'C']), 'A, B and C')
+})
+
+test('sameIds: the same trainees in any order, nothing more or less', () => {
+  assert.equal(sameIds([3, 1, 2], [1, 2, 3]), true)
+  assert.equal(sameIds([1, 2], [1, 2, 3]), false)
+  assert.equal(sameIds([1, 2, 3], [1, 2]), false)
+  assert.equal(sameIds([1, 2], [1, 3]), false)
+  assert.equal(sameIds([], []), true)
+})
+
+test('sendListSchema: 1 to 100 whole trainee ids, each once, nothing else', () => {
+  assert.deepEqual(sendListSchema.parse({ traineeIds: [16, 17] }), { traineeIds: [16, 17] })
+  const refused = [
+    {},
+    { traineeIds: [] },
+    { traineeIds: [16, 16] },
+    { traineeIds: [-1] },
+    { traineeIds: ['16'] },
+    { traineeIds: Array.from({ length: 101 }, (_, index) => index + 1) },
+    { traineeIds: [16], extra: true },
+  ]
+  for (const body of refused) {
+    assert.equal(sendListSchema.safeParse(body).success, false, JSON.stringify(body).slice(0, 40))
+  }
 })

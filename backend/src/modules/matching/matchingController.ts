@@ -52,7 +52,7 @@ export const matchingController = {
   },
 
   async sendList(req: Request, res: Response): Promise<void> {
-    const sent = await matchingService.sendList(req.params.id)
+    const sent = await matchingService.sendList(req.params.id, req.body)
     res.json({ data: sent })
   },
 }

@@ -232,3 +232,11 @@ export function topSuggestions(
     .sort((a, b) => compareRows(asRow(a), asRow(b)) || a.traineeId - b.traineeId)
     .slice(0, developersNeeded + EXTRA_SUGGESTIONS)
 }
+
+// The same trainees, in any order: what the lead confirmed against what is Suggested now
+export function sameIds(a: number[], b: number[]): boolean {
+  if (a.length !== b.length) return false
+  const left = [...a].sort((x, y) => x - y)
+  const right = [...b].sort((x, y) => x - y)
+  return left.every((id, index) => id === right[index])
+}
