@@ -1,5 +1,5 @@
 // Swagger docs for the matching module: run AI matching and read the ranked list (SCRUM-34),
-// then edit the list and read each trainee's CV (SCRUM-35).
+// then edit the list and read each trainee's CV (SCRUM-35), and send it (SCRUM-36).
 
 const groups = ['A', 'B', 'C']
 const matchStatuses = ['Suggested', 'Removed', 'Sent', 'Accepted', 'NotAccepted']
@@ -350,6 +350,71 @@ export const matchingPaths = {
           content: { 'application/pdf': { schema: { type: 'string', format: 'binary' } } },
         },
         ...errors,
+      },
+    },
+  },
+  '/hiring-requests/{id}/matching/send': {
+    post: {
+      tags: ['AI matching'],
+      summary: 'Send the final list to the employment officer (director and lead trainer)',
+      description:
+        'The lead sends the trainees they confirmed in the dialog. In one transaction every ' +
+        'Suggested trainee becomes Sent (SentAt = now) and the request becomes Sent; the ' +
+        'employment officer then takes the list to the company and records each answer. ' +
+        'traineeIds must be exactly the Suggested trainees at that moment, in any order: if ' +
+        'someone added, removed or swapped a trainee after the dialog opened, nothing is sent ' +
+        '(409) and the lead checks the list again. The trainees and their enrollments are locked ' +
+        "while sending, so a placement, a closed account or a drop can't slip in between. " +
+        'Removed trainees are never sent.',
+      parameters: [requestIdParameter],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              required: ['traineeIds'],
+              additionalProperties: false,
+              properties: {
+                traineeIds: {
+                  type: 'array',
+                  minItems: 1,
+                  uniqueItems: true,
+                  items: { type: 'integer', minimum: 1 },
+                  example: [16, 17, 18],
+                  description:
+                    'The trainees shown in the confirm dialog: whole number ids, each once.',
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        200: {
+          description: 'The sent list, read only from now on, and how many were sent',
+          ...listResponse({
+            allOf: [
+              { $ref: '#/components/schemas/MatchingList' },
+              { type: 'object', properties: { sent: { type: 'integer', example: 3 } } },
+            ],
+          }),
+        },
+        400: {
+          description:
+            'A bad traineeIds: missing, empty, not whole numbers, or a trainee twice. There is no ' +
+            'upper limit, as the BRD sets none on matches per request.',
+        },
+        401: { $ref: '#/components/responses/Unauthorized' },
+        403: { $ref: '#/components/responses/Forbidden' },
+        404: { $ref: '#/components/responses/NotFound' },
+        409: {
+          description:
+            '"The list changed since you opened it. Check the names and send again." (also when ' +
+            'everyone was removed or nobody is Suggested any more), "This list ' +
+            'was already sent.", the request is closed or cancelled, or a trainee on the list ' +
+            "can't be matched any more. Nothing is sent.",
+        },
       },
     },
   },

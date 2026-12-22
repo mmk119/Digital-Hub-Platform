@@ -20,6 +20,7 @@ import {
 import {
   compareCandidates,
   compareRows,
+  sameIds,
   pickCandidates,
   skillsInJd,
   splitSkills,
@@ -28,10 +29,17 @@ import {
   topSuggestions,
   type ScoredCandidate,
 } from './matchingRules'
-import { addableQuerySchema, addMatchSchema, matchStatusSchema } from './matchingSchema'
+import {
+  addableQuerySchema,
+  addMatchSchema,
+  matchStatusSchema,
+  sendListSchema,
+} from './matchingSchema'
 
 const NOT_FOUND = 'Hiring request not found.'
 const MATCH_NOT_FOUND = 'Match not found.'
+// The send dialog showed another list than the one Suggested now
+export const LIST_CHANGED = 'The list changed since you opened it. Check the names and send again.'
 // Matching runs, and the list can change, only while the request is Open or Matching
 const CAN_RUN: HiringStatus[] = ['Open', 'Matching']
 // A CV saved by the upload: cvs/<random name>.pdf, the same check as the trainees module
@@ -75,6 +83,11 @@ export type TraineeProfile = Omit<TraineeProfileRow, 'skillsText' | 'hasCvFile'>
   cvUrl: string | null
 }
 
+// The list after sending, and how many trainees went to the company
+export interface SentList extends MatchingList {
+  sent: number
+}
+
 export interface MatchingRun extends MatchingList {
   run: {
     usedAi: boolean
@@ -111,6 +124,12 @@ async function list(request: MatchingRequest): Promise<MatchingList> {
       jdSkills: skillsInJd(skillsText, jd),
     })),
   }
+}
+
+// "Bilal Odeh", "Bilal Odeh and Lina Haddad", "A, B and C"
+export function joinNames(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? ''
+  return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
 }
 
 // The list can only change while the request is Open or Matching
@@ -345,5 +364,57 @@ export const matchingService = {
     }
 
     return { path: found.path, fileName: `${found.fullName} CV.pdf` }
+  },
+
+  // SCRUM-36: send the list the lead confirmed to the employment officer. In one transaction every
+  // Suggested trainee becomes Sent and the request becomes Sent, so the officer gets the whole list
+  // or nothing, and only the list the lead saw in the dialog.
+  async sendList(id: unknown, body: unknown): Promise<SentList> {
+    const requestId = parseId(id, 'Hiring request id')
+    const { traineeIds } = parseInput(sendListSchema, body)
+    let sent = 0
+
+    await withTransaction(async (client) => {
+      // The request first: every change to its list locks it too, so the list can't change now,
+      // and two clicks or two leads can't send it twice
+      const status = await matchingRepository.lockRequestStatus(requestId, client)
+      if (status === null) {
+        throw new HttpError(404, NOT_FOUND)
+      }
+      if (status === 'Sent') {
+        throw new HttpError(409, 'This list was already sent.')
+      }
+      if (!CAN_RUN.includes(status)) {
+        throw new HttpError(
+          409,
+          `This request is ${status.toLowerCase()}, so its list can't be sent.`,
+        )
+      }
+
+      // Then the trainees and their enrollments, so a placement, a closed account or a drop
+      // waits until this send is done, and the check below stays true until we commit
+      const current = await matchingRepository.lockSuggestedTrainees(requestId, client)
+      // Someone added, removed or swapped a trainee after the dialog opened. The dialog always
+      // confirms at least one, so nobody Suggested now means the list changed too (409, not 400):
+      // the page then loads the list again instead of keeping old names
+      if (!sameIds(current, traineeIds)) {
+        throw new HttpError(409, LIST_CHANGED)
+      }
+      await matchingRepository.lockEnrollments(current, client)
+
+      const stale = await matchingRepository.findStaleSuggestions(requestId, client)
+      if (stale.length > 0) {
+        throw new HttpError(
+          409,
+          `${joinNames(stale)} can't be matched any more: they got an internship or left the ` +
+            'program. Remove them before sending.',
+        )
+      }
+
+      sent = await matchingRepository.sendSuggestions(requestId, client)
+      await matchingRepository.markSent(requestId, client)
+    })
+
+    return { ...(await list(await findRequestOr404(requestId))), sent }
   },
 }

@@ -1,4 +1,4 @@
-// Fake answers for the AI matching module (SCRUM-34, SCRUM-35), the same requests as
+// Fake answers for the AI matching module (SCRUM-34, 35 and 36), the same requests as
 // mocks/hiringRequests.ts. Owner: Mohammad. Request 2 is Open with no list, 4 is Matching with a
 // list, 3 was Sent. Trainees not on a list can be added from the pool.
 
@@ -9,6 +9,7 @@ import type {
   MatchingList,
   MatchingRequest,
   MatchingRun,
+  SentList,
   TraineeProfile,
 } from '../pages/matching/matchingTypes'
 
@@ -83,12 +84,14 @@ function seed(): Map<number, MatchingList> {
         request: request(3, 'Tyre Tech Labs', 'Junior React developer', 3, 'Sent'),
         matches: [
           match(31, 'Aya Mustafa', { status: 'Sent', sentAt: '2026-12-13 12:00:00' }),
+          // The company already said yes to Hadi
           match(32, 'Hadi Barakat', {
             source: 'Lead',
             aiScore: null,
             aiReason: null,
-            status: 'Sent',
+            status: 'Accepted',
             sentAt: '2026-12-13 12:00:00',
+            answeredAt: '2026-12-15 10:00:00',
           }),
           // Taken off before sending: the company never saw this one
           match(33, 'Nour Awad', { status: 'Removed' }),
@@ -187,6 +190,37 @@ export function sendMockList(requestId: number): void {
         ? { ...item, status: 'Sent', sentAt: '2026-12-22 10:00:00' }
         : item,
     )
+  }
+}
+
+// Another lead removes everyone while this page is open (tests only)
+export function removeAllElsewhere(requestId: number): void {
+  const list = lists.get(requestId)
+  if (list) {
+    list.matches = order(
+      list.matches.map((item) =>
+        item.status === 'Suggested' ? { ...item, status: 'Removed' } : item,
+      ),
+    )
+  }
+}
+
+// Another lead adds a trainee from the pool while this page is open (tests only)
+export function addToMockListElsewhere(requestId: number, traineeId: number): void {
+  const list = lists.get(requestId)
+  const trainee = pool().find((item) => item.traineeId === traineeId)
+  if (list && trainee) {
+    nextMatchId += 1
+    list.matches = order([
+      ...list.matches,
+      match(nextMatchId, trainee.fullName, {
+        ...trainee,
+        source: 'Lead',
+        aiScore: null,
+        aiReason: null,
+        createdAt: '2026-12-22 10:00:00',
+      }),
+    ])
   }
 }
 
@@ -395,5 +429,61 @@ export const matchingHandlers = [
       list.matches.map((item) => (item.matchId === matchId ? { ...item, status } : item)),
     )
     return HttpResponse.json({ data: list })
+  }),
+
+  // SCRUM-36: every Suggested trainee becomes Sent, and the request too
+  http.post('*/api/hiring-requests/:id/matching/send', async ({ params, request }) => {
+    const list = lists.get(Number(params.id))
+    const body = (await request.json()) as { traineeIds?: unknown }
+    const confirmed = body.traineeIds
+    if (
+      !Array.isArray(confirmed) ||
+      confirmed.length === 0 ||
+      !confirmed.every((id) => Number.isInteger(id) && id > 0) ||
+      new Set(confirmed).size !== confirmed.length
+    ) {
+      return HttpResponse.json(
+        {
+          error: 'Validation failed.',
+          details: [{ field: 'traineeIds', message: 'Send the list of trainees you confirmed.' }],
+        },
+        { status: 400 },
+      )
+    }
+    if (!list) {
+      return notFound()
+    }
+    if (list.request.status === 'Sent') {
+      return HttpResponse.json({ error: 'This list was already sent.' }, { status: 409 })
+    }
+    if (!editable(list)) {
+      return HttpResponse.json(
+        {
+          error: `This request is ${list.request.status.toLowerCase()}, so its list can't be sent.`,
+        },
+        { status: 409 },
+      )
+    }
+    const now = list.matches
+      .filter((item) => item.status === 'Suggested')
+      .map((item) => item.traineeId)
+    const sent = now.length
+    // Like the server: only the exact list the dialog showed is sent (nobody left counts too)
+    const same =
+      now.length === confirmed.length && now.every((id) => (confirmed as number[]).includes(id))
+    if (!same) {
+      return HttpResponse.json(
+        { error: 'The list changed since you opened it. Check the names and send again.' },
+        { status: 409 },
+      )
+    }
+    list.request = { ...list.request, status: 'Sent' }
+    list.matches = list.matches.map((item) =>
+      item.status === 'Suggested'
+        ? { ...item, status: 'Sent', sentAt: '2026-12-22 14:30:00' }
+        : item,
+    )
+    const answer: SentList = { ...list, sent }
+    return HttpResponse.json({ data: answer })
   }),
 ]

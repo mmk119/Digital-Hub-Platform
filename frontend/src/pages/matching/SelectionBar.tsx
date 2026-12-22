@@ -1,6 +1,6 @@
 // The bar at the bottom of the list (SCRUM-35): how many are selected against how many the company
 // needs, and the last change with an Undo. It stays in view while the lead scrolls the list.
-// SCRUM-36 adds "Send list to company" on its right.
+// SCRUM-36 puts "Send list to employment officer" on its right.
 
 import type { ReactNode } from 'react'
 import { selectionNote, type Notice } from './matchingTypes'

@@ -3,6 +3,7 @@
 // skills they have, and their attendance and grade. Under that, what the lead can do (SCRUM-35):
 // read the CV, and take the trainee off the list or put them back.
 
+import { useId, useState } from 'react'
 import { Button, StatusPill, type Tone } from '../../components'
 import { FileIcon } from '../../components/icons'
 import {
@@ -17,8 +18,8 @@ import {
   type Match,
 } from './matchingTypes'
 
-// At most this many skills show; the rest become "+3 more"
-const SHOWN_SKILLS = 6
+// The top skills for this role show first (the JD ones lead); "+3 more" opens the rest
+const SHOWN_SKILLS = 5
 
 export interface MatchCardActions {
   onViewCv: () => void
@@ -50,6 +51,8 @@ export function MatchCard({
   const inJd = new Set(match.jdSkills.map((skill) => skill.toLowerCase()))
   const skills = skillsJdFirst(match.skills, match.jdSkills)
   const hidden = skills.length - SHOWN_SKILLS
+  const [allSkills, setAllSkills] = useState(false)
+  const skillsId = useId()
 
   return (
     <li
@@ -92,8 +95,8 @@ export function MatchCard({
           {reason && <p className="text-[15px] text-ink [overflow-wrap:anywhere]">{reason}</p>}
 
           {skills.length > 0 && (
-            <ul aria-label="Skills" className="flex flex-wrap gap-1.5">
-              {skills.slice(0, SHOWN_SKILLS).map((skill) => {
+            <ul id={skillsId} aria-label="Skills" className="flex flex-wrap items-center gap-1.5">
+              {(allSkills ? skills : skills.slice(0, SHOWN_SKILLS)).map((skill) => {
                 const named = inJd.has(skill.toLowerCase())
                 return (
                   <li
@@ -105,7 +108,24 @@ export function MatchCard({
                   </li>
                 )
               })}
-              {hidden > 0 && <li className="px-1 py-1 text-[13px] text-muted">+{hidden} more</li>}
+              {hidden > 0 && (
+                <li>
+                  <button
+                    type="button"
+                    aria-expanded={allSkills}
+                    aria-controls={skillsId}
+                    aria-label={
+                      allSkills
+                        ? `Show fewer skills of ${match.fullName}`
+                        : `Show ${hidden} more ${hidden === 1 ? 'skill' : 'skills'} of ${match.fullName}`
+                    }
+                    onClick={() => setAllSkills((open) => !open)}
+                    className="min-h-7 cursor-pointer rounded-full border border-dashed border-line-strong px-2.5 py-1 text-[13px] font-semibold text-brand hover:border-brand hover:bg-brand-tint focus-visible:outline-2"
+                  >
+                    {allSkills ? 'Show less' : `+${hidden} more`}
+                  </button>
+                </li>
+              )}
             </ul>
           )}
 

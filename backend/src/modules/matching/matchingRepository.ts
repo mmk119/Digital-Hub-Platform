@@ -383,4 +383,63 @@ export const matchingRepository = {
     )
     return result.rows[0] ?? null
   },
+
+  // SCRUM-36: the Suggested trainees of this request, their Users rows locked FOR SHARE (in id
+  // order, so two sends never wait on each other in a circle). A placement locks the same row
+  // FOR UPDATE and turning an account off updates it, so neither can change them until we commit.
+  async lockSuggestedTrainees(requestId: number, client: PoolClient): Promise<number[]> {
+    const result = await client.query<{ traineeId: number }>(
+      `SELECT u.UserID AS "traineeId"
+       FROM Users u
+       JOIN Matches m ON m.TraineeID = u.UserID
+       WHERE m.HiringRequestID = $1 AND m.Status = 'Suggested'
+       ORDER BY u.UserID
+       FOR SHARE OF u`,
+      [requestId],
+    )
+    return result.rows.map((row) => row.traineeId)
+  },
+
+  // Their enrollments too, so nobody drops or ends them while the list is being sent
+  async lockEnrollments(traineeIds: number[], client: PoolClient): Promise<void> {
+    await client.query(
+      `SELECT EnrollmentID FROM Enrollments
+       WHERE TraineeID = ANY($1::int[])
+       ORDER BY EnrollmentID
+       FOR SHARE`,
+      [traineeIds],
+    )
+  },
+
+  // SCRUM-36: Suggested trainees who can't be matched any more (an internship since, or they
+  // left), so the list is never sent with them. Names only, for the message.
+  async findStaleSuggestions(requestId: number, client: PoolClient): Promise<string[]> {
+    const result = await client.query<{ fullName: string }>(
+      `SELECT u.FullName AS "fullName"
+       FROM Matches m
+       JOIN Users u ON u.UserID = m.TraineeID
+       LEFT JOIN (${latestEnrollment}) l ON l.TraineeID = u.UserID
+       WHERE m.HiringRequestID = $1 AND m.Status = 'Suggested'
+         AND NOT COALESCE((${matchable}), false)
+       ORDER BY u.FullName`,
+      [requestId],
+    )
+    return result.rows.map((row) => row.fullName)
+  },
+
+  // Every Suggested trainee becomes Sent now; Removed ones stay with the lead. How many were sent.
+  async sendSuggestions(requestId: number, client: PoolClient): Promise<number> {
+    const result = await client.query(
+      `UPDATE Matches SET Status = 'Sent', SentAt = CURRENT_TIMESTAMP
+       WHERE HiringRequestID = $1 AND Status = 'Suggested'`,
+      [requestId],
+    )
+    return result.rowCount ?? 0
+  },
+
+  async markSent(requestId: number, client: PoolClient): Promise<void> {
+    await client.query(`UPDATE HiringRequests SET Status = 'Sent' WHERE HiringRequestID = $1`, [
+      requestId,
+    ])
+  },
 }

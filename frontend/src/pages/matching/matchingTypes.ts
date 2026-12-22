@@ -93,6 +93,11 @@ export interface TraineeProfile {
   jdSkills: string[]
 }
 
+// POST /hiring-requests/:id/matching/send: the sent list and how many went
+export interface SentList extends MatchingList {
+  sent: number
+}
+
 export interface MatchingRun extends MatchingList {
   // candidates: how many the AI scored; suggested: how many were saved (the trainees needed plus 2)
   run: { usedAi: boolean; candidates: number; suggested: number; message: string | null }
@@ -137,6 +142,23 @@ export function selectionNote(
     text: `${spare} ${spare === 1 ? 'backup' : 'backups'} in case one isn't accepted.`,
     tone: 'info',
   }
+}
+
+// "2 trainees", "1 trainee"
+export function trainees(count: number): string {
+  return `${count} ${count === 1 ? 'trainee' : 'trainees'}`
+}
+
+// What the send dialog says about the number sent against the places the company has
+export function sendNote(sending: number, needed: number): string {
+  if (sending < needed) {
+    return `The company asked for ${needed}. You're sending ${sending}.`
+  }
+  if (sending === needed) {
+    return needed === 1 ? 'One trainee for the one place.' : `One for each of the ${needed} places.`
+  }
+  const spare = sending - needed
+  return `${needed} ${needed === 1 ? 'place' : 'places'}, so ${spare} ${spare === 1 ? 'is a backup' : 'are backups'}. The company picks.`
 }
 
 // The first line under a trainee's name: why they are where they are in the list
