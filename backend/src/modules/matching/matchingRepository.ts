@@ -45,6 +45,7 @@ export interface MatchRow {
 export interface AddableRow {
   traineeId: number
   fullName: string
+  cohortId: number
   cohortNumber: number | null
   trackName: string | null
   group: PriorityGroup
@@ -245,13 +246,14 @@ export const matchingRepository = {
     )
     return result.rows
   },
-  // Matchable trainees who are not on this request in any way. pattern is an ILIKE pattern on the
-  // name or the skills, or null for everyone. The service ranks them and keeps the first ones.
-  async findAddable(requestId: number, pattern: string | null): Promise<AddableRow[]> {
+  // Every matchable trainee who is not on this request in any way. The service filters (search,
+  // cohort, skill, attendance, never sent) and ranks them: the list is small (one academy), and the
+  // cohort choices of the panel need the whole list, not only the filtered one.
+  async findAddable(requestId: number): Promise<AddableRow[]> {
     const result = await pool.query<AddableRow>(
       `SELECT u.UserID AS "traineeId", u.FullName AS "fullName",
-              c.CohortNumber AS "cohortNumber", t.TrackName AS "trackName",
-              tp.Skills AS "skillsText",
+              c.CohortID AS "cohortId", c.CohortNumber AS "cohortNumber",
+              t.TrackName AS "trackName", tp.Skills AS "skillsText",
               ${traineeFacts}
        FROM Users u
        JOIN (${latestEnrollment}) l ON l.TraineeID = u.UserID
@@ -263,9 +265,8 @@ export const matchingRepository = {
          AND NOT EXISTS (
            SELECT 1 FROM Matches here
            WHERE here.HiringRequestID = $1 AND here.TraineeID = u.UserID
-         )
-         AND ($2::text IS NULL OR u.FullName ILIKE $2 OR tp.Skills ILIKE $2)`,
-      [requestId, pattern],
+         )`,
+      [requestId],
     )
     return result.rows
   },

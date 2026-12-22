@@ -8,7 +8,6 @@ import { HttpError } from '../../errors/HttpError'
 import type { AuthUser } from '../../middleware/auth'
 import { redactSensitiveData } from '../../utils/errorLogger'
 import { matchingAi } from './matchingAi'
-import { likePattern } from '../search/searchSchema'
 import {
   matchingRepository,
   type AddableRow,
@@ -20,6 +19,8 @@ import {
 import {
   compareCandidates,
   compareRows,
+  passesFilters,
+  type AddableFilters,
   sameIds,
   pickCandidates,
   skillsInJd,
@@ -44,7 +45,8 @@ export const LIST_CHANGED = 'The list changed since you opened it. Check the nam
 const CAN_RUN: HiringStatus[] = ['Open', 'Matching']
 // A CV saved by the upload: cvs/<random name>.pdf, the same check as the trainees module
 const CV_PATH = /^cvs\/[^/\\]+\.pdf$/i
-// The add search shows at most this many trainees; the lead types more to narrow it
+// The add box shows at most this many trainees unless a limit is asked; the lead types more to
+// narrow it
 export const ADDABLE_LIMIT = 20
 export const FALLBACK_MESSAGE = "The AI didn't answer, so this list uses the matching rules only."
 export const NOBODY_MESSAGE =
@@ -70,10 +72,22 @@ export type AddableTrainee = Omit<AddableRow, 'skillsText'> & {
   jdSkills: string[]
 }
 
+// A cohort choice for the panel's filter, with how many of its trainees can be added
+export interface AddableCohort {
+  cohortId: number
+  cohortNumber: number | null
+  trackName: string | null
+  trainees: number
+}
+
 export interface AddableList {
   trainees: AddableTrainee[]
-  // How many match the search in all, so the page can say "20 of 31"
+  // How many match the filters in all, so the page can say "20 of 31"
   total: number
+  // How many can be added at all, before any filter
+  matchable: number
+  // The cohorts those come from, newest first
+  cohorts: AddableCohort[]
 }
 
 export type TraineeProfile = Omit<TraineeProfileRow, 'skillsText' | 'hasCvFile'> & {
@@ -300,28 +314,51 @@ export const matchingService = {
     return list(await findRequestOr404(requestId))
   },
 
-  // Who the lead can add: matchable and not on this request, ranked like the AI picks them
+  // Who the lead can add: matchable and not on this request, filtered (SCRUM-102) and ranked like
+  // the AI picks them
   async findAddable(id: unknown, query: unknown): Promise<AddableList> {
     const request = await findRequestOr404(parseId(id, 'Hiring request id'))
-    const { search } = parseInput(addableQuerySchema, query)
-    const rows = await matchingRepository.findAddable(
-      request.hiringRequestId,
-      search ? likePattern(search) : null,
-    )
+    const input = parseInput(addableQuerySchema, query)
+    const filters: AddableFilters = {
+      // A blank text filter is no filter
+      search: input.search || undefined,
+      cohortId: input.cohortId,
+      skill: input.skill || undefined,
+      minAttendance: input.minAttendance,
+      neverSent: input.neverSent === 'true',
+    }
+    const rows = await matchingRepository.findAddable(request.hiringRequestId)
 
     // Ranked with the role title too, like a run; the marked skills follow the JD, like the cards
     const jdForRules = `${request.roleTitle}. ${request.jdText ?? ''}`
-    const ranked = rows
+    const matching = rows
       .map((row) => ({ ...row, skills: row.skillsText }))
+      .filter((row) => passesFilters(row, filters))
       .sort((a, b) => compareCandidates(a, b, jdForRules))
 
+    const cohorts = new Map<number, AddableCohort>()
+    for (const row of rows) {
+      const cohort = cohorts.get(row.cohortId) ?? {
+        cohortId: row.cohortId,
+        cohortNumber: row.cohortNumber,
+        trackName: row.trackName,
+        trainees: 0,
+      }
+      cohort.trainees += 1
+      cohorts.set(row.cohortId, cohort)
+    }
+
     return {
-      total: rows.length,
-      trainees: ranked.slice(0, ADDABLE_LIMIT).map(({ skillsText, skills: _skills, ...row }) => ({
-        ...row,
-        skills: splitSkills(skillsText),
-        jdSkills: skillsInJd(skillsText, request.jdText ?? ''),
-      })),
+      total: matching.length,
+      matchable: rows.length,
+      cohorts: [...cohorts.values()].sort((a, b) => (b.cohortNumber ?? 0) - (a.cohortNumber ?? 0)),
+      trainees: matching
+        .slice(0, input.limit ?? ADDABLE_LIMIT)
+        .map(({ skillsText, skills: _skills, ...row }) => ({
+          ...row,
+          skills: splitSkills(skillsText),
+          jdSkills: skillsInJd(skillsText, request.jdText ?? ''),
+        })),
     }
   },
 

@@ -17,6 +17,7 @@ import {
 import { useApi } from '../../hooks/useApi'
 import type { HiringRequestListItem } from '../companies/types'
 import { AddTraineeSearch } from './AddTraineeSearch'
+import { AllTraineesPanel } from './AllTraineesPanel'
 import { JobPanel } from './JobPanel'
 import { MatchCard } from './MatchCard'
 import {
@@ -28,6 +29,8 @@ import {
   type Match,
   type MatchingList,
   type MatchingRun,
+  NO_FILTERS,
+  type TraineeFilters,
   type Notice,
   type SentList,
   sendNote,
@@ -108,6 +111,8 @@ function RequestsToMatch() {
 // How long a success message and the ring around a moved card stay
 const NOTICE_MS = 8000
 const HIGHLIGHT_MS = 2500
+// The request's title, which gets the focus when the All trainees panel had to close
+const TITLE_ID = 'matching-request-title'
 
 // The CV panel: who is shown, and the list order when it opened, so Previous and Next don't jump
 // when the lead removes someone from inside the panel
@@ -137,6 +142,11 @@ function RequestMatching({ requestId }: { requestId: string }) {
   const [version, setVersion] = useState(0)
   const [highlighted, setHighlighted] = useState<number | null>(null)
   const [cv, setCv] = useState<CvView | null>(null)
+  // SCRUM-102: the All trainees panel, and its filters, kept while the panel is closed
+  const [browsing, setBrowsing] = useState(false)
+  const [filters, setFilters] = useState<TraineeFilters>(NO_FILTERS)
+  // The panel closed because the list was sent somewhere else: the focus goes to the title
+  const focusTitle = useRef(false)
   // SCRUM-36: the send dialog, the send call, and why it failed (shown in the dialog)
   const [confirmingSend, setConfirmingSend] = useState(false)
   const [sending, setSending] = useState(false)
@@ -163,6 +173,12 @@ function RequestMatching({ requestId }: { requestId: string }) {
     const timer = window.setTimeout(() => setHighlighted(null), HIGHLIGHT_MS)
     return () => window.clearTimeout(timer)
   }, [highlighted])
+
+  useEffect(() => {
+    if (!focusTitle.current) return
+    document.getElementById(TITLE_ID)?.focus()
+    focusTitle.current = false
+  })
 
   // After a change from a card, its button moved with the card: put the focus back on it
   useEffect(() => {
@@ -294,7 +310,12 @@ function RequestMatching({ requestId }: { requestId: string }) {
       return true
     } catch (caught) {
       say('error', errorMessage(caught))
-      await refreshAfterClash(caught)
+      const fresh = await refreshAfterClash(caught)
+      // Sent or closed meanwhile: nothing can be added, so the panel closes
+      if (fresh && !CAN_RUN.includes(fresh.request.status) && browsing) {
+        focusTitle.current = true
+        setBrowsing(false)
+      }
       return false
     } finally {
       busy.current = false
@@ -401,7 +422,11 @@ function RequestMatching({ requestId }: { requestId: string }) {
         / {request.companyName}
       </nav>
 
-      <h2 className="text-2xl font-bold text-heading [overflow-wrap:anywhere]">
+      <h2
+        id={TITLE_ID}
+        tabIndex={-1}
+        className="text-2xl font-bold text-heading [overflow-wrap:anywhere] focus:outline-none"
+      >
         {request.companyName}: {request.roleTitle}
       </h2>
 
@@ -441,12 +466,24 @@ function RequestMatching({ requestId }: { requestId: string }) {
               )}
             </div>
             {canRun && (
-              <AddTraineeSearch
-                requestId={request.hiringRequestId}
-                version={version}
-                disabled={working}
-                onAdd={addTrainee}
-              />
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                <div className="min-w-0 flex-1">
+                  <AddTraineeSearch
+                    requestId={request.hiringRequestId}
+                    version={version}
+                    disabled={working}
+                    onAdd={addTrainee}
+                  />
+                </div>
+                <Button
+                  variant="secondary"
+                  className="sm:mt-[27px] sm:flex-none"
+                  disabled={running}
+                  onClick={() => setBrowsing(true)}
+                >
+                  Browse all trainees
+                </Button>
+              </div>
             )}
           </div>
 
@@ -587,6 +624,22 @@ function RequestMatching({ requestId }: { requestId: string }) {
                 }
               : undefined
           }
+        />
+      )}
+
+      {browsing && canRun && (
+        <AllTraineesPanel
+          requestId={request.hiringRequestId}
+          companyName={request.companyName}
+          filters={filters}
+          onFiltersChange={setFilters}
+          version={version}
+          disabled={working}
+          onAdd={addTrainee}
+          notice={notice}
+          undoBusy={working}
+          onDismissNotice={() => setNotice(null)}
+          onClose={() => setBrowsing(false)}
         />
       )}
 
