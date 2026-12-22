@@ -124,8 +124,8 @@ export const matchingSchemas = {
       cvUrl: {
         type: 'string',
         nullable: true,
-        example: '/api/trainees/12/cv',
-        description: 'The PDF, or null when no file was uploaded.',
+        example: '/api/hiring-requests/5/trainees/12/cv',
+        description: 'The PDF through the matching route, or null when no file was uploaded.',
       },
       cohortNumber: { type: 'integer', nullable: true, example: 4 },
       trackName: { type: 'string', nullable: true, example: 'Full stack' },
@@ -331,6 +331,23 @@ export const matchingPaths = {
         200: {
           description: 'The profile, the CV text, and the skills this JD names',
           ...listResponse({ $ref: '#/components/schemas/TraineeMatchProfile' }),
+        },
+        ...errors,
+      },
+    },
+  },
+  '/hiring-requests/{id}/trainees/{traineeId}/cv': {
+    get: {
+      tags: ['AI matching'],
+      summary: "Open one trainee's CV PDF while matching (director and lead trainer)",
+      description:
+        'The lead can open the CV of any trainee, whatever cohort they were in. The trainees ' +
+        "module's /trainees/{id}/cv only serves a trainer the trainees of their own cohorts.",
+      parameters: [requestIdParameter, traineeIdParameter],
+      responses: {
+        200: {
+          description: 'The PDF, shown in the browser',
+          content: { 'application/pdf': { schema: { type: 'string', format: 'binary' } } },
         },
         ...errors,
       },

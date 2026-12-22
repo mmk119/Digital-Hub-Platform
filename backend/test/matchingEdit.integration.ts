@@ -1,9 +1,13 @@
 // SCRUM-35: the lead removes, puts back and adds trainees, and reads each one's CV.
 // Needs the database: docker compose up -d, then npm run db:reset
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { copyFile, mkdir, readFile, rm } from 'node:fs/promises'
+import path from 'node:path'
 import { after, before, test } from 'node:test'
 import { app } from '../src/app'
 import { pool } from '../src/db/database'
+import { resolveStoredFile } from '../src/utils/upload'
 import { listen } from './helpers'
 
 // Seed people: 1 director, 3 Rim (Full stack lead), 4 trainer (not lead), 7 Shaghig (English lead),
@@ -329,7 +333,7 @@ test('The CV panel gets the profile, the CV text and the skills this JD names', 
   await pool.query(`UPDATE TraineeProfiles SET CvFilePath = 'cvs/test-cv.pdf' WHERE UserID = 20`)
   try {
     const withFile = await call('GET', `/hiring-requests/${requestId}/trainees/20`, RIM)
-    assert.equal(withFile.body.data.cvUrl, '/api/trainees/20/cv')
+    assert.equal(withFile.body.data.cvUrl, `/api/hiring-requests/${requestId}/trainees/20/cv`)
   } finally {
     await pool.query('UPDATE TraineeProfiles SET CvFilePath = NULL WHERE UserID = 20')
   }
@@ -347,4 +351,104 @@ test('The CV panel answers 404 for staff, nobody, or an unknown request', async 
   assert.equal(missing.body.error, 'Hiring request not found.')
 
   assert.equal((await call('GET', `/hiring-requests/${requestId}/trainees/abc`, RIM)).status, 400)
+})
+
+// The PDF itself, not JSON
+async function getPdf(urlPath: string, asUser: number) {
+  const response = await fetch(`${baseUrl}${urlPath}`, {
+    headers: { 'X-Dev-User-Id': String(asUser) },
+  })
+  return response
+}
+
+test("The lead opens the CV of a graduated trainee from a cohort they don't teach", async () => {
+  // Jeneen's review on PR #33: a closed cohort with no staff, and one graduated trainee in it
+  const stored = `cvs/${randomUUID()}.pdf`
+  const fixture = path.join(__dirname, 'fixtures', 'sample-cv.pdf')
+  await mkdir(path.dirname(resolveStoredFile(stored)), { recursive: true })
+  await copyFile(fixture, resolveStoredFile(stored))
+
+  const cohort = await pool.query<{ id: number }>(
+    `INSERT INTO Cohorts (CohortNumber, TrackID, StartDate, EndDate, Status)
+     SELECT 990, TrackID, '2025-01-06', '2025-05-30', 'Closed' FROM Tracks
+     WHERE TrackName = 'Full stack' RETURNING CohortID AS id`,
+  )
+  const cohortId = cohort.rows[0].id
+  const user = await pool.query<{ id: number }>(
+    `INSERT INTO Users (FullName, Email, PasswordHash, Role)
+     VALUES ('Nour Outsider', 'nour.outsider@digitalhub.test', 'not-a-real-hash', 'Trainee')
+     RETURNING UserID AS id`,
+  )
+  const traineeId = user.rows[0].id
+
+  try {
+    await pool.query(
+      `INSERT INTO TraineeProfiles (UserID, Skills, CvFilePath, CvText)
+       VALUES ($1, 'React, Node.js', $2, 'Nour Outsider. React and Node.js.')`,
+      [traineeId, stored],
+    )
+    await pool.query(
+      `INSERT INTO Enrollments (TraineeID, CohortID, Status, JoinedAt, LeftAt)
+       VALUES ($1, $2, 'Graduated', '2025-01-06', '2025-05-30')`,
+      [traineeId, cohortId],
+    )
+
+    // The trainees module serves a trainer only the CVs of their own cohorts...
+    const theirs = await getPdf(`/api/trainees/${traineeId}/cv`, RIM)
+    assert.equal(theirs.status, 404)
+
+    // ...but the lead can match her, so the panel links to the matching route
+    const found = await call('GET', `/hiring-requests/${requestId}/trainees?search=outsider`, RIM)
+    assert.deepEqual(
+      found.body.data.trainees.map((trainee: { traineeId: number }) => trainee.traineeId),
+      [traineeId],
+    )
+    const profile = await call('GET', `/hiring-requests/${requestId}/trainees/${traineeId}`, RIM)
+    const cvUrl = `/api/hiring-requests/${requestId}/trainees/${traineeId}/cv`
+    assert.equal(profile.body.data.cvUrl, cvUrl)
+
+    const expected = await readFile(fixture)
+    for (const asUser of [RIM, DIRECTOR]) {
+      const response = await getPdf(cvUrl, asUser)
+      assert.equal(response.status, 200, `as ${asUser}`)
+      assert.equal(response.headers.get('content-type'), 'application/pdf')
+      assert.match(response.headers.get('cache-control') ?? '', /no-store/)
+      assert.match(response.headers.get('content-disposition') ?? '', /Nour Outsider CV\.pdf/)
+      assert.deepEqual(Buffer.from(await response.arrayBuffer()), expected)
+    }
+
+    // Same people as the rest of matching: a trainer who isn't lead and the officer can't
+    for (const asUser of [TRAINER, OFFICER, TRAINEE]) {
+      assert.equal((await getPdf(cvUrl, asUser)).status, 403, `as ${asUser}`)
+    }
+
+    // A path that leaves the cvs folder is never served
+    await pool.query(`UPDATE TraineeProfiles SET CvFilePath = '../.env' WHERE UserID = $1`, [
+      traineeId,
+    ])
+    const escaped = await getPdf(cvUrl, RIM)
+    assert.equal(escaped.status, 404)
+    assert.equal(((await escaped.json()) as { error: string }).error, 'CV not found.')
+  } finally {
+    await pool.query('DELETE FROM Enrollments WHERE TraineeID = $1', [traineeId])
+    await pool.query('DELETE FROM Users WHERE UserID = $1', [traineeId])
+    await pool.query('DELETE FROM Cohorts WHERE CohortID = $1', [cohortId])
+    await rm(resolveStoredFile(stored), { force: true })
+  }
+})
+
+test('The CV route answers 404 with no file, for staff, or for an unknown request', async () => {
+  // Seed trainees have CV text but no PDF
+  const noFile = await getPdf(`/api/hiring-requests/${requestId}/trainees/10/cv`, RIM)
+  assert.equal(noFile.status, 404)
+  assert.equal(((await noFile.json()) as { error: string }).error, 'CV not found.')
+
+  const staff = await getPdf(`/api/hiring-requests/${requestId}/trainees/${RIM}/cv`, RIM)
+  assert.equal(staff.status, 404)
+  assert.equal(((await staff.json()) as { error: string }).error, 'Trainee not found.')
+
+  const missing = await getPdf('/api/hiring-requests/99999999/trainees/10/cv', RIM)
+  assert.equal(missing.status, 404)
+
+  assert.equal((await getPdf(`/api/hiring-requests/${requestId}/trainees/abc/cv`, RIM)).status, 400)
 })

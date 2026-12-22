@@ -3,6 +3,7 @@
 
 import type { Request, Response } from 'express'
 import { HttpError } from '../../errors/HttpError'
+import { sendStoredPdf } from '../../utils/upload'
 import { matchingService } from './matchingService'
 
 export const matchingController = {
@@ -43,5 +44,10 @@ export const matchingController = {
   async getProfile(req: Request, res: Response): Promise<void> {
     const profile = await matchingService.getProfile(req.params.id, req.params.traineeId)
     res.json({ data: profile })
+  },
+
+  async downloadCv(req: Request, res: Response): Promise<void> {
+    const file = await matchingService.cvFile(req.params.id, req.params.traineeId)
+    await sendStoredPdf(res, file.path, file.fileName)
   },
 }

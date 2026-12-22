@@ -34,6 +34,8 @@ const NOT_FOUND = 'Hiring request not found.'
 const MATCH_NOT_FOUND = 'Match not found.'
 // Matching runs, and the list can change, only while the request is Open or Matching
 const CAN_RUN: HiringStatus[] = ['Open', 'Matching']
+// A CV saved by the upload: cvs/<random name>.pdf, the same check as the trainees module
+const CV_PATH = /^cvs\/[^/\\]+\.pdf$/i
 // The add search shows at most this many trainees; the lead types more to narrow it
 export const ADDABLE_LIMIT = 20
 export const FALLBACK_MESSAGE = "The AI didn't answer, so this list uses the matching rules only."
@@ -69,7 +71,7 @@ export interface AddableList {
 export type TraineeProfile = Omit<TraineeProfileRow, 'skillsText' | 'hasCvFile'> & {
   skills: string[]
   jdSkills: string[]
-  // The PDF for staff (Jeneen's route), or null when only the text or nothing was saved
+  // The PDF through the matching route, or null when only the text or nothing was saved
   cvUrl: string | null
 }
 
@@ -319,7 +321,29 @@ export const matchingService = {
       ...rest,
       skills: splitSkills(skillsText),
       jdSkills: skillsInJd(skillsText, request.jdText ?? ''),
-      cvUrl: hasCvFile ? `/api/trainees/${traineeId}/cv` : null,
+      // Not Jeneen's /api/trainees/:id/cv: it only serves a trainer the trainees of their own
+      // cohorts, and the lead matches graduated trainees of other cohorts too
+      cvUrl: hasCvFile
+        ? `/api/hiring-requests/${request.hiringRequestId}/trainees/${traineeId}/cv`
+        : null,
     }
+  },
+
+  // Where the CV PDF is stored, and a clear file name for it. The lead can open the CV of any
+  // trainee they can match, whatever cohort the trainee was in.
+  async cvFile(id: unknown, traineeIdValue: unknown): Promise<{ path: string; fileName: string }> {
+    await findRequestOr404(parseId(id, 'Hiring request id'))
+    const traineeId = parseId(traineeIdValue, 'Trainee id')
+    const found = await matchingRepository.findCvFile(traineeId)
+
+    if (!found) {
+      throw new HttpError(404, 'Trainee not found.')
+    }
+    // Only a file saved by the CV upload, never a path that leaves the cvs folder
+    if (!found.path || !CV_PATH.test(found.path)) {
+      throw new HttpError(404, 'CV not found.')
+    }
+
+    return { path: found.path, fileName: `${found.fullName} CV.pdf` }
   },
 }

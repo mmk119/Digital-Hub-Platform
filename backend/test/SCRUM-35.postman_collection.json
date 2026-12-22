@@ -320,6 +320,25 @@
       ]
     },
     {
+      "name": "Jeneen's CV PDF: the seed has no file, so 404",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/hiring-requests/5/trainees/{{traineeId}}/cv"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected 404', () => pm.response.to.have.status(404))",
+              "pm.test('CV not found', () => pm.expect(pm.response.json().error).to.eql('CV not found.'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "A trainee already sent is locked (409)",
       "request": {
         "method": "PATCH",

@@ -169,7 +169,7 @@ describe('Editing the matching list', () => {
       await within(panel).findByRole('link', {
         name: "Open the PDF of Rana Khalil's CV, in a new tab",
       }),
-    ).toHaveAttribute('href', '/api/trainees/121/cv')
+    ).toHaveAttribute('href', '/api/hiring-requests/2/trainees/121/cv')
   })
 
   it('shows the error and the real list when the list was sent meanwhile', async () => {

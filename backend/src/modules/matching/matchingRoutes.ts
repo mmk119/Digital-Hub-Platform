@@ -41,3 +41,8 @@ matchingRoutes.get(
   ...leadOnly,
   matchingController.getProfile,
 )
+matchingRoutes.get(
+  '/hiring-requests/:id/trainees/:traineeId/cv',
+  ...leadOnly,
+  matchingController.downloadCv,
+)

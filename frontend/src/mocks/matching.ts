@@ -190,7 +190,12 @@ export function sendMockList(requestId: number): void {
   }
 }
 
-function profileOf(traineeId: number, fullName: string, skills: string[]): TraineeProfile {
+function profileOf(
+  requestId: number,
+  traineeId: number,
+  fullName: string,
+  skills: string[],
+): TraineeProfile {
   const email = `${fullName.toLowerCase().replace(/[^a-z]+/g, '.')}@digitalhub.test`
   // Rana has a PDF too, Maya never uploaded a CV, everyone else has the text read from theirs
   const noCv = fullName === 'Maya Hamdan'
@@ -204,7 +209,10 @@ function profileOf(traineeId: number, fullName: string, skills: string[]): Train
     cvText: noCv
       ? null
       : `${fullName}\nFull stack trainee at The Digital Hub.\n\nSkills: ${skills.join(', ')}.\n\nProjects\nA booking app with React, Node.js and PostgreSQL: sign in, payments and an admin page.\nA weather dashboard that reads a public API.`,
-    cvUrl: fullName === 'Rana Khalil' ? `/api/trainees/${traineeId}/cv` : null,
+    cvUrl:
+      fullName === 'Rana Khalil'
+        ? `/api/hiring-requests/${requestId}/trainees/${traineeId}/cv`
+        : null,
     cohortNumber: 4,
     trackName: 'Full stack',
     skills,
@@ -320,7 +328,9 @@ export const matchingHandlers = [
     if (!known) {
       return HttpResponse.json({ error: 'Trainee not found.' }, { status: 404 })
     }
-    return HttpResponse.json({ data: profileOf(traineeId, known.fullName, known.skills) })
+    return HttpResponse.json({
+      data: profileOf(Number(params.id), traineeId, known.fullName, known.skills),
+    })
   }),
 
   http.post('*/api/hiring-requests/:id/matches', async ({ params, request }) => {

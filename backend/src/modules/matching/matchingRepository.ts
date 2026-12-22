@@ -371,4 +371,16 @@ export const matchingRepository = {
     )
     return result.rows[0] ?? null
   },
+
+  // The stored CV file of a trainee, for the lead's PDF link (null when there is no such trainee)
+  async findCvFile(traineeId: number): Promise<{ fullName: string; path: string | null } | null> {
+    const result = await pool.query<{ fullName: string; path: string | null }>(
+      `SELECT u.FullName AS "fullName", tp.CvFilePath AS "path"
+       FROM Users u
+       LEFT JOIN TraineeProfiles tp ON tp.UserID = u.UserID
+       WHERE u.UserID = $1 AND u.Role = 'Trainee'`,
+      [traineeId],
+    )
+    return result.rows[0] ?? null
+  },
 }
