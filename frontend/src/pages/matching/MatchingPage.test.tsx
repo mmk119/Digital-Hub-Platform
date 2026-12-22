@@ -86,8 +86,8 @@ describe('AI matching page', () => {
       'Git',
       'Tailwind',
     ])
-    // Omar has 8 skills: 6 show, the rest are counted
-    expect(within(items[4]).getByText('+2 more')).toBeInTheDocument()
+    // Omar has 8 skills: the top 5 for this role show, the rest are counted
+    expect(within(items[4]).getByText('+3 more')).toBeInTheDocument()
     expect(within(items[4]).getByText('Weak fit')).toBeInTheDocument()
 
     expect(within(items[2]).getByText('40%, under the 80% minimum')).toBeInTheDocument()

@@ -205,6 +205,37 @@ describe('Editing the matching list', () => {
   })
 })
 
+describe('Skills on a match card', () => {
+  it('shows the top 5 for this role, and the more chip opens and closes the rest', async () => {
+    const user = userEvent.setup()
+    renderApp('/matching/2', RIM)
+    await user.click(await screen.findByRole('button', { name: 'Run AI matching' }))
+
+    const card = await screen.findByRole('listitem', { name: /^5\. / })
+    const skills = within(card).getByRole('list', { name: 'Skills' })
+    const chips = () =>
+      within(skills)
+        .getAllByRole('listitem')
+        .filter((item) => !item.querySelector('button'))
+    expect(chips()).toHaveLength(5)
+    // The JD skills come first
+    expect(chips()[0]).toHaveTextContent(/in the JD/)
+
+    const more = within(card).getByRole('button', { name: /^Show 3 more skills of / })
+    expect(more).toHaveTextContent('+3 more')
+    expect(more).toHaveAttribute('aria-expanded', 'false')
+
+    await user.click(more)
+    expect(chips()).toHaveLength(8)
+    const fewer = within(card).getByRole('button', { name: /^Show fewer skills of / })
+    expect(fewer).toHaveTextContent('Show less')
+    expect(fewer).toHaveAttribute('aria-expanded', 'true')
+
+    await user.click(fewer)
+    expect(chips()).toHaveLength(5)
+  })
+})
+
 describe('selectionNote', () => {
   it('asks for more, says when every place is filled, then counts the backups', () => {
     expect(selectionNote(0, 2)).toEqual({ text: 'Add 2 more to fill every place.', tone: 'warn' })
