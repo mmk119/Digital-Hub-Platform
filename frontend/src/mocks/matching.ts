@@ -1,12 +1,15 @@
-// Fake answers for the AI matching module (SCRUM-34), the same requests as mocks/hiringRequests.ts.
-// Owner: Mohammad. Request 2 is Open with no list, 4 is Matching with a list, 3 was Sent.
+// Fake answers for the AI matching module (SCRUM-34, SCRUM-35), the same requests as
+// mocks/hiringRequests.ts. Owner: Mohammad. Request 2 is Open with no list, 4 is Matching with a
+// list, 3 was Sent. Trainees not on a list can be added from the pool.
 
 import { delay, http, HttpResponse } from 'msw'
 import type {
+  AddableTrainee,
   Match,
   MatchingList,
   MatchingRequest,
   MatchingRun,
+  TraineeProfile,
 } from '../pages/matching/matchingTypes'
 
 function request(
@@ -106,14 +109,122 @@ function seed(): Map<number, MatchingList> {
   ])
 }
 
+// The JD of every fake request names these three
+const JD_SKILLS = ['React', 'Node.js', 'PostgreSQL']
+
+function addable(
+  traineeId: number,
+  fullName: string,
+  skills: string[],
+  changes: Partial<AddableTrainee> = {},
+): AddableTrainee {
+  return {
+    traineeId,
+    fullName,
+    cohortNumber: 4,
+    trackName: 'Full stack',
+    group: 'A',
+    waitingFor: null,
+    attendanceRate: 90,
+    averageGrade: 82,
+    skills,
+    jdSkills: skills.filter((skill) => JD_SKILLS.includes(skill)),
+    ...changes,
+  }
+}
+
+// Everyone who can be matched: the trainees a run suggests, and a few more
+function pool(): AddableTrainee[] {
+  const fromRuns = ranked().map(({ matchId: _id, source: _s, status: _st, ...rest }) =>
+    addable(rest.traineeId, rest.fullName, rest.skills, {
+      group: rest.group,
+      waitingFor: rest.waitingFor,
+      attendanceRate: rest.attendanceRate,
+      averageGrade: rest.averageGrade,
+    }),
+  )
+  return [
+    ...fromRuns,
+    addable(201, 'Hiba Mansour', ['React', 'Node.js', 'TypeScript'], { attendanceRate: 92 }),
+    addable(202, 'Karim Nassar', ['Python', 'Django', 'PostgreSQL'], { attendanceRate: 88 }),
+    addable(203, 'Rami Daher', ['React', 'Figma'], { group: 'B', attendanceRate: 85 }),
+    addable(204, 'Sara Itani', ['Node.js', 'Express', 'MongoDB'], { attendanceRate: 74 }),
+    addable(205, 'Tala Fares', ['Java', 'Spring'], {
+      group: 'C',
+      waitingFor: 'Cedar Soft',
+      cohortNumber: 3,
+    }),
+  ]
+}
+
+const groupOrder = { A: 0, B: 1, C: 2 }
+
+// Like the real ranking, simply: AI suggestions as ranked, then the lead's, then removed.
+// Match ids follow the ranking, so a trainee put back goes back to their place.
+function order(matches: Match[]): Match[] {
+  const rank = (item: Match) => (item.status === 'Removed' ? 2 : item.source === 'Lead' ? 1 : 0)
+  return [...matches].sort((a, b) => rank(a) - rank(b) || a.matchId - b.matchId)
+}
+
 let lists = seed()
 let aiFails = false
+let nextMatchId = 500
 
 // Tests call this so every test starts from the same lists
 export function resetMockMatching(): void {
   lists = seed()
   aiFails = false
+  nextMatchId = 500
 }
+
+// The list was sent somewhere else meanwhile: the next change gets the real API's 409
+export function sendMockList(requestId: number): void {
+  const list = lists.get(requestId)
+  if (list) {
+    list.request = { ...list.request, status: 'Sent' }
+    list.matches = list.matches.map((item) =>
+      item.status === 'Suggested'
+        ? { ...item, status: 'Sent', sentAt: '2026-12-22 10:00:00' }
+        : item,
+    )
+  }
+}
+
+function profileOf(traineeId: number, fullName: string, skills: string[]): TraineeProfile {
+  const email = `${fullName.toLowerCase().replace(/[^a-z]+/g, '.')}@digitalhub.test`
+  // Rana has a PDF too, Maya never uploaded a CV, everyone else has the text read from theirs
+  const noCv = fullName === 'Maya Hamdan'
+  return {
+    traineeId,
+    fullName,
+    email,
+    phone: '+961 70 123 456',
+    githubUrl: `https://github.com/${fullName.split(' ')[0].toLowerCase()}`,
+    bio: `${fullName.split(' ')[0]} likes building full stack apps and working in a team.`,
+    cvText: noCv
+      ? null
+      : `${fullName}\nFull stack trainee at The Digital Hub.\n\nSkills: ${skills.join(', ')}.\n\nProjects\nA booking app with React, Node.js and PostgreSQL: sign in, payments and an admin page.\nA weather dashboard that reads a public API.`,
+    cvUrl: fullName === 'Rana Khalil' ? `/api/trainees/${traineeId}/cv` : null,
+    cohortNumber: 4,
+    trackName: 'Full stack',
+    skills,
+    jdSkills: skills.filter((skill) => JD_SKILLS.includes(skill)),
+  }
+}
+
+const editable = (list: MatchingList) =>
+  list.request.status === 'Open' || list.request.status === 'Matching'
+
+const closedList = (list: MatchingList) =>
+  HttpResponse.json(
+    {
+      error:
+        list.request.status === 'Sent'
+          ? "This list was already sent, so it can't change."
+          : `This request is ${list.request.status.toLowerCase()}, so its list can't change.`,
+    },
+    { status: 409 },
+  )
 
 // The next run answers like the real API when OpenAI fails
 export function failNextMatchingRun(): void {
@@ -170,5 +281,109 @@ export const matchingHandlers = [
       },
     }
     return HttpResponse.json({ data: answer })
+  }),
+
+  // SCRUM-35: who can be added, best first, by name or skill
+  http.get('*/api/hiring-requests/:id/trainees', ({ params, request }) => {
+    const list = lists.get(Number(params.id))
+    if (!list) {
+      return notFound()
+    }
+    const search = (new URL(request.url).searchParams.get('search') ?? '').trim().toLowerCase()
+    const onList = new Set(list.matches.map((item) => item.traineeId))
+    const found = pool()
+      .filter((trainee) => !onList.has(trainee.traineeId))
+      .filter(
+        (trainee) =>
+          !search ||
+          trainee.fullName.toLowerCase().includes(search) ||
+          trainee.skills.some((skill) => skill.toLowerCase().includes(search)),
+      )
+      .sort(
+        (a, b) =>
+          groupOrder[a.group] - groupOrder[b.group] ||
+          b.jdSkills.length - a.jdSkills.length ||
+          (b.attendanceRate ?? -1) - (a.attendanceRate ?? -1),
+      )
+    return HttpResponse.json({ data: { trainees: found.slice(0, 20), total: found.length } })
+  }),
+
+  http.get('*/api/hiring-requests/:id/trainees/:traineeId', ({ params }) => {
+    const list = lists.get(Number(params.id))
+    if (!list) {
+      return notFound()
+    }
+    const traineeId = Number(params.traineeId)
+    const known =
+      list.matches.find((item) => item.traineeId === traineeId) ??
+      pool().find((trainee) => trainee.traineeId === traineeId)
+    if (!known) {
+      return HttpResponse.json({ error: 'Trainee not found.' }, { status: 404 })
+    }
+    return HttpResponse.json({ data: profileOf(traineeId, known.fullName, known.skills) })
+  }),
+
+  http.post('*/api/hiring-requests/:id/matches', async ({ params, request }) => {
+    const list = lists.get(Number(params.id))
+    if (!list) {
+      return notFound()
+    }
+    if (!editable(list)) {
+      return closedList(list)
+    }
+    const { traineeId } = (await request.json()) as { traineeId: number }
+    const onList = list.matches.find((item) => item.traineeId === traineeId)
+    if (onList) {
+      return HttpResponse.json(
+        {
+          error:
+            onList.status === 'Removed'
+              ? 'This trainee is under Removed. Put them back from there.'
+              : 'This trainee is already on the list.',
+        },
+        { status: 409 },
+      )
+    }
+    const trainee = pool().find((item) => item.traineeId === traineeId)
+    if (!trainee) {
+      return HttpResponse.json({ error: 'Trainee not found.' }, { status: 404 })
+    }
+
+    nextMatchId += 1
+    const added = match(nextMatchId, trainee.fullName, {
+      ...trainee,
+      source: 'Lead',
+      aiScore: null,
+      aiReason: null,
+      createdAt: '2026-12-22 10:00:00',
+    })
+    list.request = { ...list.request, status: 'Matching' }
+    list.matches = order([...list.matches, added])
+    return HttpResponse.json({ data: list }, { status: 201 })
+  }),
+
+  http.patch('*/api/matches/:id', async ({ params, request }) => {
+    const matchId = Number(params.id)
+    const list = [...lists.values()].find((item) =>
+      item.matches.some((row) => row.matchId === matchId),
+    )
+    if (!list) {
+      return HttpResponse.json({ error: 'Match not found.' }, { status: 404 })
+    }
+    if (!editable(list)) {
+      return closedList(list)
+    }
+    const { status } = (await request.json()) as { status: 'Removed' | 'Suggested' }
+    const row = list.matches.find((item) => item.matchId === matchId)!
+    if (row.status !== 'Suggested' && row.status !== 'Removed') {
+      return HttpResponse.json(
+        { error: 'This trainee was already sent to the company, so they stay on the list.' },
+        { status: 409 },
+      )
+    }
+    list.matches = order(
+      list.matches.map((item) => (item.matchId === matchId ? { ...item, status } : item)),
+    )
+    return HttpResponse.json({ data: list })
   }),
 ]

@@ -1,10 +1,11 @@
-// Owner: Mohammad. SCRUM-34, design screen 18: the lead trainer runs AI matching on a hiring request
-// and reads the ranked list. /matching lists the requests to match; /matching/:requestId is one request.
-// Editing the list, the CV panel (SCRUM-35) and sending it (SCRUM-36) come next.
+// Owner: Mohammad. SCRUM-34 and SCRUM-35, design screen 18: the lead trainer runs AI matching on a
+// hiring request, then edits the ranked list: removes and puts back trainees, adds anyone the AI
+// missed, and reads each CV in a panel. /matching lists the requests to match; /matching/:requestId
+// is one request. Sending the list (SCRUM-36) comes next, in the bottom bar.
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { api, errorMessage } from '../../api/client'
+import { api, ApiError, errorMessage } from '../../api/client'
 import {
   Button,
   ConfirmDialog,
@@ -15,13 +16,27 @@ import {
 } from '../../components'
 import { useApi } from '../../hooks/useApi'
 import type { HiringRequestListItem } from '../companies/types'
+import { AddTraineeSearch } from './AddTraineeSearch'
 import { JobPanel } from './JobPanel'
 import { MatchCard } from './MatchCard'
-import { CAN_RUN, formatDate, type MatchingList, type MatchingRun } from './matchingTypes'
+import {
+  CAN_RUN,
+  canChange,
+  formatDate,
+  toggleButtonId,
+  type AddableTrainee,
+  type Match,
+  type MatchingList,
+  type MatchingRun,
+  type Notice,
+} from './matchingTypes'
+import { NoticeLine, SelectionBar } from './SelectionBar'
+import { TraineeCvPanel } from './TraineeCvPanel'
 
 export default function MatchingPage() {
   const { requestId } = useParams()
-  return requestId ? <RequestMatching requestId={requestId} /> : <RequestsToMatch />
+  // The key starts a fresh page for each request, so nothing from the last one stays
+  return requestId ? <RequestMatching key={requestId} requestId={requestId} /> : <RequestsToMatch />
 }
 
 // /matching: the requests that are waiting for a list
@@ -87,20 +102,69 @@ function RequestsToMatch() {
   )
 }
 
-// /matching/:requestId: the request summary, the run button and the ranked list
+// How long a success message and the ring around a moved card stay
+const NOTICE_MS = 8000
+const HIGHLIGHT_MS = 2500
+
+// The CV panel: who is shown, and the list order when it opened, so Previous and Next don't jump
+// when the lead removes someone from inside the panel
+interface CvView {
+  matchId: number
+  order: number[]
+}
+
+// /matching/:requestId: the request summary, the run button, the add search, the ranked list,
+// the CV panel and the bottom bar
 function RequestMatching({ requestId }: { requestId: string }) {
   const loaded = useApi(
     (signal) =>
       api.get<{ data: MatchingList }>(`/hiring-requests/${requestId}/matches`, { signal }),
     [requestId],
   )
-  // The answer of the last run replaces the loaded list until the page loads again
-  const [ran, setRan] = useState<MatchingRun | null>(null)
+  // The answer of the last run or change replaces the loaded list until the page loads again
+  const [edited, setEdited] = useState<MatchingList | null>(null)
+  const [runInfo, setRunInfo] = useState<MatchingRun['run'] | null>(null)
   const [running, setRunning] = useState(false)
   const [asking, setAsking] = useState(false)
   const [runError, setRunError] = useState<string | null>(null)
+  // The match being changed, or 'add' while a trainee is being added
+  const [saving, setSaving] = useState<number | 'add' | null>(null)
+  const [notice, setNotice] = useState<Notice | null>(null)
+  // Goes up after every change, so the add search loads again without the trainees just added
+  const [version, setVersion] = useState(0)
+  const [highlighted, setHighlighted] = useState<number | null>(null)
+  const [cv, setCv] = useState<CvView | null>(null)
+  // One change at a time: the server answers each with the whole list, so answers can't cross
+  const busy = useRef(false)
+  // The card whose button gets the focus back after a change moves it to another group
+  const focusAfter = useRef<number | null>(null)
+  // Counts the messages, so each one gets its own id
+  const noticeCount = useRef(0)
 
-  const list = ran ?? loaded.data?.data
+  // A success message goes away by itself; an error stays until it is closed or replaced
+  useEffect(() => {
+    if (!notice || notice.tone === 'error') return
+    const timer = window.setTimeout(
+      () => setNotice((current) => (current?.id === notice.id ? null : current)),
+      NOTICE_MS,
+    )
+    return () => window.clearTimeout(timer)
+  }, [notice])
+
+  useEffect(() => {
+    if (highlighted === null) return
+    const timer = window.setTimeout(() => setHighlighted(null), HIGHLIGHT_MS)
+    return () => window.clearTimeout(timer)
+  }, [highlighted])
+
+  // After a change from a card, its button moved with the card: put the focus back on it
+  useEffect(() => {
+    if (focusAfter.current === null) return
+    document.getElementById(toggleButtonId(focusAfter.current))?.focus()
+    focusAfter.current = null
+  })
+
+  const list = edited ?? loaded.data?.data
 
   if (!list) {
     return loaded.error ? (
@@ -117,21 +181,112 @@ function RequestMatching({ requestId }: { requestId: string }) {
   ).length
   const suggested = matches.filter((item) => item.status === 'Suggested').length
   const sent = matches.filter((item) => item.status !== 'Suggested' && item.status !== 'Removed')
+  const working = running || saving !== null
+
+  // A new list from the server: the run, a change, or a reload after a clash
+  function showList(next: MatchingList) {
+    setEdited(next)
+    setVersion((count) => count + 1)
+  }
+
+  function say(tone: Notice['tone'], text: string, undo?: () => void) {
+    noticeCount.current += 1
+    setNotice({ id: noticeCount.current, tone, text, undo })
+  }
+
+  // After a 404 or 409 the list changed somewhere else: show it as it is now
+  async function refreshAfterClash(caught: unknown) {
+    if (!(caught instanceof ApiError) || (caught.status !== 409 && caught.status !== 404)) return
+    try {
+      showList(
+        (await api.get<{ data: MatchingList }>(`/hiring-requests/${requestId}/matches`)).data,
+      )
+    } catch {
+      // The message already on screen says what went wrong; the old list stays
+    }
+  }
 
   async function runMatching() {
+    if (busy.current) return
+    busy.current = true
     setAsking(false)
     setRunning(true)
     setRunError(null)
+    setNotice(null)
 
     try {
       const answer = await api.post<{ data: MatchingRun }>(
         `/hiring-requests/${requestId}/matching/run`,
       )
-      setRan(answer.data)
+      showList(answer.data)
+      setRunInfo(answer.data.run)
     } catch (caught) {
       setRunError(errorMessage(caught))
     } finally {
+      busy.current = false
       setRunning(false)
+    }
+  }
+
+  // Removed takes the trainee off the list, Suggested puts them back. from says where the click
+  // came from: a card gets the focus back, the CV panel keeps it.
+  async function changeStatus(
+    match: Match,
+    status: 'Removed' | 'Suggested',
+    from: 'card' | 'panel' | 'undo',
+  ) {
+    if (busy.current) return
+    busy.current = true
+    setSaving(match.matchId)
+
+    try {
+      const answer = await api.patch<{ data: MatchingList }>(`/matches/${match.matchId}`, {
+        status,
+      })
+      if (from === 'card') focusAfter.current = match.matchId
+      showList(answer.data)
+
+      if (status === 'Removed') {
+        say(
+          'info',
+          `Removed ${match.fullName} from the list.`,
+          () => void changeStatus(match, 'Suggested', 'undo'),
+        )
+      } else {
+        say('ok', `${match.fullName} is back on the list.`)
+        setHighlighted(match.matchId)
+      }
+    } catch (caught) {
+      say('error', errorMessage(caught))
+      await refreshAfterClash(caught)
+    } finally {
+      busy.current = false
+      setSaving(null)
+    }
+  }
+
+  async function addTrainee(trainee: AddableTrainee): Promise<boolean> {
+    if (busy.current) return false
+    busy.current = true
+    setSaving('add')
+
+    try {
+      const answer = await api.post<{ data: MatchingList }>(
+        `/hiring-requests/${requestId}/matches`,
+        { traineeId: trainee.traineeId },
+      )
+      showList(answer.data)
+      const added = answer.data.matches.find((item) => item.traineeId === trainee.traineeId)
+      setHighlighted(added?.matchId ?? null)
+      say('ok', `Added ${trainee.fullName} to the list.`)
+      return true
+    } catch (caught) {
+      say('error', errorMessage(caught))
+      await refreshAfterClash(caught)
+      return false
+    } finally {
+      busy.current = false
+      setSaving(null)
     }
   }
 
@@ -153,12 +308,29 @@ function RequestMatching({ requestId }: { requestId: string }) {
           note: "In case a top pick isn't accepted",
           items: active.slice(request.developersNeeded),
         },
-        { title: 'Removed', note: 'Taken off the list by the lead', items: removed },
+        { title: 'Removed', note: 'Taken off the list. Put them back any time.', items: removed },
       ]
     : [
         { title: 'Sent list', note: `What ${request.companyName} received`, items: active },
         { title: 'Removed', note: 'Taken off the list before sending', items: removed },
       ]
+  // The order the lead reads the list in, for the CV panel's Previous and Next
+  const readingOrder = groups.flatMap((group) => group.items)
+
+  // Only trainees not sent yet change, and only while the request is Open or Matching
+  const changeable = (match: Match) => canRun && canChange(match)
+  const flip = (match: Match) => (match.status === 'Removed' ? 'Suggested' : 'Removed')
+
+  // The panel follows the live list: a trainee gone after a new run closes it
+  const cvOrder = cv ? cv.order.filter((id) => matches.some((item) => item.matchId === id)) : []
+  const cvMatch = cv ? matches.find((item) => item.matchId === cv.matchId) : undefined
+  const cvIndex = cvMatch ? cvOrder.indexOf(cvMatch.matchId) : -1
+  const openCv = (matchId: number) =>
+    setCv({ matchId, order: readingOrder.map((item) => item.matchId) })
+  const moveCv = (step: number) => {
+    const next = cvOrder[cvIndex + step]
+    if (cv && next !== undefined) setCv({ ...cv, matchId: next })
+  }
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
@@ -180,29 +352,41 @@ function RequestMatching({ requestId }: { requestId: string }) {
           aria-label="Ranked trainees"
           className="flex min-w-0 flex-[999_1_420px] flex-col gap-4"
         >
-          <div className="flex flex-col gap-3 rounded-2xl border border-line bg-paper p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-col gap-0.5">
-              <p className="font-bold text-heading">
-                {canRun
-                  ? `${suggested} suggested, ${request.developersNeeded} needed`
-                  : `${sent.length} sent, ${request.developersNeeded} needed`}
-              </p>
-              <p className="text-sm text-muted">
-                Names and contact details are never sent to the AI.
-              </p>
+          <div className="flex flex-col gap-4 rounded-2xl border border-line bg-paper p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-0.5">
+                <p className="font-bold text-heading">
+                  {canRun
+                    ? 'Suggest trainees'
+                    : `${sent.length} sent, ${request.developersNeeded} needed`}
+                </p>
+                <p className="text-sm text-muted">
+                  {canRun && 'Run AI matching, or add anyone yourself. '}
+                  <span>Names and contact details are never sent to the AI.</span>
+                </p>
+              </div>
+              {canRun && (
+                <Button
+                  variant={matches.length ? 'secondary' : 'primary'}
+                  loading={running}
+                  disabled={saving !== null}
+                  onClick={startRun}
+                >
+                  {running
+                    ? 'Reading the job description and profiles'
+                    : aiSuggestions
+                      ? 'Run AI matching again'
+                      : 'Run AI matching'}
+                </Button>
+              )}
             </div>
             {canRun && (
-              <Button
-                variant={matches.length ? 'secondary' : 'primary'}
-                loading={running}
-                onClick={startRun}
-              >
-                {running
-                  ? 'Reading the job description and profiles'
-                  : aiSuggestions
-                    ? 'Run AI matching again'
-                    : 'Run AI matching'}
-              </Button>
+              <AddTraineeSearch
+                requestId={request.hiringRequestId}
+                version={version}
+                disabled={working}
+                onAdd={addTrainee}
+              />
             )}
           </div>
 
@@ -215,16 +399,16 @@ function RequestMatching({ requestId }: { requestId: string }) {
                 {runError}
               </p>
             )}
-            {ran?.run.message && (
+            {runInfo?.message && (
               <p className="rounded-control bg-warn-tint px-4 py-3 font-semibold text-warn">
-                {ran.run.message}
+                {runInfo.message}
               </p>
             )}
-            {ran && !ran.run.message && (
+            {runInfo && !runInfo.message && (
               <p className="rounded-control bg-ok-tint px-4 py-3 font-semibold text-ok">
-                The AI scored {ran.run.candidates}{' '}
-                {ran.run.candidates === 1 ? 'trainee' : 'trainees'} and suggests the best{' '}
-                {ran.run.suggested}. Check the list before sending it.
+                The AI scored {runInfo.candidates}{' '}
+                {runInfo.candidates === 1 ? 'trainee' : 'trainees'} and suggests the best{' '}
+                {runInfo.suggested}. Check the list before sending it.
               </p>
             )}
             {!canRun && (
@@ -243,7 +427,7 @@ function RequestMatching({ requestId }: { requestId: string }) {
               title="No suggestions yet"
               message={
                 canRun
-                  ? 'Run AI matching to get a ranked list of trainees for this request.'
+                  ? 'Run AI matching to get a ranked list, or add a trainee with the search above.'
                   : 'Nobody was matched to this request.'
               }
             />
@@ -272,7 +456,20 @@ function RequestMatching({ requestId }: { requestId: string }) {
                       </div>
                       <ol className="flex flex-col gap-3">
                         {group.items.map((item, index) => (
-                          <MatchCard key={item.matchId} match={item} rank={first + index + 1} />
+                          <MatchCard
+                            key={item.matchId}
+                            match={item}
+                            rank={first + index + 1}
+                            highlighted={highlighted === item.matchId}
+                            actions={{
+                              onViewCv: () => openCv(item.matchId),
+                              onToggle: changeable(item)
+                                ? () => void changeStatus(item, flip(item), 'card')
+                                : undefined,
+                              busy: saving === item.matchId,
+                              waiting: running || (saving !== null && saving !== item.matchId),
+                            }}
+                          />
                         ))}
                       </ol>
                     </section>
@@ -280,8 +477,46 @@ function RequestMatching({ requestId }: { requestId: string }) {
                 })}
             </div>
           )}
+
+          {canRun && matches.length > 0 && (
+            <SelectionBar
+              selected={suggested}
+              needed={request.developersNeeded}
+              notice={notice}
+              undoBusy={working}
+              onDismiss={() => setNotice(null)}
+            />
+          )}
+          {/* Without the bar (an empty or sent list), messages still show */}
+          {!(canRun && matches.length > 0) && notice && (
+            <NoticeLine notice={notice} undoBusy={working} onDismiss={() => setNotice(null)} />
+          )}
         </section>
       </div>
+
+      {cvMatch && cvIndex >= 0 && (
+        <TraineeCvPanel
+          requestId={request.hiringRequestId}
+          match={cvMatch}
+          position={{ index: cvIndex, count: cvOrder.length }}
+          onPrevious={cvIndex > 0 ? () => moveCv(-1) : undefined}
+          onNext={cvIndex < cvOrder.length - 1 ? () => moveCv(1) : undefined}
+          onClose={() => setCv(null)}
+          notice={notice}
+          undoBusy={working}
+          onDismissNotice={() => setNotice(null)}
+          toggle={
+            changeable(cvMatch)
+              ? {
+                  removed: cvMatch.status === 'Removed',
+                  busy: saving === cvMatch.matchId,
+                  waiting: running || (saving !== null && saving !== cvMatch.matchId),
+                  onToggle: () => void changeStatus(cvMatch, flip(cvMatch), 'panel'),
+                }
+              : undefined
+          }
+        />
+      )}
 
       <ConfirmDialog
         open={asking}
