@@ -1,7 +1,7 @@
-// Owner: Mohammad. SCRUM-34 and SCRUM-35, design screen 18: the lead trainer runs AI matching on a
-// hiring request, then edits the ranked list: removes and puts back trainees, adds anyone the AI
-// missed, and reads each CV in a panel. /matching lists the requests to match; /matching/:requestId
-// is one request. Sending the list (SCRUM-36) comes next, in the bottom bar.
+// Owner: Mohammad. SCRUM-34, 35 and 36, design screen 18: the lead trainer runs AI matching on a
+// hiring request, edits the ranked list (removes and puts back trainees, adds anyone the AI missed,
+// reads each CV in a panel), then sends it to the employment officer from the bottom bar.
+// /matching lists the requests to match; /matching/:requestId is one request.
 
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -29,6 +29,9 @@ import {
   type MatchingList,
   type MatchingRun,
   type Notice,
+  type SentList,
+  sendNote,
+  trainees,
 } from './matchingTypes'
 import { NoticeLine, SelectionBar } from './SelectionBar'
 import { TraineeCvPanel } from './TraineeCvPanel'
@@ -134,6 +137,10 @@ function RequestMatching({ requestId }: { requestId: string }) {
   const [version, setVersion] = useState(0)
   const [highlighted, setHighlighted] = useState<number | null>(null)
   const [cv, setCv] = useState<CvView | null>(null)
+  // SCRUM-36: the send dialog, the send call, and why it failed (shown in the dialog)
+  const [confirmingSend, setConfirmingSend] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState<string | null>(null)
   // One change at a time: the server answers each with the whole list, so answers can't cross
   const busy = useRef(false)
   // The card whose button gets the focus back after a change moves it to another group
@@ -181,7 +188,7 @@ function RequestMatching({ requestId }: { requestId: string }) {
   ).length
   const suggested = matches.filter((item) => item.status === 'Suggested').length
   const sent = matches.filter((item) => item.status !== 'Suggested' && item.status !== 'Removed')
-  const working = running || saving !== null
+  const working = running || saving !== null || sending
 
   // A new list from the server: the run, a change, or a reload after a clash
   function showList(next: MatchingList) {
@@ -287,6 +294,39 @@ function RequestMatching({ requestId }: { requestId: string }) {
     } finally {
       busy.current = false
       setSaving(null)
+    }
+  }
+
+  // Every Suggested trainee goes to the employment officer in one step; the list is read only after
+  async function sendList() {
+    if (busy.current) return
+    busy.current = true
+    setSending(true)
+    setSendError(null)
+
+    try {
+      const answer = await api.post<{ data: SentList }>(
+        `/hiring-requests/${requestId}/matching/send`,
+      )
+      showList(answer.data)
+      setConfirmingSend(false)
+      say(
+        'ok',
+        `Sent ${trainees(answer.data.sent)} to ${answer.data.request.companyName}. The employment officer takes it from here.`,
+      )
+    } catch (caught) {
+      // A clash (sent meanwhile, or a trainee who can't be matched any more) is fixed on the list,
+      // so the dialog closes and the list shows as it is now. Anything else stays in the dialog.
+      if (caught instanceof ApiError && (caught.status === 409 || caught.status === 404)) {
+        setConfirmingSend(false)
+        say('error', errorMessage(caught))
+        await refreshAfterClash(caught)
+      } else {
+        setSendError(errorMessage(caught))
+      }
+    } finally {
+      busy.current = false
+      setSending(false)
     }
   }
 
@@ -485,7 +525,19 @@ function RequestMatching({ requestId }: { requestId: string }) {
               notice={notice}
               undoBusy={working}
               onDismiss={() => setNotice(null)}
-            />
+            >
+              <Button
+                variant="primary"
+                className="sm:flex-none"
+                disabled={suggested === 0 || working}
+                onClick={() => {
+                  setSendError(null)
+                  setConfirmingSend(true)
+                }}
+              >
+                Send list to company
+              </Button>
+            </SelectionBar>
           )}
           {/* Without the bar (an empty or sent list), messages still show */}
           {!(canRun && matches.length > 0) && notice && (
@@ -517,6 +569,45 @@ function RequestMatching({ requestId }: { requestId: string }) {
           }
         />
       )}
+
+      <ConfirmDialog
+        open={confirmingSend}
+        title={`Send ${trainees(suggested)} to ${request.companyName}?`}
+        confirmLabel="Send list"
+        cancelLabel="Keep editing"
+        loading={sending}
+        error={sendError}
+        onConfirm={() => void sendList()}
+        onCancel={() => setConfirmingSend(false)}
+      >
+        <div className="flex flex-col gap-3">
+          <ol className="flex list-decimal flex-col gap-1 pl-5 font-semibold text-ink">
+            {active
+              .filter((item) => item.status === 'Suggested')
+              .map((item) => (
+                <li key={item.matchId} className="[overflow-wrap:anywhere]">
+                  {item.fullName}
+                  <span className="font-normal text-muted">
+                    {item.source === 'Lead' ? ', added by you' : ''}
+                  </span>
+                </li>
+              ))}
+          </ol>
+          <p
+            className={
+              suggested < request.developersNeeded ? 'font-semibold text-warn' : 'text-muted'
+            }
+          >
+            {sendNote(suggested, request.developersNeeded)}
+          </p>
+          <p className="text-muted">
+            {removed.length > 0 &&
+              `The ${removed.length === 1 ? 'trainee' : `${removed.length} trainees`} you removed ${removed.length === 1 ? "isn't" : "aren't"} sent. `}
+            After sending, the list can't change. The employment officer takes it to the company and
+            records each answer.
+          </p>
+        </div>
+      </ConfirmDialog>
 
       <ConfirmDialog
         open={asking}
