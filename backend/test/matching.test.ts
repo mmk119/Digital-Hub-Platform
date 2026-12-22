@@ -4,6 +4,7 @@ import { env } from '../src/config/env'
 import { checkAnswer, matchingAi, outputText } from '../src/modules/matching/matchingAi'
 import {
   anonymize,
+  compareCandidates,
   compareRows,
   MAX_CANDIDATES,
   pickCandidates,
@@ -14,6 +15,11 @@ import {
   type Candidate,
   type RankedRow,
 } from '../src/modules/matching/matchingRules'
+import {
+  addableQuerySchema,
+  addMatchSchema,
+  matchStatusSchema,
+} from '../src/modules/matching/matchingSchema'
 
 const realFetch = globalThis.fetch
 const realKey = env.openai.apiKey
@@ -262,4 +268,41 @@ test('topSuggestions keeps the best (needed + 2) in the order the lead sees', ()
     [1, 2, 3],
   )
   assert.equal(topSuggestions(scored, picked, 10).length, 5)
+})
+
+test('compareCandidates ranks the add search like the AI picks: group, JD skills, attendance, grade', () => {
+  const jd = 'React and Node.js developer'
+  const facts = (traineeId: number, changes: Partial<Candidate> = {}) =>
+    candidate(traineeId, changes)
+  const rows = [
+    facts(1, { group: 'B', skills: 'React, Node.js' }),
+    facts(2, { group: 'A', skills: 'Python', attendanceRate: 99 }),
+    facts(3, { group: 'A', skills: 'React', attendanceRate: 70 }),
+    facts(4, { group: 'A', skills: 'React', attendanceRate: 90 }),
+    facts(5, { group: 'C', skills: 'React, Node.js', attendanceRate: 100 }),
+  ]
+
+  const order = [...rows].sort((a, b) => compareCandidates(a, b, jd)).map((row) => row.traineeId)
+  assert.deepEqual(order, [4, 3, 2, 1, 5])
+})
+
+test('The edit schemas: only Removed or Suggested, a whole trainee id, and a short search', () => {
+  assert.equal(matchStatusSchema.safeParse({ status: 'Removed' }).success, true)
+  assert.equal(matchStatusSchema.safeParse({ status: 'Suggested' }).success, true)
+  for (const status of ['Sent', 'Accepted', 'removed', '', 1]) {
+    assert.equal(matchStatusSchema.safeParse({ status }).success, false, String(status))
+  }
+  assert.equal(matchStatusSchema.safeParse({ status: 'Removed', reason: 'x' }).success, false)
+
+  assert.equal(addMatchSchema.safeParse({ traineeId: 12 }).success, true)
+  for (const traineeId of ['12', 0, -3, 1.5, 2147483648, null]) {
+    const result = addMatchSchema.safeParse({ traineeId })
+    assert.equal(result.success, false, String(traineeId))
+    assert.equal(result.error?.issues[0].message, 'Choose a trainee to add.')
+  }
+
+  assert.deepEqual(addableQuerySchema.parse({ search: '  react  ' }), { search: 'react' })
+  assert.deepEqual(addableQuerySchema.parse({}), {})
+  assert.equal(addableQuerySchema.safeParse({ search: 'a'.repeat(101) }).success, false)
+  assert.equal(addableQuerySchema.safeParse({ cohort: '4' }).success, false)
 })

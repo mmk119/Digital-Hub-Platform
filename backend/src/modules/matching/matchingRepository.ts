@@ -41,6 +41,42 @@ export interface MatchRow {
   skillsText: string | null
 }
 
+// A trainee the lead can add from the search box (SCRUM-35): the facts a short card needs
+export interface AddableRow {
+  traineeId: number
+  fullName: string
+  cohortNumber: number | null
+  trackName: string | null
+  group: PriorityGroup
+  waitingFor: string | null
+  attendanceRate: number | null
+  averageGrade: number | null
+  skillsText: string | null
+}
+
+// Why a trainee can or can't be added, read inside the add transaction
+export interface TraineeMatchState {
+  role: string
+  isActive: boolean
+  enrollmentStatus: string | null
+  hadPlacement: boolean
+}
+
+// What the CV panel shows for one trainee
+export interface TraineeProfileRow {
+  traineeId: number
+  fullName: string
+  email: string
+  phone: string | null
+  githubUrl: string | null
+  bio: string | null
+  skillsText: string | null
+  cvText: string | null
+  hasCvFile: boolean
+  cohortNumber: number | null
+  trackName: string | null
+}
+
 // The pool, or one client inside a transaction
 type Database = typeof pool | PoolClient
 
@@ -72,6 +108,19 @@ const traineeFacts = `
   (SELECT ROUND(AVG(100.0 * ar.Grade / a.MaxGrade), 0)::int
    FROM AssignmentResults ar JOIN Assignments a ON a.AssignmentID = ar.AssignmentID
    WHERE ar.TraineeID = u.UserID AND ar.Grade IS NOT NULL) AS "averageGrade"`
+
+// Who can be matched at all, the same rule for the AI and for the lead: an active trainee,
+// in training or graduated (latest enrollment l), who never had a placement
+const matchable = `
+  u.Role = 'Trainee' AND u.IsActive
+  AND l.Status IN ('InTraining', 'Graduated')
+  AND NOT EXISTS (
+    SELECT 1 FROM Placements p JOIN Matches pm ON pm.MatchID = p.MatchID
+    WHERE pm.TraineeID = u.UserID
+  )`
+
+// The most CV text the panel gets: a long CV is still readable, a huge one can't slow the page
+const MAX_CV_TEXT = 20000
 
 // The company a trainee was sent to and hasn't answered yet, on another request
 const waitingJoin = `
@@ -125,12 +174,7 @@ export const matchingRepository = {
        JOIN Tracks t ON t.TrackID = c.TrackID
        LEFT JOIN TraineeProfiles tp ON tp.UserID = u.UserID
        ${waitingJoin}
-       WHERE u.Role = 'Trainee' AND u.IsActive
-         AND l.Status IN ('InTraining', 'Graduated')
-         AND NOT EXISTS (
-           SELECT 1 FROM Placements p JOIN Matches pm ON pm.MatchID = p.MatchID
-           WHERE pm.TraineeID = u.UserID
-         )
+       WHERE ${matchable}
          AND NOT EXISTS (
            SELECT 1 FROM Matches here
            WHERE here.HiringRequestID = $1 AND here.TraineeID = u.UserID
@@ -200,5 +244,131 @@ export const matchingRepository = {
       [requestId],
     )
     return result.rows
+  },
+  // Matchable trainees who are not on this request in any way. pattern is an ILIKE pattern on the
+  // name or the skills, or null for everyone. The service ranks them and keeps the first ones.
+  async findAddable(requestId: number, pattern: string | null): Promise<AddableRow[]> {
+    const result = await pool.query<AddableRow>(
+      `SELECT u.UserID AS "traineeId", u.FullName AS "fullName",
+              c.CohortNumber AS "cohortNumber", t.TrackName AS "trackName",
+              tp.Skills AS "skillsText",
+              ${traineeFacts}
+       FROM Users u
+       JOIN (${latestEnrollment}) l ON l.TraineeID = u.UserID
+       JOIN Cohorts c ON c.CohortID = l.CohortID
+       JOIN Tracks t ON t.TrackID = c.TrackID
+       LEFT JOIN TraineeProfiles tp ON tp.UserID = u.UserID
+       ${waitingJoin}
+       WHERE ${matchable}
+         AND NOT EXISTS (
+           SELECT 1 FROM Matches here
+           WHERE here.HiringRequestID = $1 AND here.TraineeID = u.UserID
+         )
+         AND ($2::text IS NULL OR u.FullName ILIKE $2 OR tp.Skills ILIKE $2)`,
+      [requestId, pattern],
+    )
+    return result.rows
+  },
+
+  // null when there is no such user
+  async findTraineeState(traineeId: number, client: PoolClient): Promise<TraineeMatchState | null> {
+    const result = await client.query<TraineeMatchState>(
+      `SELECT u.Role AS "role", u.IsActive AS "isActive", l.Status AS "enrollmentStatus",
+              EXISTS (
+                SELECT 1 FROM Placements p JOIN Matches pm ON pm.MatchID = p.MatchID
+                WHERE pm.TraineeID = u.UserID
+              ) AS "hadPlacement"
+       FROM Users u
+       LEFT JOIN (${latestEnrollment}) l ON l.TraineeID = u.UserID
+       WHERE u.UserID = $1`,
+      [traineeId],
+    )
+    return result.rows[0] ?? null
+  },
+
+  // The new match's id, or null when the trainee is already on this request
+  async insertLeadMatch(
+    requestId: number,
+    traineeId: number,
+    addedBy: number,
+    client: PoolClient,
+  ): Promise<number | null> {
+    const result = await client.query<{ matchId: number }>(
+      `INSERT INTO Matches (HiringRequestID, TraineeID, Source, AddedBy, Status)
+       VALUES ($1, $2, 'Lead', $3, 'Suggested')
+       ON CONFLICT (HiringRequestID, TraineeID) DO NOTHING
+       RETURNING MatchID AS "matchId"`,
+      [requestId, traineeId, addedBy],
+    )
+    return result.rows[0]?.matchId ?? null
+  },
+
+  // The status of the trainee's row on this request, to explain a duplicate
+  async findStatusOnRequest(
+    requestId: number,
+    traineeId: number,
+    client: PoolClient,
+  ): Promise<MatchStatus | null> {
+    const result = await client.query<{ status: MatchStatus }>(
+      'SELECT Status AS "status" FROM Matches WHERE HiringRequestID = $1 AND TraineeID = $2',
+      [requestId, traineeId],
+    )
+    return result.rows[0]?.status ?? null
+  },
+
+  // The lead started working on the list, so an Open request becomes Matching
+  async markMatching(requestId: number, client: PoolClient): Promise<void> {
+    await client.query(
+      `UPDATE HiringRequests SET Status = 'Matching' WHERE HiringRequestID = $1 AND Status = 'Open'`,
+      [requestId],
+    )
+  },
+
+  // Which request a match is on, read before locking so the locks go request first, then match
+  async findMatchRequestId(matchId: number): Promise<number | null> {
+    const result = await pool.query<{ requestId: number }>(
+      'SELECT HiringRequestID AS "requestId" FROM Matches WHERE MatchID = $1',
+      [matchId],
+    )
+    return result.rows[0]?.requestId ?? null
+  },
+
+  async lockMatch(
+    matchId: number,
+    client: PoolClient,
+  ): Promise<{ requestId: number; status: MatchStatus } | null> {
+    const result = await client.query<{ requestId: number; status: MatchStatus }>(
+      `SELECT HiringRequestID AS "requestId", Status AS "status"
+       FROM Matches WHERE MatchID = $1 FOR UPDATE`,
+      [matchId],
+    )
+    return result.rows[0] ?? null
+  },
+
+  async setMatchStatus(
+    matchId: number,
+    status: 'Removed' | 'Suggested',
+    client: PoolClient,
+  ): Promise<void> {
+    await client.query('UPDATE Matches SET Status = $2 WHERE MatchID = $1', [matchId, status])
+  },
+
+  // The profile and CV text of one trainee, for the panel next to the list
+  async findProfile(traineeId: number): Promise<TraineeProfileRow | null> {
+    const result = await pool.query<TraineeProfileRow>(
+      `SELECT u.UserID AS "traineeId", u.FullName AS "fullName", u.Email AS "email",
+              tp.Phone AS "phone", tp.GitHubUrl AS "githubUrl", tp.Bio AS "bio",
+              tp.Skills AS "skillsText", LEFT(tp.CvText, ${MAX_CV_TEXT}) AS "cvText",
+              tp.CvFilePath IS NOT NULL AS "hasCvFile",
+              c.CohortNumber AS "cohortNumber", t.TrackName AS "trackName"
+       FROM Users u
+       LEFT JOIN TraineeProfiles tp ON tp.UserID = u.UserID
+       LEFT JOIN (${latestEnrollment}) l ON l.TraineeID = u.UserID
+       LEFT JOIN Cohorts c ON c.CohortID = l.CohortID
+       LEFT JOIN Tracks t ON t.TrackID = c.TrackID
+       WHERE u.UserID = $1 AND u.Role = 'Trainee'`,
+      [traineeId],
+    )
+    return result.rows[0] ?? null
   },
 }

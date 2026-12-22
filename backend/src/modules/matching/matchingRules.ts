@@ -98,20 +98,31 @@ export function anonymize(text: string | null, fullName: string): string {
   return clean.replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT)
 }
 
-// Never sent first, then the most JD skills, then attendance, then grades: the 20 the AI reads
-export function pickCandidates(candidates: Candidate[], jdText: string): Candidate[] {
-  const groupOrder: Record<PriorityGroup, number> = { A: 0, B: 1, C: 2 }
+// What ordering trainees before any score needs
+export interface PickFacts {
+  traineeId: number
+  group: PriorityGroup
+  skills: string | null
+  attendanceRate: number | null
+  averageGrade: number | null
+}
 
-  return [...candidates]
-    .sort(
-      (a, b) =>
-        groupOrder[a.group] - groupOrder[b.group] ||
-        skillsInJd(b.skills, jdText).length - skillsInJd(a.skills, jdText).length ||
-        (b.attendanceRate ?? -1) - (a.attendanceRate ?? -1) ||
-        (b.averageGrade ?? -1) - (a.averageGrade ?? -1) ||
-        a.traineeId - b.traineeId,
-    )
-    .slice(0, MAX_CANDIDATES)
+const groupOrder: Record<PriorityGroup, number> = { A: 0, B: 1, C: 2 }
+
+// Never sent first, then the most JD skills, then attendance, then grades
+export function compareCandidates(a: PickFacts, b: PickFacts, jdText: string): number {
+  return (
+    groupOrder[a.group] - groupOrder[b.group] ||
+    skillsInJd(b.skills, jdText).length - skillsInJd(a.skills, jdText).length ||
+    (b.attendanceRate ?? -1) - (a.attendanceRate ?? -1) ||
+    (b.averageGrade ?? -1) - (a.averageGrade ?? -1) ||
+    a.traineeId - b.traineeId
+  )
+}
+
+// The 20 the AI reads, in that order
+export function pickCandidates(candidates: Candidate[], jdText: string): Candidate[] {
+  return [...candidates].sort((a, b) => compareCandidates(a, b, jdText)).slice(0, MAX_CANDIDATES)
 }
 
 // T1, T2... in the order picked; the map turns them back into trainee ids

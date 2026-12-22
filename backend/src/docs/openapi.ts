@@ -39,7 +39,7 @@ export const openApiDocument = {
     {
       name: 'AI matching',
       description:
-        'The lead trainer runs AI matching on a hiring request and reads the ranked list',
+        'The lead trainer runs AI matching on a hiring request, edits the ranked list and reads each CV',
     },
     { name: 'Placements', description: 'Placement overview and outcome management' },
     { name: 'Search', description: 'The top bar search, scoped to what each role can open' },

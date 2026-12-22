@@ -1,19 +1,24 @@
-// Matching module service: runs AI matching and reads the ranked list. It never uses req or res.
-// The AI scores the fit; the rules in matchingRules decide who goes first.
+// Matching module service: runs AI matching, reads the ranked list, and lets the lead edit it
+// (SCRUM-35). It never uses req or res. The AI scores the fit; the rules in matchingRules decide
+// who goes first, and the lead has the final say.
 
-import { parseId } from '../../common/schemas'
+import { parseId, parseInput } from '../../common/schemas'
 import { withTransaction } from '../../db/transaction'
 import { HttpError } from '../../errors/HttpError'
 import type { AuthUser } from '../../middleware/auth'
 import { redactSensitiveData } from '../../utils/errorLogger'
 import { matchingAi } from './matchingAi'
+import { likePattern } from '../search/searchSchema'
 import {
   matchingRepository,
+  type AddableRow,
   type HiringStatus,
   type MatchingRequest,
   type MatchRow,
+  type TraineeProfileRow,
 } from './matchingRepository'
 import {
+  compareCandidates,
   compareRows,
   pickCandidates,
   skillsInJd,
@@ -23,9 +28,14 @@ import {
   topSuggestions,
   type ScoredCandidate,
 } from './matchingRules'
+import { addableQuerySchema, addMatchSchema, matchStatusSchema } from './matchingSchema'
 
 const NOT_FOUND = 'Hiring request not found.'
+const MATCH_NOT_FOUND = 'Match not found.'
+// Matching runs, and the list can change, only while the request is Open or Matching
 const CAN_RUN: HiringStatus[] = ['Open', 'Matching']
+// The add search shows at most this many trainees; the lead types more to narrow it
+export const ADDABLE_LIMIT = 20
 export const FALLBACK_MESSAGE = "The AI didn't answer, so this list uses the matching rules only."
 export const NOBODY_MESSAGE =
   'Nobody can be matched right now: every trainee already had an internship or is on this list.'
@@ -42,6 +52,25 @@ export interface MatchingList {
   request: MatchingRequestSummary
   // In the order the lead sees: worked out on every read, so it follows the live data
   matches: MatchView[]
+}
+
+// A trainee the lead can add, with their skills and the ones this JD names
+export type AddableTrainee = Omit<AddableRow, 'skillsText'> & {
+  skills: string[]
+  jdSkills: string[]
+}
+
+export interface AddableList {
+  trainees: AddableTrainee[]
+  // How many match the search in all, so the page can say "20 of 31"
+  total: number
+}
+
+export type TraineeProfile = Omit<TraineeProfileRow, 'skillsText' | 'hasCvFile'> & {
+  skills: string[]
+  jdSkills: string[]
+  // The PDF for staff (Jeneen's route), or null when only the text or nothing was saved
+  cvUrl: string | null
 }
 
 export interface MatchingRun extends MatchingList {
@@ -79,6 +108,16 @@ async function list(request: MatchingRequest): Promise<MatchingList> {
       skills: splitSkills(skillsText),
       jdSkills: skillsInJd(skillsText, jd),
     })),
+  }
+}
+
+// The list can only change while the request is Open or Matching
+function assertEditable(status: HiringStatus): void {
+  if (status === 'Sent') {
+    throw new HttpError(409, "This list was already sent, so it can't change.")
+  }
+  if (!CAN_RUN.includes(status)) {
+    throw new HttpError(409, `This request is ${status.toLowerCase()}, so its list can't change.`)
   }
 }
 
@@ -158,6 +197,129 @@ export const matchingService = {
     return {
       ...updated,
       run: { usedAi, candidates: picked.length, suggested: suggestions.length, message },
+    }
+  },
+  // Take a trainee off the list (Removed), or put them back (Suggested)
+  async changeStatus(id: unknown, body: unknown): Promise<MatchingList> {
+    const matchId = parseId(id, 'Match id')
+    const { status } = parseInput(matchStatusSchema, body)
+
+    const requestId = await matchingRepository.findMatchRequestId(matchId)
+    if (requestId === null) {
+      throw new HttpError(404, MATCH_NOT_FOUND)
+    }
+
+    // The request first, then the match: the same order as a run, so the two never deadlock
+    await withTransaction(async (client) => {
+      const requestStatus = await matchingRepository.lockRequestStatus(requestId, client)
+      const match = await matchingRepository.lockMatch(matchId, client)
+
+      if (requestStatus === null || match === null || match.requestId !== requestId) {
+        throw new HttpError(404, MATCH_NOT_FOUND)
+      }
+
+      assertEditable(requestStatus)
+
+      if (match.status !== 'Suggested' && match.status !== 'Removed') {
+        throw new HttpError(
+          409,
+          'This trainee was already sent to the company, so they stay on the list.',
+        )
+      }
+
+      // Asking twice (a double click) changes nothing and still answers with the list
+      if (match.status !== status) {
+        await matchingRepository.setMatchStatus(matchId, status, client)
+      }
+    })
+
+    return list(await findRequestOr404(requestId))
+  },
+
+  // Add a trainee the AI missed. They join the list as "Added by lead", with no score.
+  async addTrainee(id: unknown, body: unknown, user: AuthUser): Promise<MatchingList> {
+    const requestId = parseId(id, 'Hiring request id')
+    const { traineeId } = parseInput(addMatchSchema, body)
+
+    await withTransaction(async (client) => {
+      const status = await matchingRepository.lockRequestStatus(requestId, client)
+      if (status === null) {
+        throw new HttpError(404, NOT_FOUND)
+      }
+      assertEditable(status)
+
+      const trainee = await matchingRepository.findTraineeState(traineeId, client)
+      if (!trainee || trainee.role !== 'Trainee' || !trainee.isActive) {
+        throw new HttpError(404, 'Trainee not found.')
+      }
+      if (trainee.enrollmentStatus !== 'InTraining' && trainee.enrollmentStatus !== 'Graduated') {
+        throw new HttpError(400, 'Only trainees in training or graduated can be matched.')
+      }
+      if (trainee.hadPlacement) {
+        throw new HttpError(
+          400,
+          "This trainee already had an internship, so they can't be matched.",
+        )
+      }
+
+      const added = await matchingRepository.insertLeadMatch(requestId, traineeId, user.id, client)
+      if (added === null) {
+        const current = await matchingRepository.findStatusOnRequest(requestId, traineeId, client)
+        throw new HttpError(
+          409,
+          current === 'Removed'
+            ? 'This trainee is under Removed. Put them back from there.'
+            : 'This trainee is already on the list.',
+        )
+      }
+
+      await matchingRepository.markMatching(requestId, client)
+    })
+
+    return list(await findRequestOr404(requestId))
+  },
+
+  // Who the lead can add: matchable and not on this request, ranked like the AI picks them
+  async findAddable(id: unknown, query: unknown): Promise<AddableList> {
+    const request = await findRequestOr404(parseId(id, 'Hiring request id'))
+    const { search } = parseInput(addableQuerySchema, query)
+    const rows = await matchingRepository.findAddable(
+      request.hiringRequestId,
+      search ? likePattern(search) : null,
+    )
+
+    // Ranked with the role title too, like a run; the marked skills follow the JD, like the cards
+    const jdForRules = `${request.roleTitle}. ${request.jdText ?? ''}`
+    const ranked = rows
+      .map((row) => ({ ...row, skills: row.skillsText }))
+      .sort((a, b) => compareCandidates(a, b, jdForRules))
+
+    return {
+      total: rows.length,
+      trainees: ranked.slice(0, ADDABLE_LIMIT).map(({ skillsText, skills: _skills, ...row }) => ({
+        ...row,
+        skills: splitSkills(skillsText),
+        jdSkills: skillsInJd(skillsText, request.jdText ?? ''),
+      })),
+    }
+  },
+
+  // The CV panel: one trainee's profile and CV text, with the skills this JD names
+  async getProfile(id: unknown, traineeIdValue: unknown): Promise<TraineeProfile> {
+    const request = await findRequestOr404(parseId(id, 'Hiring request id'))
+    const traineeId = parseId(traineeIdValue, 'Trainee id')
+    const profile = await matchingRepository.findProfile(traineeId)
+
+    if (!profile) {
+      throw new HttpError(404, 'Trainee not found.')
+    }
+
+    const { skillsText, hasCvFile, ...rest } = profile
+    return {
+      ...rest,
+      skills: splitSkills(skillsText),
+      jdSkills: skillsInJd(skillsText, request.jdText ?? ''),
+      cvUrl: hasCvFile ? `/api/trainees/${traineeId}/cv` : null,
     }
   },
 }
