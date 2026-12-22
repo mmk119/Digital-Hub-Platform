@@ -17,6 +17,8 @@ const SHAGHIG = 7
 const OFFICER = 9
 const TRAINEE = 12
 
+const LIST_CHANGED = 'The list changed since you opened it. Check the names and send again.'
+
 let baseUrl: string
 let close: () => Promise<void>
 // Every request and user this file makes, removed at the end
@@ -227,18 +229,21 @@ test('Two sends at the same moment: one wins, the other gets 409', async () => {
   assert.equal(winner?.body.data.sent, 2)
 })
 
-test('An empty list gives 400: nobody suggested, or everyone removed', async () => {
+test('Nobody Suggested any more (everyone removed meanwhile, or never any) gives 409', async () => {
+  // The dialog confirmed one trainee, but the request has nobody, or another lead removed everyone
   const open = await makeRequest('Open')
   const empty = await send(open, RIM, { traineeIds: [T1] })
-  assert.equal(empty.status, 400)
-  assert.equal(empty.body.error, 'Add at least one trainee before sending.')
+  assert.equal(empty.status, 409)
+  assert.equal(empty.body.error, LIST_CHANGED)
   assert.equal((await saved(open)).status, 'Open')
 
   const allRemoved = await makeRequest('Matching', [[T1, 'AI', 'Removed']])
   const removed = await send(allRemoved, RIM, { traineeIds: [T1] })
-  assert.equal(removed.status, 400)
-  assert.equal(removed.body.error, 'Add at least one trainee before sending.')
-  assert.equal((await saved(allRemoved)).status, 'Matching')
+  assert.equal(removed.status, 409)
+  assert.equal(removed.body.error, LIST_CHANGED)
+  const after = await saved(allRemoved)
+  assert.equal(after.status, 'Matching')
+  assert.equal(after.matches[0].status, 'Removed')
 })
 
 test('A closed or cancelled request is never sent', async () => {
@@ -280,8 +285,6 @@ test("A trainee who can't be matched any more blocks the send, and nothing is se
   assert.equal(sent.status, 200)
   assert.equal(sent.body.data.sent, 1)
 })
-
-const LIST_CHANGED = 'The list changed since you opened it. Check the names and send again.'
 
 test('The list changed after the dialog opened: added, removed or swapped gives 409', async () => {
   // [what the dialog showed, what is Suggested when Send list is clicked]
@@ -325,7 +328,6 @@ test('A bad traineeIds gives 400 and sends nothing', async () => {
     [{ traineeIds: [0] }, 'traineeIds.0'],
     [{ traineeIds: [1.5] }, 'traineeIds.0'],
     [{ traineeIds: [T1, T1] }, 'traineeIds'],
-    [{ traineeIds: Array.from({ length: 101 }, (_, index) => index + 1) }, 'traineeIds'],
     [{ traineeIds: [T1], status: 'Sent' }, 'input'],
   ]
 
@@ -440,4 +442,13 @@ test('A placement in progress for a trainee on the list: the send waits for it',
     other.release()
     await removeTrainee(traineeId, cohortId)
   }
+})
+
+test('There is no limit on how many trainees a list sends (BRD)', async () => {
+  // 101 confirmed ids that don't match the list: refused as a changed list (409), not as too many
+  const id = await makeRequest('Matching', [[T1, 'AI', 'Suggested']])
+  const many = Array.from({ length: 101 }, (_, index) => index + 1)
+  const answer = await send(id, RIM, { traineeIds: many })
+  assert.equal(answer.status, 409)
+  assert.equal(answer.body.error, LIST_CHANGED)
 })

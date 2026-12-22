@@ -32,7 +32,8 @@ export const sendListSchema = z.strictObject({
   traineeIds: z
     .array(traineeId, 'Send the list of trainees you confirmed.')
     .min(1, 'Choose at least one trainee to send.')
-    .max(100, 'Send at most 100 trainees at once.')
+    // No upper limit: the BRD has none on matches per request. The 50 kb body limit of the app
+    // already refuses a huge payload (413) before it gets here.
     .refine((ids) => new Set(ids).size === ids.length, 'Each trainee can be on the list once.'),
 })
 

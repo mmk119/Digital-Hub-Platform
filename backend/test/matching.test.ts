@@ -325,15 +325,17 @@ test('sameIds: the same trainees in any order, nothing more or less', () => {
   assert.equal(sameIds([], []), true)
 })
 
-test('sendListSchema: 1 to 100 whole trainee ids, each once, nothing else', () => {
+test('sendListSchema: at least one whole trainee id, each once, no upper limit, nothing else', () => {
   assert.deepEqual(sendListSchema.parse({ traineeIds: [16, 17] }), { traineeIds: [16, 17] })
+  // The BRD sets no limit on matches per request
+  const many = Array.from({ length: 150 }, (_, index) => index + 1)
+  assert.equal(sendListSchema.safeParse({ traineeIds: many }).success, true)
   const refused = [
     {},
     { traineeIds: [] },
     { traineeIds: [16, 16] },
     { traineeIds: [-1] },
     { traineeIds: ['16'] },
-    { traineeIds: Array.from({ length: 101 }, (_, index) => index + 1) },
     { traineeIds: [16], extra: true },
   ]
   for (const body of refused) {

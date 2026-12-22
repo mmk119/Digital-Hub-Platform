@@ -394,10 +394,9 @@ export const matchingService = {
       // Then the trainees and their enrollments, so a placement, a closed account or a drop
       // waits until this send is done, and the check below stays true until we commit
       const current = await matchingRepository.lockSuggestedTrainees(requestId, client)
-      if (current.length === 0) {
-        throw new HttpError(400, 'Add at least one trainee before sending.')
-      }
-      // Someone added, removed or swapped a trainee after the dialog opened
+      // Someone added, removed or swapped a trainee after the dialog opened. The dialog always
+      // confirms at least one, so nobody Suggested now means the list changed too (409, not 400):
+      // the page then loads the list again instead of keeping old names
       if (!sameIds(current, traineeIds)) {
         throw new HttpError(409, LIST_CHANGED)
       }

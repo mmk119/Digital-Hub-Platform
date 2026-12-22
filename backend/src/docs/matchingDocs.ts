@@ -379,7 +379,6 @@ export const matchingPaths = {
                 traineeIds: {
                   type: 'array',
                   minItems: 1,
-                  maxItems: 100,
                   uniqueItems: true,
                   items: { type: 'integer', minimum: 1 },
                   example: [16, 17, 18],
@@ -403,15 +402,16 @@ export const matchingPaths = {
         },
         400: {
           description:
-            'A bad traineeIds (missing, empty, not whole numbers, a trainee twice, over 100), or ' +
-            '"Add at least one trainee before sending." when nobody is Suggested.',
+            'A bad traineeIds: missing, empty, not whole numbers, or a trainee twice. There is no ' +
+            'upper limit, as the BRD sets none on matches per request.',
         },
         401: { $ref: '#/components/responses/Unauthorized' },
         403: { $ref: '#/components/responses/Forbidden' },
         404: { $ref: '#/components/responses/NotFound' },
         409: {
           description:
-            '"The list changed since you opened it. Check the names and send again.", "This list ' +
+            '"The list changed since you opened it. Check the names and send again." (also when ' +
+            'everyone was removed or nobody is Suggested any more), "This list ' +
             'was already sent.", the request is closed or cancelled, or a trainee on the list ' +
             "can't be matched any more. Nothing is sent.",
         },

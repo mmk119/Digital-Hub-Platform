@@ -51,7 +51,7 @@
       ]
     },
     {
-      "name": "Send an empty list gives 400 (request 6 is Open)",
+      "name": "Nobody Suggested on request 6 (Open) gives 409: the list changed",
       "request": {
         "method": "POST",
         "url": "{{baseUrl}}/hiring-requests/6/matching/send",
@@ -77,8 +77,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Expected 400', () => pm.response.to.have.status(400))",
-              "pm.test('Says to add a trainee', () => pm.expect(pm.response.json().error).to.eql('Add at least one trainee before sending.'))"
+              "pm.test('Expected 409', () => pm.response.to.have.status(409))",
+              "pm.test('List changed', () => pm.expect(pm.response.json().error).to.eql('The list changed since you opened it. Check the names and send again.'))"
             ]
           }
         }
