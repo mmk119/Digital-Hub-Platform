@@ -75,6 +75,11 @@ export type TraineeProfile = Omit<TraineeProfileRow, 'skillsText' | 'hasCvFile'>
   cvUrl: string | null
 }
 
+// The list after sending, and how many trainees went to the company
+export interface SentList extends MatchingList {
+  sent: number
+}
+
 export interface MatchingRun extends MatchingList {
   run: {
     usedAi: boolean
@@ -111,6 +116,12 @@ async function list(request: MatchingRequest): Promise<MatchingList> {
       jdSkills: skillsInJd(skillsText, jd),
     })),
   }
+}
+
+// "Bilal Odeh", "Bilal Odeh and Lina Haddad", "A, B and C"
+export function joinNames(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? ''
+  return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
 }
 
 // The list can only change while the request is Open or Matching
@@ -345,5 +356,46 @@ export const matchingService = {
     }
 
     return { path: found.path, fileName: `${found.fullName} CV.pdf` }
+  },
+
+  // SCRUM-36: send the list. In one transaction every Suggested trainee becomes Sent and the
+  // request becomes Sent, so the employment officer sees the whole list or nothing.
+  async sendList(id: unknown): Promise<SentList> {
+    const requestId = parseId(id, 'Hiring request id')
+    let sent = 0
+
+    await withTransaction(async (client) => {
+      // Locked first, so two clicks or two leads can't send the same list twice
+      const status = await matchingRepository.lockRequestStatus(requestId, client)
+      if (status === null) {
+        throw new HttpError(404, NOT_FOUND)
+      }
+      if (status === 'Sent') {
+        throw new HttpError(409, 'This list was already sent.')
+      }
+      if (!CAN_RUN.includes(status)) {
+        throw new HttpError(
+          409,
+          `This request is ${status.toLowerCase()}, so its list can't be sent.`,
+        )
+      }
+
+      const stale = await matchingRepository.findStaleSuggestions(requestId, client)
+      if (stale.length > 0) {
+        throw new HttpError(
+          409,
+          `${joinNames(stale)} can't be matched any more: they got an internship or left the ` +
+            'program. Remove them before sending.',
+        )
+      }
+
+      sent = await matchingRepository.sendSuggestions(requestId, client)
+      if (sent === 0) {
+        throw new HttpError(400, 'Add at least one trainee before sending.')
+      }
+      await matchingRepository.markSent(requestId, client)
+    })
+
+    return { ...(await list(await findRequestOr404(requestId))), sent }
   },
 }

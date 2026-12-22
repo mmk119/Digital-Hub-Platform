@@ -383,4 +383,36 @@ export const matchingRepository = {
     )
     return result.rows[0] ?? null
   },
+
+  // SCRUM-36: Suggested trainees who can't be matched any more (an internship since, or they
+  // left), so the list is never sent with them. Names only, for the message.
+  async findStaleSuggestions(requestId: number, client: PoolClient): Promise<string[]> {
+    const result = await client.query<{ fullName: string }>(
+      `SELECT u.FullName AS "fullName"
+       FROM Matches m
+       JOIN Users u ON u.UserID = m.TraineeID
+       LEFT JOIN (${latestEnrollment}) l ON l.TraineeID = u.UserID
+       WHERE m.HiringRequestID = $1 AND m.Status = 'Suggested'
+         AND NOT COALESCE((${matchable}), false)
+       ORDER BY u.FullName`,
+      [requestId],
+    )
+    return result.rows.map((row) => row.fullName)
+  },
+
+  // Every Suggested trainee becomes Sent now; Removed ones stay with the lead. How many were sent.
+  async sendSuggestions(requestId: number, client: PoolClient): Promise<number> {
+    const result = await client.query(
+      `UPDATE Matches SET Status = 'Sent', SentAt = CURRENT_TIMESTAMP
+       WHERE HiringRequestID = $1 AND Status = 'Suggested'`,
+      [requestId],
+    )
+    return result.rowCount ?? 0
+  },
+
+  async markSent(requestId: number, client: PoolClient): Promise<void> {
+    await client.query(`UPDATE HiringRequests SET Status = 'Sent' WHERE HiringRequestID = $1`, [
+      requestId,
+    ])
+  },
 }

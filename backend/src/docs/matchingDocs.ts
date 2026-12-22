@@ -1,5 +1,5 @@
 // Swagger docs for the matching module: run AI matching and read the ranked list (SCRUM-34),
-// then edit the list and read each trainee's CV (SCRUM-35).
+// then edit the list and read each trainee's CV (SCRUM-35), and send it (SCRUM-36).
 
 const groups = ['A', 'B', 'C']
 const matchStatuses = ['Suggested', 'Removed', 'Sent', 'Accepted', 'NotAccepted']
@@ -350,6 +350,38 @@ export const matchingPaths = {
           content: { 'application/pdf': { schema: { type: 'string', format: 'binary' } } },
         },
         ...errors,
+      },
+    },
+  },
+  '/hiring-requests/{id}/matching/send': {
+    post: {
+      tags: ['AI matching'],
+      summary: 'Send the final list to the employment officer (director and lead trainer)',
+      description:
+        'In one transaction every Suggested trainee becomes Sent (SentAt = now) and the request ' +
+        'becomes Sent. Removed trainees stay with the lead and are never shown to the employment ' +
+        'officer. A Suggested trainee who got an internship or left since blocks the send (409), ' +
+        'so the list never goes out with them.',
+      parameters: [requestIdParameter],
+      responses: {
+        200: {
+          description: 'The sent list, read only from now on, and how many were sent',
+          ...listResponse({
+            allOf: [
+              { $ref: '#/components/schemas/MatchingList' },
+              { type: 'object', properties: { sent: { type: 'integer', example: 4 } } },
+            ],
+          }),
+        },
+        400: { description: '"Add at least one trainee before sending."' },
+        401: { $ref: '#/components/responses/Unauthorized' },
+        403: { $ref: '#/components/responses/Forbidden' },
+        404: { $ref: '#/components/responses/NotFound' },
+        409: {
+          description:
+            '"This list was already sent.", the request is closed or cancelled, or a trainee on ' +
+            "the list can't be matched any more.",
+        },
       },
     },
   },

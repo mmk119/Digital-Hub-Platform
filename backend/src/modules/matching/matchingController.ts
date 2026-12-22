@@ -50,4 +50,9 @@ export const matchingController = {
     const file = await matchingService.cvFile(req.params.id, req.params.traineeId)
     await sendStoredPdf(res, file.path, file.fileName)
   },
+
+  async sendList(req: Request, res: Response): Promise<void> {
+    const sent = await matchingService.sendList(req.params.id)
+    res.json({ data: sent })
+  },
 }

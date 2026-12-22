@@ -15,6 +15,7 @@ import {
   type Candidate,
   type RankedRow,
 } from '../src/modules/matching/matchingRules'
+import { joinNames } from '../src/modules/matching/matchingService'
 import {
   addableQuerySchema,
   addMatchSchema,
@@ -305,4 +306,11 @@ test('The edit schemas: only Removed or Suggested, a whole trainee id, and a sho
   assert.deepEqual(addableQuerySchema.parse({}), {})
   assert.equal(addableQuerySchema.safeParse({ search: 'a'.repeat(101) }).success, false)
   assert.equal(addableQuerySchema.safeParse({ cohort: '4' }).success, false)
+})
+
+test('joinNames writes names the way a sentence does', () => {
+  assert.equal(joinNames([]), '')
+  assert.equal(joinNames(['Bilal Odeh']), 'Bilal Odeh')
+  assert.equal(joinNames(['Bilal Odeh', 'Lina Haddad']), 'Bilal Odeh and Lina Haddad')
+  assert.equal(joinNames(['A', 'B', 'C']), 'A, B and C')
 })

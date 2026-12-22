@@ -1,5 +1,5 @@
-// Matching module routes (SCRUM-34, SCRUM-35). Only the director and a lead trainer match
-// trainees and edit the list.
+// Matching module routes (SCRUM-34, SCRUM-35, SCRUM-36). Only the director and a lead trainer
+// match trainees, edit the list and send it.
 // Paths are full (after /api), next to the hiring request routes.
 
 import { Router } from 'express'
@@ -46,3 +46,6 @@ matchingRoutes.get(
   ...leadOnly,
   matchingController.downloadCv,
 )
+
+// SCRUM-36: the lead sends the final list to the employment officer
+matchingRoutes.post('/hiring-requests/:id/matching/send', ...leadOnly, matchingController.sendList)
