@@ -42,6 +42,97 @@ const errors = {
 }
 const success = { description: 'The day with its complete list of trainee names and records.' }
 export const attendancePaths = {
+  '/me/absence-requests': {
+    get: {
+      tags,
+      summary: 'List my absence requests',
+      responses: {
+        200: { description: 'Own requests, newest first.' },
+        401: errors[401],
+        403: { description: 'Trainees only.' },
+      },
+    },
+    post: {
+      tags,
+      summary: 'Request an absence',
+      description:
+        'Start up to seven calendar days ago in Beirut or later. End on or after the start. Submit a new request for corrections.',
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              additionalProperties: false,
+              required: ['startDate', 'endDate', 'reason'],
+              properties: {
+                startDate: date,
+                endDate: date,
+                reason: { type: 'string', minLength: 10, maxLength: 500 },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        201: { description: 'Pending request.' },
+        400: { description: 'Invalid date range or reason.' },
+        401: errors[401],
+        403: { description: 'Trainees only.' },
+      },
+    },
+  },
+  '/absence-requests': {
+    get: {
+      tags,
+      summary: 'List requests visible to the reviewer',
+      parameters: [
+        {
+          name: 'status',
+          in: 'query',
+          schema: { type: 'string', enum: ['Pending', 'Approved', 'Rejected'] },
+        },
+        { name: 'cohortId', in: 'query', schema: { type: 'integer', minimum: 1 } },
+      ],
+      responses: {
+        200: {
+          description:
+            'Requests with trainee name, cohort, dates, reason, status and review details.',
+        },
+        400: { description: 'Invalid filters.' },
+        401: errors[401],
+        403: { description: 'Reviewers only.' },
+      },
+    },
+  },
+  '/absence-requests/{id}': {
+    patch: {
+      tags,
+      summary: 'Review a pending request once',
+      parameters: [id],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              additionalProperties: false,
+              required: ['status'],
+              properties: { status: { type: 'string', enum: ['Approved', 'Rejected'] } },
+            },
+          },
+        },
+      },
+      responses: {
+        200: { description: 'Reviewed request. Approval excuses existing Absent marks.' },
+        400: { description: 'Invalid decision.' },
+        401: errors[401],
+        403: { description: 'Reviewers only.' },
+        404: { description: 'Request not visible.' },
+        409: { description: 'Already reviewed.' },
+      },
+    },
+  },
   '/cohorts/{id}/register': {
     get: {
       tags,

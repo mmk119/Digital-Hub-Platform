@@ -31,3 +31,10 @@ attendanceRoutes.get(
   requireCohortStaff(),
   attendanceController.register,
 )
+
+const trainee = [requireAuth, requireRole('Trainee')]
+const reviewers = [requireAuth, requireRole('Director', 'Admin', 'Trainer')]
+attendanceRoutes.post('/me/absence-requests', ...trainee, attendanceController.requestAbsence)
+attendanceRoutes.get('/me/absence-requests', ...trainee, attendanceController.listAbsences)
+attendanceRoutes.get('/absence-requests', ...reviewers, attendanceController.listAbsences)
+attendanceRoutes.patch('/absence-requests/:id', ...reviewers, attendanceController.reviewAbsence)

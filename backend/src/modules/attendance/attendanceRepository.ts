@@ -1,7 +1,7 @@
 // Attendance module: read assigned cohorts, rosters and daily records.
 import type { PoolClient } from 'pg'
 import { pool } from '../../db/database'
-import type { AttendanceInput } from './attendanceSchema'
+import type { AbsenceInput, AbsenceFilters, Decision, AttendanceInput } from './attendanceSchema'
 
 const today = "(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Beirut')::date"
 
@@ -164,4 +164,74 @@ export async function readRegister(cohortId: number, monthStart: string) {
     [cohortId, monthStart],
   )
   return result.rows[0]
+}
+
+// Compare calendar dates in Beirut, independent of the API server's time zone.
+export async function earliestAbsence(client: PoolClient): Promise<string> {
+  return (await client.query('SELECT (' + today + ' - 7)::text AS earliest')).rows[0].earliest
+}
+export async function insertAbsence(client: PoolClient, userId: number, input: AbsenceInput) {
+  const result = await client.query(
+    'INSERT INTO AbsenceRequests (TraineeID,StartDate,EndDate,Reason) VALUES ($1,$2,$3,$4) RETURNING AbsenceRequestID AS id',
+    [userId, input.startDate, input.endDate, input.reason],
+  )
+  return result.rows[0].id as number
+}
+
+// AbsenceRequests has no cohort key. Use enrollment on the first requested date.
+// Apply trainer scope before returning a reason or locking a request for review.
+export async function absences(
+  client: PoolClient,
+  scope: { trainerId?: number; traineeId?: number },
+  filters: AbsenceFilters = {},
+  id?: number,
+  lock = false,
+) {
+  const result = await client.query(
+    `
+ SELECT a.AbsenceRequestID AS "id",a.TraineeID AS "traineeId",u.FullName AS "fullName",
+ c.CohortID AS "cohortId",c.CohortNumber AS "cohortNumber",a.StartDate::text AS "startDate",
+ a.EndDate::text AS "endDate",a.Reason AS "reason",a.Status AS "status",
+ a.ReviewedBy AS "reviewedBy",a.ReviewedAt AS "reviewedAt",a.CreatedAt AS "createdAt"
+ FROM AbsenceRequests a JOIN Users u ON u.UserID=a.TraineeID
+ LEFT JOIN LATERAL (
+ SELECT co.CohortID,co.CohortNumber FROM Enrollments e JOIN Cohorts co USING(CohortID)
+ WHERE e.TraineeID=a.TraineeID AND e.JoinedAt<=a.StartDate AND (e.LeftAt IS NULL OR e.LeftAt>=a.StartDate)
+ ORDER BY e.JoinedAt DESC,e.EnrollmentID DESC LIMIT 1
+ ) c ON true
+ WHERE ($1::int IS NULL OR a.TraineeID=$1)
+ AND ($2::int IS NULL OR EXISTS(SELECT 1 FROM CohortStaff s WHERE s.CohortID=c.CohortID AND s.UserID=$2))
+ AND ($3::int IS NULL OR c.CohortID=$3)
+ AND ($4::request_status IS NULL OR a.Status=$4)
+ AND ($5::int IS NULL OR a.AbsenceRequestID=$5)
+ ORDER BY a.CreatedAt DESC,a.AbsenceRequestID DESC
+ ${lock ? 'FOR UPDATE OF a' : ''}`,
+    [scope.traineeId, scope.trainerId, filters.cohortId, filters.status, id],
+  )
+  return result.rows
+}
+
+export async function decideAbsence(
+  client: PoolClient,
+  id: number,
+  status: Decision,
+  userId: number,
+  cohortId: number | null,
+) {
+  await client.query(
+    `UPDATE AbsenceRequests SET Status=$2,ReviewedBy=$3,ReviewedAt=now()
+ WHERE AbsenceRequestID=$1 AND Status='Pending'`,
+    [id, status, userId],
+  )
+  if (status === 'Approved') {
+    await client.query(
+      `UPDATE AttendanceRecords r SET Status='Excused',UpdatedBy=$2,UpdatedAt=now()
+ FROM AttendanceDays d,AbsenceRequests a,Enrollments e
+ WHERE a.AbsenceRequestID=$1 AND r.TraineeID=a.TraineeID AND r.Status='Absent'
+ AND d.AttendanceDayID=r.AttendanceDayID AND d.AttendanceDate BETWEEN a.StartDate AND a.EndDate
+ AND e.TraineeID=a.TraineeID AND e.CohortID=d.CohortID AND d.CohortID=$3
+ AND d.AttendanceDate>=e.JoinedAt AND (e.LeftAt IS NULL OR d.AttendanceDate<=e.LeftAt)`,
+      [id, userId, cohortId],
+    )
+  }
 }

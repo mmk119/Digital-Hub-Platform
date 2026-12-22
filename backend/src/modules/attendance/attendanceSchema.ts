@@ -29,3 +29,27 @@ export type AttendanceInput = z.infer<typeof attendanceSchema>
 export const registerQuery = z.strictObject({
   month: z.string().regex(/^(?!0000)\d{4}-(0[1-9]|1[0-2])$/, 'Use YYYY-MM.'),
 })
+
+export const absenceBody = z
+  .strictObject({
+    startDate: dateSchema,
+    endDate: dateSchema,
+    reason: z.string().trim().min(10).max(500),
+  })
+  .refine((v) => v.endDate >= v.startDate, {
+    path: ['endDate'],
+    message: 'End date must be on or after start date.',
+  })
+export const absenceFilters = z.strictObject({
+  status: z.enum(['Pending', 'Approved', 'Rejected']).optional(),
+  cohortId: z
+    .string()
+    .regex(/^[1-9]\d*$/)
+    .transform(Number)
+    .pipe(z.int().positive().max(2147483647))
+    .optional(),
+})
+export const decisionBody = z.strictObject({ status: z.enum(['Approved', 'Rejected']) })
+export type AbsenceInput = z.infer<typeof absenceBody>
+export type AbsenceFilters = z.infer<typeof absenceFilters>
+export type Decision = z.infer<typeof decisionBody>['status']

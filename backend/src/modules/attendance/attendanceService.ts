@@ -3,7 +3,8 @@ import type { PoolClient } from 'pg'
 import { withTransaction } from '../../db/transaction'
 import { HttpError } from '../../errors/HttpError'
 import * as repo from './attendanceRepository'
-import type { AttendanceInput } from './attendanceSchema'
+import type { AuthUser } from '../../middleware/auth'
+import type { AbsenceInput, AbsenceFilters, Decision, AttendanceInput } from './attendanceSchema'
 
 async function checkAccess(client: PoolClient, userId: number, cohortId: number, date: string) {
   const staff = await repo.assignment(client, userId, cohortId)
@@ -73,4 +74,36 @@ export async function getRegister(cohortId: number, month: string) {
   const register = await repo.readRegister(cohortId, month + '-01')
   if (!register) throw new HttpError(404, 'Cohort not found.')
   return register
+}
+
+export function requestAbsence(userId: number, input: AbsenceInput) {
+  return withTransaction(async (client) => {
+    if (input.startDate < (await repo.earliestAbsence(client))) {
+      const message = 'You can request an absence for the last 7 days at most.'
+      throw new HttpError(400, message, [{ field: 'startDate', message }])
+    }
+    const id = await repo.insertAbsence(client, userId, input)
+    return (await repo.absences(client, { traineeId: userId }, {}, id))[0]
+  })
+}
+function absenceScope(user: AuthUser) {
+  if (user.role === 'Trainer') return { trainerId: user.id }
+  if (user.role === 'Director' || user.role === 'Admin') return {}
+  throw new HttpError(403, 'Staff access required.')
+}
+export function listAbsences(user: AuthUser, filters: AbsenceFilters) {
+  const scope = user.role === 'Trainee' ? { traineeId: user.id } : absenceScope(user)
+  return withTransaction((client) => repo.absences(client, scope, filters))
+}
+export function reviewAbsence(user: AuthUser, id: number, status: Decision) {
+  const scope = absenceScope(user)
+  return withTransaction(async (client) => {
+    // Hold the row lock through both writes so a concurrent reviewer sees the decision.
+    const [row] = await repo.absences(client, scope, {}, id, true)
+    if (!row) throw new HttpError(404, 'Absence request not found.')
+    if (row.status !== 'Pending')
+      throw new HttpError(409, 'This request has already been reviewed.')
+    await repo.decideAbsence(client, id, status, user.id, row.cohortId)
+    return (await repo.absences(client, scope, {}, id))[0]
+  })
 }
