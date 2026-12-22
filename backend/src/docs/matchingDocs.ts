@@ -20,6 +20,11 @@ const errors = {
   404: { $ref: '#/components/responses/NotFound' },
 }
 
+// One optional query parameter
+function query(name: string, schema: Record<string, unknown>, description: string) {
+  return { name, in: 'query', required: false, schema, description }
+}
+
 const skillsLists = {
   skills: {
     type: 'array',
@@ -98,6 +103,7 @@ export const matchingSchemas = {
     properties: {
       traineeId: { type: 'integer', example: 12 },
       fullName: { type: 'string', example: 'Jeneen Abou Laila' },
+      cohortId: { type: 'integer', example: 4 },
       cohortNumber: { type: 'integer', nullable: true, example: 4 },
       trackName: { type: 'string', nullable: true, example: 'Full stack' },
       group: { type: 'string', enum: groups, example: 'A' },
@@ -291,20 +297,35 @@ export const matchingPaths = {
   '/hiring-requests/{id}/trainees': {
     get: {
       tags: ['AI matching'],
-      summary: 'Trainees the lead can add to this list (director and lead trainer)',
+      summary: 'Trainees the lead can add to this list, with filters (director and lead trainer)',
       description:
         'Active trainees in training or graduated, who never had an internship and are not on this ' +
         'request in any way, ranked like the AI picks them: never sent first, then the JD skills, ' +
-        'attendance and grades. At most 20; total says how many match.',
+        'attendance and grades. The add box (SCRUM-35) gets the first 20; the All trainees panel ' +
+        '(SCRUM-102) asks for everyone with limit and filters. Every filter is optional, and a blank ' +
+        'one is no filter. Text is matched as typed, any case, anywhere (% and _ are just text). ' +
+        'total counts the trainees that pass the filters, matchable counts everyone before them, ' +
+        'and cohorts lists where those come from, so the cohort choices never shrink.',
       parameters: [
         requestIdParameter,
-        {
-          name: 'search',
-          in: 'query',
-          required: false,
-          schema: { type: 'string', maxLength: 100 },
-          description: 'Part of a name or a skill, ex: react',
-        },
+        query('search', { type: 'string', maxLength: 100 }, 'Part of a name or a skill, ex: react'),
+        query('cohortId', { type: 'integer', minimum: 1 }, 'Only this cohort'),
+        query('skill', { type: 'string', maxLength: 50 }, 'Part of a skill, ex: react'),
+        query(
+          'minAttendance',
+          { type: 'integer', minimum: 0, maximum: 100 },
+          'Only trainees with at least this attendance rate. Those with no days yet are left out.',
+        ),
+        query(
+          'neverSent',
+          { type: 'string', enum: ['true', 'false'] },
+          'true: only trainees never sent to a company. false: no filter.',
+        ),
+        query(
+          'limit',
+          { type: 'integer', minimum: 1, maximum: 200, default: 20 },
+          'How many come back',
+        ),
       ],
       responses: {
         200: {
@@ -313,7 +334,20 @@ export const matchingPaths = {
             type: 'object',
             properties: {
               trainees: { type: 'array', items: { $ref: '#/components/schemas/AddableTrainee' } },
-              total: { type: 'integer', example: 31 },
+              total: { type: 'integer', example: 12 },
+              matchable: { type: 'integer', example: 31 },
+              cohorts: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    cohortId: { type: 'integer', example: 4 },
+                    cohortNumber: { type: 'integer', nullable: true, example: 4 },
+                    trackName: { type: 'string', nullable: true, example: 'Full stack' },
+                    trainees: { type: 'integer', example: 14 },
+                  },
+                },
+              },
             },
           }),
         },

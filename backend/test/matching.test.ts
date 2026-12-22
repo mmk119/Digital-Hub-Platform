@@ -6,6 +6,7 @@ import {
   anonymize,
   compareCandidates,
   compareRows,
+  passesFilters,
   sameIds,
   MAX_CANDIDATES,
   pickCandidates,
@@ -340,5 +341,56 @@ test('sendListSchema: at least one whole trainee id, each once, no upper limit, 
   ]
   for (const body of refused) {
     assert.equal(sendListSchema.safeParse(body).success, false, JSON.stringify(body).slice(0, 40))
+  }
+})
+
+test('passesFilters: search, cohort, skill, attendance and never sent, as typed and any case', () => {
+  const bilal = {
+    fullName: 'Bilal Odeh',
+    cohortId: 4,
+    skills: 'React, Node.js',
+    attendanceRate: 40,
+    group: 'A' as const,
+  }
+  assert.equal(passesFilters(bilal, {}), true)
+  assert.equal(passesFilters(bilal, { search: 'bil' }), true)
+  assert.equal(passesFilters(bilal, { search: 'NODE' }), true)
+  assert.equal(passesFilters(bilal, { search: 'python' }), false)
+  assert.equal(passesFilters(bilal, { cohortId: 4 }), true)
+  assert.equal(passesFilters(bilal, { cohortId: 3 }), false)
+  assert.equal(passesFilters(bilal, { skill: 'react' }), true)
+  assert.equal(passesFilters(bilal, { skill: 'odeh' }), false)
+  assert.equal(passesFilters(bilal, { minAttendance: 40 }), true)
+  assert.equal(passesFilters(bilal, { minAttendance: 80 }), false)
+  assert.equal(passesFilters({ ...bilal, attendanceRate: null }, { minAttendance: 0 }), false)
+  assert.equal(passesFilters(bilal, { neverSent: true }), true)
+  assert.equal(passesFilters({ ...bilal, group: 'B' }, { neverSent: true }), false)
+  assert.equal(passesFilters({ ...bilal, group: 'B' }, { neverSent: false }), true)
+  assert.equal(passesFilters({ ...bilal, skills: null }, { skill: 'react' }), false)
+  assert.equal(passesFilters(bilal, { search: '%' }), false)
+})
+
+test('addableQuerySchema: the panel filters as query strings', () => {
+  assert.deepEqual(
+    addableQuerySchema.parse({
+      cohortId: '4',
+      minAttendance: '80',
+      neverSent: 'true',
+      limit: '200',
+    }),
+    { cohortId: 4, minAttendance: 80, neverSent: 'true', limit: 200 },
+  )
+  for (const query of [
+    { cohortId: '0' },
+    { cohortId: 'x' },
+    { minAttendance: '101' },
+    { minAttendance: '8.5' },
+    { neverSent: 'yes' },
+    { limit: '201' },
+    { limit: '0' },
+    { skill: 'a'.repeat(51) },
+    { cohortId: ['1', '2'] },
+  ]) {
+    assert.equal(addableQuerySchema.safeParse(query).success, false, JSON.stringify(query))
   }
 })
