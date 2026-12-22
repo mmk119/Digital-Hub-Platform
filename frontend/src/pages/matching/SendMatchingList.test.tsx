@@ -2,11 +2,18 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { addToMockListElsewhere, sendMockList } from '../../mocks/matching'
+import { addToMockListElsewhere, removeAllElsewhere, sendMockList } from '../../mocks/matching'
 import { renderApp } from '../../test/renderApp'
 import { sendNote } from './matchingTypes'
 
 const RIM = 3
+
+async function names(region: string) {
+  const section = await screen.findByRole('region', { name: region })
+  return within(section)
+    .queryAllByRole('listitem', { name: /^\d+\. / })
+    .map((item) => item.getAttribute('aria-label')?.replace(/^\d+\. /, ''))
+}
 
 // Request 4 needs 2: Mohammad and Jeneen (AI), and Lina (added by the lead)
 async function openRequest4() {
@@ -158,6 +165,24 @@ describe('Sending the matching list', () => {
       await screen.findByText('Sent 4 trainees to the employment officer for Phoenician Pay.'),
     ).toBeVisible()
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+  })
+
+  it('another lead removed everyone meanwhile: the dialog closes and the empty list shows', async () => {
+    const user = userEvent.setup()
+    await openRequest4()
+
+    await user.click(screen.getByRole('button', { name: 'Send list to employment officer' }))
+    removeAllElsewhere(4)
+    await user.click(screen.getByRole('button', { name: 'Send list' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The list changed since you opened it. Check the names and send again.',
+    )
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    // The page shows the list as it is now: everyone under Removed, nothing to send
+    expect(await names('Removed')).toEqual(['Mohammad Kassem', 'Jeneen Abou Laila', 'Lina Haddad'])
+    expect(screen.getByRole('button', { name: 'Send list to employment officer' })).toBeDisabled()
+    expect(screen.getByText('0 selected')).toBeVisible()
   })
 
   it('a sent list shows each answer: waiting, accepted, removed', async () => {

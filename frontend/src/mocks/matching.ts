@@ -193,6 +193,18 @@ export function sendMockList(requestId: number): void {
   }
 }
 
+// Another lead removes everyone while this page is open (tests only)
+export function removeAllElsewhere(requestId: number): void {
+  const list = lists.get(requestId)
+  if (list) {
+    list.matches = order(
+      list.matches.map((item) =>
+        item.status === 'Suggested' ? { ...item, status: 'Removed' } : item,
+      ),
+    )
+  }
+}
+
 // Another lead adds a trainee from the pool while this page is open (tests only)
 export function addToMockListElsewhere(requestId: number, traineeId: number): void {
   const list = lists.get(requestId)
@@ -456,13 +468,7 @@ export const matchingHandlers = [
       .filter((item) => item.status === 'Suggested')
       .map((item) => item.traineeId)
     const sent = now.length
-    if (sent === 0) {
-      return HttpResponse.json(
-        { error: 'Add at least one trainee before sending.' },
-        { status: 400 },
-      )
-    }
-    // Like the server: only the exact list the dialog showed is sent
+    // Like the server: only the exact list the dialog showed is sent (nobody left counts too)
     const same =
       now.length === confirmed.length && now.every((id) => (confirmed as number[]).includes(id))
     if (!same) {
