@@ -202,8 +202,8 @@ export function buildRegisterWorkbook(
   writeTable(
     sheet,
     `${cohortLabel(cohortNumber)} attendance, ${monthLabel(month)}`,
-    `Present and Late count as attended. Rates below ${minRate}% are flagged. ` +
-      'A blank day means no mark for that trainee.',
+    'Present and Late count as attended, and excused days are left out of the rate. ' +
+      `Rates below ${minRate}% are flagged. A blank day means no mark for that trainee.`,
     columns,
     rows,
     'No attendance recorded this month.',

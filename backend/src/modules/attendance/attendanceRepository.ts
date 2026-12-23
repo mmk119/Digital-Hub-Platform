@@ -1,7 +1,11 @@
 // Attendance module: read assigned cohorts, rosters and daily records.
 import type { PoolClient } from 'pg'
+import { minRateSql, rateOf } from '../../db/attendanceRate'
 import { pool } from '../../db/database'
 import type { AttendanceInput, AbsenceInput, AbsenceFilters, Decision } from './attendanceSchema'
+
+// The tests pass a client inside a transaction they roll back
+type Database = typeof pool | PoolClient
 
 const today = "(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Beirut')::date"
 
@@ -127,8 +131,8 @@ export async function insertRecords(
 
 // Read days, marks and rates in a single snapshot, even during a correction.
 // A missing mark stays blank. Count recorded days within each enrollment, including both endpoints.
-export async function readRegister(cohortId: number, monthStart: string) {
-  const result = await pool.query(
+export async function readRegister(cohortId: number, monthStart: string, db: Database = pool) {
+  const result = await db.query(
     `WITH days AS (
        SELECT AttendanceDayID, AttendanceDate, Mode
        FROM AttendanceDays
@@ -144,8 +148,7 @@ export async function readRegister(cohortId: number, monthStart: string) {
        SELECT r.TraineeID, r.FullName,
          COALESCE(jsonb_object_agg(d.AttendanceDate::text, a.Status)
            FILTER (WHERE a.Status IS NOT NULL), '{}') AS marks,
-         ROUND(100.0 * COUNT(*) FILTER (WHERE a.Status IN ('Present','Late'))
-           / NULLIF(COUNT(d.AttendanceDayID), 0), 1) AS rate
+         ${rateOf('d.AttendanceDayID', 'a.Status')} AS rate
        FROM roster r
        LEFT JOIN days d ON d.AttendanceDate >= r.JoinedAt
          AND (r.LeftAt IS NULL OR d.AttendanceDate <= r.LeftAt)
@@ -155,8 +158,7 @@ export async function readRegister(cohortId: number, monthStart: string) {
      )
      SELECT COALESCE((SELECT jsonb_agg(jsonb_build_object(
               'date', AttendanceDate, 'mode', Mode) ORDER BY AttendanceDate) FROM days), '[]') AS days,
-       COALESCE((SELECT SettingValue::numeric FROM Settings
-         WHERE SettingKey = 'min_attendance_rate'), 80) AS "minRate",
+       ${minRateSql} AS "minRate",
        COALESCE((SELECT jsonb_agg(jsonb_build_object(
          'traineeId', TraineeID, 'fullName', FullName, 'marks', marks, 'rate', rate)
          ORDER BY FullName, TraineeID) FROM totals), '[]') AS trainees
@@ -304,8 +306,8 @@ export async function decideAbsence(
   return excusedDays
 }
 // Read the signed-in trainee's monthly attendance and attendance rate.
-export async function readMyAttendance(traineeId: number, monthStart: string) {
-  const result = await pool.query(
+export async function readMyAttendance(traineeId: number, monthStart: string, db: Database = pool) {
+  const result = await db.query(
     `WITH days AS (
        SELECT
          d.AttendanceDate,
@@ -339,16 +341,8 @@ export async function readMyAttendance(traineeId: number, monthStart: string) {
          ),
          '[]'::jsonb
        ) AS days,
-       ROUND(
-         100.0 * COUNT(*) FILTER (WHERE Status IN ('Present', 'Late'))
-         / NULLIF(COUNT(*), 0),
-         1
-       )::float8 AS rate,
-             COALESCE(
-         (SELECT SettingValue::float8 FROM Settings
-          WHERE SettingKey = 'min_attendance_rate'),
-         80
-       ) AS "minRate"
+       ${rateOf('AttendanceDate', 'Status')} AS rate,
+       ${minRateSql} AS "minRate"
      FROM days`,
     [traineeId, monthStart],
   )

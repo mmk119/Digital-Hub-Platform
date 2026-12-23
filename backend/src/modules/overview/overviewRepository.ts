@@ -2,6 +2,7 @@
 // Every number is counted here from the tables the other modules fill, never stored.
 // Each query takes the pool or one client, so the service can read them all in one snapshot.
 import type { PoolClient } from 'pg'
+import { enrollmentRate, minRateSql } from '../../db/attendanceRate'
 import { pool } from '../../db/database'
 
 type Database = typeof pool | PoolClient
@@ -24,16 +25,8 @@ const activeEnrollment = `e.CohortID = c.CohortID AND e.Status IN ('Enrolled', '
 const enrolledOn = (day: string) =>
   `e.CohortID = c.CohortID AND e.JoinedAt <= ${day} AND (e.LeftAt IS NULL OR e.LeftAt >= ${day})`
 
-// The same rate as the trainee profile, with the rule above
-const rateSql = `(
-  SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE r.Status IN ('Present', 'Late'))
-               / NULLIF(COUNT(*), 0), 1)
-  FROM AttendanceDays d
-  LEFT JOIN AttendanceRecords r
-    ON r.AttendanceDayID = d.AttendanceDayID AND r.TraineeID = e.TraineeID
-  WHERE d.CohortID = e.CohortID AND d.AttendanceDate >= e.JoinedAt
-    AND (e.LeftAt IS NULL OR d.AttendanceDate <= e.LeftAt)
-)`
+// The shared rule (db/attendanceRate.ts), the same rate as the trainee profile
+const rateSql = enrollmentRate('e')
 
 export type WeekDay = {
   date: string
@@ -193,8 +186,7 @@ export const overviewRepository = {
   ): Promise<Counted<LowAttendanceTrainee> & { minRate: number }> {
     const result = await db.query<Counted<LowAttendanceTrainee> & { minRate: number }>(
       `WITH minimum AS (
-         SELECT COALESCE((SELECT SettingValue::numeric FROM Settings
-                          WHERE SettingKey = 'min_attendance_rate'), 80) AS rate
+         SELECT ${minRateSql} AS rate
        ), rates AS (
          SELECT e.TraineeID, u.FullName, c.CohortID, c.CohortNumber, ${rateSql} AS rate
          FROM Cohorts c

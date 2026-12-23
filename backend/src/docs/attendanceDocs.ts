@@ -52,7 +52,7 @@ export const attendancePaths = {
       tags,
       summary: 'Read a monthly attendance register for a cohort',
       description:
-        'Returns days, minRate from Settings and trainees with marks keyed by date. Rate is the percentage of recorded days during enrollment marked Present or Late. It is null when no recorded days fall within enrollment.',
+        'Returns days, minRate from Settings and trainees with marks keyed by date. Rate is (Present + Late) out of the recorded days during enrollment, excused days left out, one decimal. It is null when no counted day falls within enrollment.',
       parameters: [
         id,
         {
@@ -162,7 +162,7 @@ export const attendancePaths = {
                         minimum: 0,
                         maximum: 100,
                         description:
-                          'Monthly attendance percentage. Null when no recorded days exist.',
+                          'Monthly rate: (Present + Late) out of the recorded days, excused days left out. Null when no counted day exists.',
                       },
                       minRate: {
                         type: 'number',

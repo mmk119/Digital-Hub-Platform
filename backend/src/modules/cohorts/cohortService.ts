@@ -1,6 +1,7 @@
 // Cohorts module service: checks the input, decides the errors, and calls the repository.
 // It never uses req or res.
 
+import { readMinRate } from '../../db/attendanceRate'
 import type { PoolClient } from 'pg'
 import { parseId, parseInput } from '../../common/schemas'
 import { withTransaction } from '../../db/transaction'
@@ -40,6 +41,8 @@ async function checkCohortTrack(trackId: number, db?: PoolClient): Promise<void>
 export interface CohortDetail extends Cohort {
   staff: CohortStaffMember[]
   trainees: CohortTrainee[]
+  // min_attendance_rate in Settings, for the attendance line and the red rates
+  minRate: number
 }
 
 async function detail(cohortId: number): Promise<CohortDetail> {
@@ -49,12 +52,13 @@ async function detail(cohortId: number): Promise<CohortDetail> {
     throw new HttpError(404, COHORT_NOT_FOUND)
   }
 
-  const [staff, trainees] = await Promise.all([
+  const [staff, trainees, minRate] = await Promise.all([
     cohortRepository.findCohortStaff(cohortId),
     cohortRepository.findCohortTrainees(cohortId),
+    readMinRate(),
   ])
 
-  return { ...cohort, staff, trainees }
+  return { ...cohort, staff, trainees, minRate }
 }
 
 export const cohortService = {
