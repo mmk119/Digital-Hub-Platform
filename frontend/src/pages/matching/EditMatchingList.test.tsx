@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { sendMockList } from '../../mocks/matching'
+import { setMockMinRate } from '../../mocks/settings'
 import { renderApp } from '../../test/renderApp'
 import { selectionNote } from './matchingTypes'
 
@@ -115,6 +116,23 @@ describe('Editing the matching list', () => {
 
     expect(await screen.findByText('Added Karim Nassar to the list.')).toBeInTheDocument()
     expect(screen.getByRole('listitem', { name: '4. Karim Nassar' })).toBeInTheDocument()
+  })
+
+  it('flags attendance in the search and the CV with the minimum the list sent', async () => {
+    setMockMinRate(96)
+    const user = userEvent.setup()
+    await openRequest4()
+
+    // 95% passes 80 but not 96
+    await user.click(screen.getByRole('combobox', { name: 'Add a trainee' }))
+    const listbox = screen.getByRole('listbox', { name: 'Trainees to add' })
+    const rana = (await within(listbox).findAllByRole('option'))[0]
+    expect(within(rana).getByText('95% attendance')).toHaveClass('text-danger')
+    await user.keyboard('{Escape}')
+
+    await user.click(screen.getByRole('button', { name: 'View CV of Mohammad Kassem' }))
+    const panel = await screen.findByRole('dialog', { name: "Mohammad Kassem's CV" })
+    expect(within(panel).getByText('95%, under 96%')).toBeInTheDocument()
   })
 
   it('reads each CV in the panel, moves to the next trainee and removes from there', async () => {

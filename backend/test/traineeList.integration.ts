@@ -274,13 +274,14 @@ test('Rates: a missing mark counts as absent, the absence rate leaves excused ou
       return [row.attendanceRate, row.absenceRate, row.belowMinimum]
     }
 
-    // Present and Late are 2 of 5 days; Absent and the missing mark are 2 of the 4 days not excused
-    assert.deepEqual(rates(mixed), [40, 50, true])
+    // The excused day is left out of both (SCRUM-104): Present and Late are 2 of the 4 days that
+    // count, Absent and the missing mark the other 2, so the two always add up to 100
+    assert.deepEqual(rates(mixed), [50, 50, true])
     assert.deepEqual(rates(always), [100, 0, false])
     // No days while enrolled: no rate, and so never under the minimum
     assert.deepEqual(rates(newcomer), [null, null, false])
-    // Only excused days: nothing counts for the absence rate
-    assert.deepEqual(rates(excusedOnly), [0, null, true])
+    // Only excused days: no day counts, so no rate at all, and never under the minimum
+    assert.deepEqual(rates(excusedOnly), [null, null, false])
 
     // The minimum comes from Settings, and the page gets the same number the flags use
     assert.equal(await trainees.findMinRate(db), 80)
@@ -290,7 +291,7 @@ test('Rates: a missing mark counts as absent, the absence rate leaves excused ou
     assert.equal(await trainees.findMinRate(db), 30)
     const lower = new Map((await s.list()).map((row) => [row.userId, row]))
     assert.equal(lower.get(mixed)!.belowMinimum, false)
-    assert.equal(lower.get(excusedOnly)!.belowMinimum, true)
+    assert.equal(lower.get(excusedOnly)!.belowMinimum, false)
 
     // Without the setting, the minimum is 80
     await db.query("DELETE FROM Settings WHERE SettingKey = 'min_attendance_rate'")

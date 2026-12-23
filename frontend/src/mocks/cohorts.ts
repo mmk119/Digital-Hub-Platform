@@ -11,6 +11,7 @@ import type {
 } from '../pages/cohorts/cohortTypes'
 import { signedInUser } from './auth'
 import { isStaffEmail } from './staff'
+import { mockMinRate } from './settings'
 
 export const tracks = [
   { trackId: 1, trackName: 'Full stack', isCohortTrack: true },
@@ -56,7 +57,7 @@ function trainee(userId: number, fullName: string, attendanceRate: number): Coho
 
 type StoredCohort = Omit<
   CohortDetail,
-  'traineeCount' | 'leadTrainer' | 'averageAttendance' | 'trackName'
+  'traineeCount' | 'leadTrainer' | 'averageAttendance' | 'trackName' | 'minRate'
 > & { averageAttendance: number | null }
 
 function seed(): StoredCohort[] {
@@ -111,6 +112,14 @@ export function resetMockCohorts(): void {
   cohorts = seed()
 }
 
+// A test can give a trainee another rate, ex: null for one with only excused days
+export function setMockTraineeRate(cohortId: number, userId: number, rate: number | null): void {
+  const cohort = cohorts.find((item) => item.cohortId === cohortId)!
+  cohort.trainees = cohort.trainees.map((item) =>
+    item.userId === userId ? { ...item, attendanceRate: rate } : item,
+  )
+}
+
 // The numbers the real API works out in SQL
 function withCounts(cohort: StoredCohort): CohortDetail {
   // Only the Lead on the cohort's own track is its lead trainer
@@ -123,11 +132,13 @@ function withCounts(cohort: StoredCohort): CohortDetail {
     trackName: tracks[cohort.trackId - 1].trackName,
     traineeCount: cohort.trainees.filter((item) => item.status !== 'Dropped').length,
     leadTrainer: lead?.fullName ?? null,
+    // The detail carries the center's minimum, like the API
+    minRate: mockMinRate(),
   }
 }
 
 function summary(cohort: StoredCohort): Cohort {
-  const { staff: _staff, trainees: _trainees, ...rest } = withCounts(cohort)
+  const { staff: _staff, trainees: _trainees, minRate: _minRate, ...rest } = withCounts(cohort)
   return rest
 }
 

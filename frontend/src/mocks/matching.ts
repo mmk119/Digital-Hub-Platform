@@ -13,6 +13,7 @@ import type {
   SentList,
   TraineeProfile,
 } from '../pages/matching/matchingTypes'
+import { mockMinRate } from './settings'
 
 function request(
   hiringRequestId: number,
@@ -75,10 +76,23 @@ function ranked(): Match[] {
   ]
 }
 
-function seed(): Map<number, MatchingList> {
+// The lists as stored; the minimum is added when one is answered, from the fake Settings
+type StoredList = Omit<MatchingList, 'minRate'>
+
+function current(list: StoredList): MatchingList {
+  return { ...list, minRate: mockMinRate() }
+}
+
+function seed(): Map<number, StoredList> {
   return new Map([
     // Needs 4, so a run keeps all 6 of the ranked list (4 + 2)
-    [2, { request: request(2, 'Phoenician Pay', 'Backend developer', 4, 'Open'), matches: [] }],
+    [
+      2,
+      {
+        request: request(2, 'Phoenician Pay', 'Backend developer', 4, 'Open'),
+        matches: [],
+      },
+    ],
     [
       3,
       {
@@ -258,10 +272,10 @@ function profileOf(
   }
 }
 
-const editable = (list: MatchingList) =>
+const editable = (list: StoredList) =>
   list.request.status === 'Open' || list.request.status === 'Matching'
 
-const closedList = (list: MatchingList) =>
+const closedList = (list: StoredList) =>
   HttpResponse.json(
     {
       error:
@@ -282,7 +296,7 @@ const notFound = () => HttpResponse.json({ error: 'Hiring request not found.' },
 export const matchingHandlers = [
   http.get('*/api/hiring-requests/:id/matches', ({ params }) => {
     const list = lists.get(Number(params.id))
-    return list ? HttpResponse.json({ data: list }) : notFound()
+    return list ? HttpResponse.json({ data: current(list) }) : notFound()
   }),
 
   http.post('*/api/hiring-requests/:id/matching/run', async ({ params }) => {
@@ -318,7 +332,7 @@ export const matchingHandlers = [
     list.matches = [...fresh, ...kept]
 
     const answer: MatchingRun = {
-      ...list,
+      ...current(list),
       run: {
         usedAi,
         candidates: scoredCount,
@@ -391,6 +405,7 @@ export const matchingHandlers = [
 
     return HttpResponse.json({
       data: {
+        minRate: mockMinRate(),
         trainees: found.slice(0, limit),
         total: found.length,
         matchable: matchable.length,
@@ -452,7 +467,7 @@ export const matchingHandlers = [
     })
     list.request = { ...list.request, status: 'Matching' }
     list.matches = order([...list.matches, added])
-    return HttpResponse.json({ data: list }, { status: 201 })
+    return HttpResponse.json({ data: current(list) }, { status: 201 })
   }),
 
   http.patch('*/api/matches/:id', async ({ params, request }) => {
@@ -477,7 +492,7 @@ export const matchingHandlers = [
     list.matches = order(
       list.matches.map((item) => (item.matchId === matchId ? { ...item, status } : item)),
     )
-    return HttpResponse.json({ data: list })
+    return HttpResponse.json({ data: current(list) })
   }),
 
   // SCRUM-36: every Suggested trainee becomes Sent, and the request too
@@ -532,7 +547,7 @@ export const matchingHandlers = [
         ? { ...item, status: 'Sent', sentAt: '2026-12-22 14:30:00' }
         : item,
     )
-    const answer: SentList = { ...list, sent }
+    const answer: SentList = { ...current(list), sent }
     return HttpResponse.json({ data: answer })
   }),
 ]

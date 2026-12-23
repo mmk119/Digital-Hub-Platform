@@ -7,9 +7,6 @@ export type MatchStatus = 'Suggested' | 'Removed' | 'Sent' | 'Accepted' | 'NotAc
 // A: never sent to a company. B: sent before, not accepted. C: waiting for another company now.
 export type PriorityGroup = 'A' | 'B' | 'C'
 
-// Below this attendance rate a trainee ranks lower (the center's rule)
-export const ATTENDANCE_MINIMUM = 80
-
 // Matching only runs while the request is Open or Matching
 export const CAN_RUN: HiringStatus[] = ['Open', 'Matching']
 
@@ -50,6 +47,8 @@ export interface Match {
 
 export interface MatchingList {
   request: MatchingRequest
+  // The center's minimum (Settings): under it a trainee ranks lower and the card says so
+  minRate: number
   // Already in the order the lead should see
   matches: Match[]
 }
@@ -86,6 +85,8 @@ export interface AddableList {
   matchable: number
   // Where those come from, newest first; filters don't change it, so the choices stay put
   cohorts: AddableCohort[]
+  // The center's minimum (Settings)
+  minRate: number
 }
 
 // The filters of the All trainees panel (SCRUM-102)
@@ -115,13 +116,14 @@ export function hasFilters(filters: TraineeFilters): boolean {
   )
 }
 
-// The query the API takes; blank filters are left out by the client
-export function filterQuery(filters: TraineeFilters, limit: number) {
+// The query the API takes; blank filters are left out by the client. Good attendance means at
+// least the center's minimum, the one the list sends, as it is (80.5 stays 80.5)
+export function filterQuery(filters: TraineeFilters, limit: number, minRate: number) {
   return {
     search: filters.search.trim(),
     cohortId: filters.cohortId,
     skill: filters.skill.trim(),
-    minAttendance: filters.goodAttendance ? ATTENDANCE_MINIMUM : undefined,
+    minAttendance: filters.goodAttendance ? minRate : undefined,
     neverSent: filters.neverSent ? 'true' : undefined,
     limit,
   }

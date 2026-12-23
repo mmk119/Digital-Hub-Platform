@@ -7,7 +7,6 @@ import { api } from '../../api/client'
 import { Button, ErrorState, LoadingRows, SidePanel, StatusPill } from '../../components'
 import { useApi } from '../../hooks/useApi'
 import {
-  ATTENDANCE_MINIMUM,
   firstName,
   fitBand,
   initials,
@@ -43,9 +42,12 @@ export function TraineeCvPanel({
   undoBusy,
   onDismissNotice,
   toggle,
+  minRate,
 }: {
   requestId: number
   match: Match
+  // The center's minimum, sent with the list
+  minRate: number
   // Where this trainee is in the list, ex: 3 of 7
   position: { index: number; count: number }
   onPrevious?: () => void
@@ -105,7 +107,7 @@ export function TraineeCvPanel({
 
       <NoticeLine notice={notice} undoBusy={undoBusy} onDismiss={onDismissNotice} />
 
-      <Summary match={match} />
+      <Summary match={match} minRate={minRate} />
 
       {data ? (
         <Profile profile={data} match={match} />
@@ -119,10 +121,10 @@ export function TraineeCvPanel({
 }
 
 // What the list already knows: who, where they stand, the score and the reason
-function Summary({ match }: { match: Match }) {
+function Summary({ match, minRate }: { match: Match; minRate: number }) {
   const by = scoredBy(match)
   const reason = reasonText(match)
-  const low = match.attendanceRate !== null && match.attendanceRate < ATTENDANCE_MINIMUM
+  const low = match.attendanceRate !== null && match.attendanceRate < minRate
 
   return (
     <section aria-label="Summary" className="flex flex-col gap-4 rounded-2xl bg-paper-2 p-4">
@@ -168,7 +170,7 @@ function Summary({ match }: { match: Match }) {
         <Fact label="Attendance">
           <span className={low ? 'text-danger' : ''}>
             {match.attendanceRate === null ? 'No days yet' : `${match.attendanceRate}%`}
-            {low && `, under ${ATTENDANCE_MINIMUM}%`}
+            {low && `, under ${minRate}%`}
           </span>
         </Fact>
         <Fact label="Average grade">

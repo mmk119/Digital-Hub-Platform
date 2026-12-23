@@ -85,7 +85,7 @@ test('The director and the admin get 200, never cached, with every part of the p
   }
 })
 
-test('The seed, as the ticket says: Joseph sees 18 trainees in Cohort 4 and Bilal Odeh at 40%', async () => {
+test('The seed: Joseph sees 18 trainees in Cohort 4 and Bilal Odeh at 44.4%', async () => {
   await eventually(async () => {
     const data = await overviewOf(JOSEPH)
     const cohort4 = data.week.find((cohort) => cohort.cohortNumber === 4)
@@ -94,7 +94,8 @@ test('The seed, as the ticket says: Joseph sees 18 trainees in Cohort 4 and Bila
     assert.equal(data.needsAttention.minRate, 80)
     assert.deepEqual(
       data.needsAttention.lowAttendance.items.find((row) => row.fullName === 'Bilal Odeh'),
-      { traineeId: 24, fullName: 'Bilal Odeh', cohortId: 4, cohortNumber: 4, rate: 40 },
+      // 4 of his 9 counted days: his excused day is left out (SCRUM-104)
+      { traineeId: 24, fullName: 'Bilal Odeh', cohortId: 4, cohortNumber: 4, rate: 44.4 },
     )
     assert.equal(cohort4?.days.length, 5)
     assert.equal(data.cohorts[0].status, 'InTraining')

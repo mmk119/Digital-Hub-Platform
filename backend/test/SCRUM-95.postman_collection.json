@@ -296,7 +296,7 @@
               "  pm.test('18 trainees in Cohort 4', () => pm.expect(cohort4.traineeCount).to.eql(18))",
               "  pm.test('Monday to Friday', () => pm.expect(cohort4.days).to.have.lengthOf(5))",
               "  const bilal = data.needsAttention.lowAttendance.items.find((row) => row.fullName === 'Bilal Odeh')",
-              "  pm.test('Bilal Odeh at 40% needs attention', () => pm.expect(bilal.rate).to.eql(40))",
+              "  pm.test('Bilal Odeh at 44.4% needs attention (his excused day left out)', () => pm.expect(bilal.rate).to.eql(44.4))",
               "  pm.test('Hiring and placement parts are there', () => {",
               "    pm.expect(data.openHiringRequests.total).to.be.at.least(data.openHiringRequests.waitingForMatching)",
               "    pm.expect(data.placedThisYear.total).to.be.at.least(data.placedThisYear.kept)",

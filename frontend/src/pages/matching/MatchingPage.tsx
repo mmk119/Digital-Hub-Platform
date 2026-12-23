@@ -197,7 +197,7 @@ function RequestMatching({ requestId }: { requestId: string }) {
     )
   }
 
-  const { request, matches } = list
+  const { request, matches, minRate } = list
   const canRun = CAN_RUN.includes(request.status)
   const aiSuggestions = matches.filter(
     (item) => item.source === 'AI' && item.status === 'Suggested',
@@ -473,6 +473,7 @@ function RequestMatching({ requestId }: { requestId: string }) {
                     version={version}
                     disabled={working}
                     onAdd={addTrainee}
+                    minRate={minRate}
                   />
                 </div>
                 <Button
@@ -558,6 +559,7 @@ function RequestMatching({ requestId }: { requestId: string }) {
                             match={item}
                             rank={first + index + 1}
                             highlighted={highlighted === item.matchId}
+                            minRate={minRate}
                             actions={{
                               onViewCv: () => openCv(item.matchId),
                               onToggle: changeable(item)
@@ -614,6 +616,7 @@ function RequestMatching({ requestId }: { requestId: string }) {
           notice={notice}
           undoBusy={working}
           onDismissNotice={() => setNotice(null)}
+          minRate={minRate}
           toggle={
             changeable(cvMatch)
               ? {
@@ -640,6 +643,7 @@ function RequestMatching({ requestId }: { requestId: string }) {
           undoBusy={working}
           onDismissNotice={() => setNotice(null)}
           onClose={() => setBrowsing(false)}
+          minRate={minRate}
         />
       )}
 
