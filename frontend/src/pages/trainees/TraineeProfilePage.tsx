@@ -6,6 +6,7 @@ import { Button, EmptyState, ErrorState, LoadingRows, StatusPill } from '../../c
 import { useApi } from '../../hooks/useApi'
 import { EnrollmentStatusPanel } from './EnrollmentStatusPanel'
 import { ProfileDetails } from './ProfileDetails'
+import { TraineeSummary } from './TraineeSummary'
 import type { TraineeProfile } from './types'
 
 const dateFormat = new Intl.DateTimeFormat('en-US', {
@@ -172,6 +173,7 @@ export default function TraineeProfilePage() {
           </ul>
         </section>
       </header>
+      <TraineeSummary trainee={trainee} />
       <ProfileDetails key={trainee.userId} trainee={trainee} />
       {changing && active && (
         <EnrollmentStatusPanel

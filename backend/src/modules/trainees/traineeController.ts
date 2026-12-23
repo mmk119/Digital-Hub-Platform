@@ -9,8 +9,9 @@ function currentUser(req: Request) {
 
 export const traineeController = {
   async listTrainees(req: Request, res: Response): Promise<void> {
-    const data = await traineeService.listTrainees(req.query, currentUser(req))
-    res.json({ data })
+    const { trainees, minRate } = await traineeService.listTrainees(req.query, currentUser(req))
+    // minRate sits next to the list, so the page labels its filter with the real minimum
+    res.json({ data: trainees, minRate })
   },
 
   async getTrainee(req: Request, res: Response): Promise<void> {

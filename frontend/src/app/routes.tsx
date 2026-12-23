@@ -21,6 +21,7 @@ import PlacementsPage from '../pages/placements/PlacementsPage'
 import StaffPage from '../pages/staff/StaffPage'
 import MyProfilePage from '../pages/trainees/MyProfilePage'
 import TraineeProfilePage from '../pages/trainees/TraineeProfilePage'
+import TraineesPage from '../pages/trainees/TraineesPage'
 
 export interface AppRoute {
   path: string
@@ -64,6 +65,7 @@ export const APP_ROUTES: AppRoute[] = [
   // Mohammad
   { path: '/cohorts', title: 'Cohorts', page: <CohortsPage />, roles: STAFF, menu: STAFF },
   { path: '/cohorts/:cohortId', title: 'Cohort', page: <CohortDetailPage />, roles: STAFF },
+  { path: '/trainees', title: 'Trainees', page: <TraineesPage />, roles: STAFF, menu: STAFF },
   // Jeneen
   {
     path: '/trainees/:traineeId',

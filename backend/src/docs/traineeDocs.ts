@@ -1,3 +1,5 @@
+import { MATCHING_STATUSES } from '../modules/trainees/traineeSchema'
+
 const tags = ['Trainees']
 const id = { type: 'integer', minimum: 1 }
 const text = { type: 'string' }
@@ -14,6 +16,27 @@ const enrollment = {
   leftAt: { ...date, nullable: true },
   status,
   attendanceRate: rate,
+  absenceRate: {
+    ...rate,
+    description: 'Absent days (a missing mark counts) out of the days recorded, excused left out',
+  },
+  belowMinimum: {
+    type: 'boolean',
+    description: 'The attendance rate is under min_attendance_rate in Settings',
+  },
+}
+const matching = {
+  matchingStatus: {
+    ...text,
+    enum: [...MATCHING_STATUSES],
+    description:
+      'Placement first (Working is InInternship or Kept, then NotKept, Left), then Waiting ' +
+      '(a Sent match), OnList (Suggested on an Open or Matching request), NotAccepted, NeverSent.',
+  },
+  company: {
+    ...optionalText,
+    description: 'The company for NotAccepted, Working, NotKept and Left; null otherwise',
+  },
 }
 const profile = {
   ...identity,
@@ -25,12 +48,18 @@ const profile = {
   placementStatus: optionalText,
   enrollmentHistory: { type: 'array', items: { type: 'object', properties: enrollment } },
   attendanceRate: rate,
+  absenceRate: rate,
+  belowMinimum: { type: 'boolean' },
+  minRate: { type: 'number', example: 80, description: 'min_attendance_rate in Settings' },
+  ...matching,
 }
 const listItem = {
   ...identity,
   ...enrollment,
   trackName: text,
+  ...matching,
 }
+const flag = { ...text, enum: ['true', 'false'] }
 const parameters = [{ $ref: '#/components/parameters/Id' }]
 const errors = {
   400: { $ref: '#/components/responses/BadRequest' },
@@ -59,17 +88,51 @@ export const traineePaths = {
   '/trainees': {
     get: {
       tags,
-      summary: 'Search trainee enrollments by cohort, name or email',
-      description: 'One row per enrollment. Trainers see only their assigned cohorts.',
+      summary: 'List trainees with their rates and matching status',
+      description:
+        'One row per trainee: their active enrollment, or the latest one. ' +
+        'Trainers see only their assigned cohorts.',
       parameters: [
         { name: 'cohortId', in: 'query', schema: id },
         { $ref: '#/components/parameters/Search' },
+        {
+          name: 'underMinimum',
+          in: 'query',
+          schema: flag,
+          description: 'true keeps trainees under the minimum attendance rate',
+        },
+        {
+          name: 'matchingStatus',
+          in: 'query',
+          schema: { ...text, enum: [...MATCHING_STATUSES] },
+        },
+        {
+          name: 'working',
+          in: 'query',
+          schema: flag,
+          description: 'true keeps Working trainees, false everyone else',
+        },
       ],
       responses: {
-        200: success('Matching enrollments', {
-          type: 'array',
-          items: { type: 'object', properties: listItem },
-        }),
+        200: {
+          description: 'One row per trainee, and the attendance minimum the flags use',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['data', 'minRate'],
+                properties: {
+                  data: { type: 'array', items: { type: 'object', properties: listItem } },
+                  minRate: {
+                    type: 'number',
+                    example: 80,
+                    description: 'min_attendance_rate in Settings, 80 when it is missing',
+                  },
+                },
+              },
+            },
+          },
+        },
         ...errors,
       },
     },

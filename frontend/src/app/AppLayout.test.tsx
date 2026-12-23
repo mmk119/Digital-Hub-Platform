@@ -33,6 +33,7 @@ describe('app shell', () => {
     expect(menuItems()).toEqual([
       'Overview',
       'Cohorts',
+      'Trainees',
       'Staff accounts',
       'Attendance register',
       'Absence requests',
@@ -52,6 +53,21 @@ describe('app shell', () => {
     renderApp('/attendance', 4)
     await screen.findByRole('heading', { level: 1, name: 'Take attendance' })
     expect(menuItems()).not.toContain('AI matching')
+  })
+
+  it('shows Trainees to a trainer, but not to the employment officer or a trainee', async () => {
+    const trainer = renderApp('/attendance', 4)
+    await screen.findByRole('heading', { level: 1, name: 'Take attendance' })
+    expect(menuItems()).toContain('Trainees')
+    trainer.unmount()
+
+    const officer = renderApp('/hiring-requests', 9)
+    await screen.findByRole('heading', { level: 1, name: 'Hiring requests' })
+    expect(menuItems()).not.toContain('Trainees')
+    officer.unmount()
+
+    renderApp('/trainees', 12)
+    expect(await screen.findByText("You don't have access to this page")).toBeInTheDocument()
   })
 
   it('shows a trainee only their own pages', async () => {
