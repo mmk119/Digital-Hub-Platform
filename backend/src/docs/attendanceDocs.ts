@@ -1,7 +1,8 @@
-// Attendance module: assigned cohorts, drafts, final registers and corrections.
+// Attendance module: assigned cohorts, registers, personal attendance and absence requests.
 const tags = ['Attendance']
 const id = { name: 'id', in: 'path', required: true, schema: { type: 'integer', minimum: 1 } }
 const date = { type: 'string', format: 'date' }
+
 const record = {
   type: 'object',
   additionalProperties: false,
@@ -17,6 +18,7 @@ const record = {
     },
   },
 }
+
 const requestBody = {
   required: true,
   content: {
@@ -34,13 +36,16 @@ const requestBody = {
     },
   },
 }
+
 const errors = {
   400: { description: 'Invalid date, roster or arrival time.' },
   401: { description: 'Sign in first.' },
   403: { description: 'Only trainers take attendance.' },
   404: { description: "Not your cohort: another trainer's cohort answers as if it didn't exist." },
 }
+
 const success = { description: 'The day with its complete list of trainee names and records.' }
+
 export const attendancePaths = {
   '/cohorts/{id}/register': {
     get: {
@@ -90,6 +95,124 @@ export const attendancePaths = {
       },
     },
   },
+
+  // SCRUM-84: personal monthly attendance.
+  '/me/attendance': {
+    get: {
+      tags,
+      summary: 'Read my monthly attendance',
+      description:
+        'Returns attendance for the signed-in trainee only. The trainee ID is taken from the authenticated user. Only recorded days within the enrollment period are included. The response contains daily attendance, the monthly attendance rate and the minimum rate from Settings.',
+      parameters: [
+        {
+          name: 'month',
+          in: 'query',
+          required: true,
+          description: 'Attendance month in YYYY-MM format.',
+          schema: {
+            type: 'string',
+            example: '2026-12',
+            pattern: '^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$',
+          },
+        },
+      ],
+      responses: {
+        200: {
+          description:
+            'Monthly attendance returned successfully. A month without recorded days returns an empty days array and a null rate.',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['data'],
+                properties: {
+                  data: {
+                    type: 'object',
+                    required: ['days', 'rate', 'minRate'],
+                    properties: {
+                      days: {
+                        type: 'array',
+                        items: {
+                          type: 'object',
+                          required: ['date', 'mode', 'status', 'arrivalTime'],
+                          properties: {
+                            date,
+                            mode: {
+                              type: 'string',
+                              enum: ['Onsite', 'Remote'],
+                            },
+                            status: {
+                              type: 'string',
+                              nullable: true,
+                              enum: ['Present', 'Late', 'Absent', 'Excused', null],
+                              description: 'Null when no attendance mark exists.',
+                            },
+                            arrivalTime: {
+                              type: 'string',
+                              nullable: true,
+                              example: '09:15',
+                              description: 'Arrival time in HH:mm format for late trainees.',
+                            },
+                          },
+                        },
+                      },
+                      rate: {
+                        type: 'number',
+                        nullable: true,
+                        minimum: 0,
+                        maximum: 100,
+                        description:
+                          'Monthly attendance percentage. Null when no recorded days exist.',
+                      },
+                      minRate: {
+                        type: 'number',
+                        example: 80,
+                        description: 'Minimum attendance rate configured in Settings.',
+                      },
+                    },
+                  },
+                },
+              },
+              example: {
+                data: {
+                  days: [
+                    {
+                      date: '2026-12-01',
+                      mode: 'Onsite',
+                      status: 'Present',
+                      arrivalTime: null,
+                    },
+                    {
+                      date: '2026-12-02',
+                      mode: 'Remote',
+                      status: 'Late',
+                      arrivalTime: '09:15',
+                    },
+                    {
+                      date: '2026-12-03',
+                      mode: 'Onsite',
+                      status: 'Absent',
+                      arrivalTime: null,
+                    },
+                  ],
+                  rate: 66.7,
+                  minRate: 80,
+                },
+              },
+            },
+          },
+        },
+        400: {
+          description: 'Missing or invalid month. Use YYYY-MM.',
+        },
+        401: errors[401],
+        403: {
+          description: 'Only trainees can access their personal attendance.',
+        },
+      },
+    },
+  },
+
   '/me/attendance-cohorts': {
     get: {
       tags,
@@ -100,6 +223,7 @@ export const attendancePaths = {
       },
     },
   },
+
   '/cohorts/{id}/attendance-days/{date}': {
     get: {
       tags,
@@ -108,6 +232,7 @@ export const attendancePaths = {
       responses: { 200: success, ...errors },
     },
   },
+
   '/cohorts/{id}/attendance-days': {
     post: {
       tags,
@@ -121,6 +246,7 @@ export const attendancePaths = {
       },
     },
   },
+
   '/attendance-days/{dayId}': {
     put: {
       tags,
@@ -130,6 +256,7 @@ export const attendancePaths = {
       responses: { 200: success, ...errors },
     },
   },
+
   '/me/absence-requests': {
     post: {
       tags,
@@ -177,6 +304,7 @@ export const attendancePaths = {
       },
     },
   },
+
   '/absence-requests': {
     get: {
       tags,
@@ -208,6 +336,7 @@ export const attendancePaths = {
       },
     },
   },
+
   '/absence-requests/{id}': {
     patch: {
       tags,

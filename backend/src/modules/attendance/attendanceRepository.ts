@@ -303,3 +303,54 @@ export async function decideAbsence(
 
   return excusedDays
 }
+// Read the signed-in trainee's monthly attendance and attendance rate.
+export async function readMyAttendance(traineeId: number, monthStart: string) {
+  const result = await pool.query(
+    `WITH days AS (
+       SELECT
+         d.AttendanceDate,
+         d.Mode,
+         r.Status,
+         r.ArrivalTime
+       FROM AttendanceDays d
+       LEFT JOIN AttendanceRecords r
+         ON r.AttendanceDayID = d.AttendanceDayID
+         AND r.TraineeID = $1
+       WHERE d.AttendanceDate >= $2::date
+         AND d.AttendanceDate < $2::date + INTERVAL '1 month'
+         AND EXISTS (
+           SELECT 1 FROM Enrollments e
+           WHERE e.TraineeID = $1
+             AND e.CohortID = d.CohortID
+             AND e.JoinedAt <= d.AttendanceDate
+             AND (e.LeftAt IS NULL OR e.LeftAt >= d.AttendanceDate)
+         )
+     )
+     SELECT
+       COALESCE(
+         jsonb_agg(
+           jsonb_build_object(
+             'date', AttendanceDate,
+             'mode', Mode,
+             'status', Status,
+             'arrivalTime', to_char(ArrivalTime, 'HH24:MI')
+           )
+           ORDER BY AttendanceDate
+         ),
+         '[]'::jsonb
+       ) AS days,
+       ROUND(
+         100.0 * COUNT(*) FILTER (WHERE Status IN ('Present', 'Late'))
+         / NULLIF(COUNT(*), 0),
+         1
+       )::float8 AS rate,
+             COALESCE(
+         (SELECT SettingValue::float8 FROM Settings
+          WHERE SettingKey = 'min_attendance_rate'),
+         80
+       ) AS "minRate"
+     FROM days`,
+    [traineeId, monthStart],
+  )
+  return result.rows[0]
+}

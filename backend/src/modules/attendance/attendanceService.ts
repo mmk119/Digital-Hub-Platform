@@ -204,3 +204,7 @@ export function reviewAbsence(user: AuthUser, id: number, status: Decision) {
     return reviewed
   })
 }
+// Get monthly attendance for the signed-in trainee.
+export async function getMyAttendance(userId: number, month: string) {
+  return repo.readMyAttendance(userId, month + '-01')
+}
