@@ -73,6 +73,8 @@ export const profilePaths = {
       tags,
       parameters,
       summary: 'Read a private CV',
+      description:
+        'The trainee, the director, the admin, a trainer of one of their cohorts, and the employment officer once the trainee was sent to a company. Anyone else gets 404.',
       responses: {
         200: { description: 'CV', content: { 'application/pdf': { schema: pdf } } },
         ...errors,

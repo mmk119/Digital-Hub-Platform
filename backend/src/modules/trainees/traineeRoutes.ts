@@ -31,4 +31,5 @@ traineeRoutes.post(
   pdfUpload('cv'),
   profileController.upload,
 )
+// Every role may ask: the service decides whose CV each one can open
 traineeRoutes.get('/trainees/:id/cv', requireAuth, profileController.download)

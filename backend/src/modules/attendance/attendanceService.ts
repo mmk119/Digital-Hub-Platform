@@ -1,5 +1,6 @@
 // Attendance module: save the day and the complete roster in one transaction.
 import type { PoolClient } from 'pg'
+import { writeAudit } from '../../db/audit'
 import { withTransaction } from '../../db/transaction'
 import { HttpError } from '../../errors/HttpError'
 import * as repo from './attendanceRepository'
@@ -30,10 +31,44 @@ export function getDay(userId: number, cohortId: number, date: string) {
 
 type Target = { cohortId: number } | { dayId: number }
 
+// A correction is logged once per trainee whose mark changed, and once if the mode changed
+async function logCorrection(
+  client: PoolClient,
+  userId: number,
+  day: { dayId: number; mode: AttendanceInput['mode'] },
+  input: AttendanceInput,
+) {
+  const before = new Map<number, { status: string; arrivalTime: string | null }>(
+    (await repo.readRecords(client, day.dayId)).map((r) => [r.traineeId, r]),
+  )
+  const log = (details: Record<string, unknown>) =>
+    writeAudit(
+      {
+        userId,
+        action: 'attendance.correct',
+        entity: 'AttendanceDays',
+        entityId: day.dayId,
+        details,
+      },
+      client,
+    )
+  if (day.mode !== input.mode) await log({ from: day.mode, to: input.mode })
+  // ex: "Late at 09:10", so a changed arrival time shows too
+  const mark = (status: string, arrivalTime: string | null) =>
+    arrivalTime ? `${status} at ${arrivalTime}` : status
+  for (const record of input.records) {
+    const old = before.get(record.traineeId)
+    const from = old ? mark(old.status, old.arrivalTime) : null
+    const to = mark(record.status, record.arrivalTime ?? null)
+    if (from !== to) await log({ traineeId: record.traineeId, from, to })
+  }
+}
+
 export function saveDay(userId: number, target: Target, input: AttendanceInput) {
   return withTransaction(async (client) => {
     let dayId: number
     let cohortId: number
+    let previous: { dayId: number; mode: AttendanceInput['mode'] } | null = null
     if ('dayId' in target) {
       const day = await repo.lockDay(client, target.dayId)
       if (!day) throw new HttpError(404, 'Attendance day not found.')
@@ -42,6 +77,7 @@ export function saveDay(userId: number, target: Target, input: AttendanceInput) 
       if (day.date !== today || input.date !== day.date)
         throw new HttpError(400, "Only today's attendance can be corrected.")
       dayId = day.dayId
+      previous = day
     } else {
       cohortId = target.cohortId
       await checkAccess(client, userId, cohortId, input.date)
@@ -56,9 +92,11 @@ export function saveDay(userId: number, target: Target, input: AttendanceInput) 
     ) {
       throw new HttpError(400, 'Include every enrolled trainee exactly once.')
     }
-    const editing = 'dayId' in target
-    if (editing) await repo.replaceDay(client, dayId, input.mode)
-    await repo.insertRecords(client, dayId, input.records, editing ? userId : null)
+    if (previous) {
+      await logCorrection(client, userId, previous, input)
+      await repo.replaceDay(client, dayId, input.mode)
+    }
+    await repo.insertRecords(client, dayId, input.records, previous ? userId : null)
     return {
       dayId,
       cohortId,
