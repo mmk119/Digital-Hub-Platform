@@ -1,0 +1,3136 @@
+{
+  "info": {
+    "name": "Pathway - Digital Hub Platform API",
+    "description": "SCRUM-41 | Complete API request catalog for dev commit 5387eae. Sign in using a seed account in Auth first; keep cookies enabled. Select Pathway Local environment. Send requests individually in the role and order described. Do not run the whole collection as an ordered scenario: roles and request states differ. Non-auth writes are disabled by default and restricted to the local development API. No real credentials or files are included. PDF requests require selecting your own fake PDF. See README.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Check API and database",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/health",
+            "description": "Access: Public. Expected success: HTTP 200. "
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('Database connected', function () { pm.expect(pm.response.json().database).to.eql('connected'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read OpenAPI document",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/docs.json",
+            "description": "Access: Public. Expected success: HTTP 200. "
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('OpenAPI document', function () { pm.expect(pm.response.json()).to.have.property('paths'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Sign in as Director",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Access: Public. Expected success: HTTP 200. Demo seed account. Postman stores the HTTP-only cookies automatically; use the same baseUrl for every request.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"joseph.atallah@digitalhub.test\",\n  \"password\": \"{{seedPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('Signed-in user', function () { pm.expect(pm.response.json().data).to.have.property('userId'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign in as Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Access: Public. Expected success: HTTP 200. Demo seed account. Postman stores the HTTP-only cookies automatically; use the same baseUrl for every request.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"razan.aata@digitalhub.test\",\n  \"password\": \"{{seedPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('Signed-in user', function () { pm.expect(pm.response.json().data).to.have.property('userId'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign in as Lead trainer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Access: Public. Expected success: HTTP 200. Demo seed account. Postman stores the HTTP-only cookies automatically; use the same baseUrl for every request.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"rim.almahmoud@digitalhub.test\",\n  \"password\": \"{{seedPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('Signed-in user', function () { pm.expect(pm.response.json().data).to.have.property('userId'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign in as Trainer (not lead)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Access: Public. Expected success: HTTP 200. Demo seed account. Postman stores the HTTP-only cookies automatically; use the same baseUrl for every request.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"mohammad.dawi@digitalhub.test\",\n  \"password\": \"{{seedPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('Signed-in user', function () { pm.expect(pm.response.json().data).to.have.property('userId'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign in as Employment Officer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Access: Public. Expected success: HTTP 200. Demo seed account. Postman stores the HTTP-only cookies automatically; use the same baseUrl for every request.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"mona.yehia@digitalhub.test\",\n  \"password\": \"{{seedPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('Signed-in user', function () { pm.expect(pm.response.json().data).to.have.property('userId'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign in as Trainee (Jeneen)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Access: Public. Expected success: HTTP 200. Demo seed account. Postman stores the HTTP-only cookies automatically; use the same baseUrl for every request.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"jeneen.aboulaila@digitalhub.test\",\n  \"password\": \"{{seedPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('Signed-in user', function () { pm.expect(pm.response.json().data).to.have.property('userId'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign in as Trainee (Bilal)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Access: Public. Expected success: HTTP 200. Demo seed account. Postman stores the HTTP-only cookies automatically; use the same baseUrl for every request.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bilal.odeh@digitalhub.test\",\n  \"password\": \"{{seedPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('Signed-in user', function () { pm.expect(pm.response.json().data).to.have.property('userId'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign in with chosen credentials",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Access: Public. Expected success: HTTP 200. Fill local environment values. Do not export real credentials.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Who am I",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me",
+            "description": "Access: Any signed-in role. Expected success: HTTP 200. "
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('Authenticated identity', function () { pm.expect(pm.response.json().data).to.have.property('role'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/refresh",
+            "description": "Access: Refresh cookie. Expected success: HTTP 200. Uses the refresh cookie from login; no request body."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign out",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/auth/logout",
+            "description": "Access: Current session. Expected success: HTTP 204. Clears cookies. Sign in again before protected requests."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Staff",
+      "item": [
+        {
+          "name": "List staff (active trainers)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/staff?role=Trainer&active=true",
+            "description": "Access: Director or Admin. Expected success: HTTP 200. "
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read staff account",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/staff/{{readStaffId}}",
+            "description": "Access: Director or Admin. Expected success: HTTP 200. "
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create demo staff account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/staff",
+            "description": "Access: Director or Admin. Expected success: HTTP 201. Copy returned userId into writeStaffId. Only a director may create a director. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Postman Demo Trainer\",\n  \"email\": \"postman.trainer.{{$timestamp}}@example.test\",\n  \"role\": \"Trainer\",\n  \"temporaryPassword\": \"{{seedPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update demo staff account",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/staff/{{writeStaffId}}",
+            "description": "Access: Director or Admin. Expected success: HTTP 200.  LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Postman Demo Trainer Updated\",\n  \"role\": \"Trainer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"writeStaffId\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deactivate demo staff account",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/staff/{{writeStaffId}}/status",
+            "description": "Access: Director or Admin. Expected success: HTTP 200. Use only the account you just created. Set isActive=true to reactivate. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"writeStaffId\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cohorts",
+      "item": [
+        {
+          "name": "List tracks",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tracks",
+            "description": "Access: Any signed-in role. Expected success: HTTP 200. "
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read track",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tracks/{{trackId}}",
+            "description": "Access: Any signed-in role. Expected success: HTTP 200. "
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List cohorts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cohorts?trackId={{trackId}}",
+            "description": "Access: Director, Admin or Trainer (trainer: assigned cohorts only). Expected success: HTTP 200. "
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read cohort",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cohorts/{{cohortId}}",
+            "description": "Access: Director, Admin or Trainer (trainer: assigned cohorts only). Expected success: HTTP 200. "
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create demo cohort",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cohorts",
+            "description": "Access: Director. Expected success: HTTP 201. Choose an unused cohort number (1–10000). Copy the returned cohortId into writeCohortId. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cohortNumber\": {{newCohortNumber}},\n  \"trackId\": {{trackId}},\n  \"startDate\": \"{{cohortStart}}\",\n  \"endDate\": \"{{cohortEnd}}\",\n  \"status\": \"Upcoming\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"newCohortNumber\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update demo cohort",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cohorts/{{writeCohortId}}",
+            "description": "Access: Director. Expected success: HTTP 200. Use the same created cohort number; adjust the fields as needed. Respect allowed status moves. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cohortNumber\": {{newCohortNumber}},\n  \"trackId\": {{trackId}},\n  \"startDate\": \"{{cohortStart}}\",\n  \"endDate\": \"{{cohortEnd}}\",\n  \"status\": \"Upcoming\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"writeCohortId\", \"newCohortNumber\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Assign a trainer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cohorts/{{writeCohortId}}/staff",
+            "description": "Access: Director. Expected success: HTTP 201. Read the cohort again and copy the assignment id to cohortStaffId. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{trainerId}},\n  \"trackId\": {{trackId}},\n  \"position\": \"Lead\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"writeCohortId\", \"trainerId\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove demo staff assignment",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cohorts/{{writeCohortId}}/staff/{{cohortStaffId}}",
+            "description": "Access: Director. Expected success: HTTP 200.  LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"writeCohortId\", \"cohortStaffId\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Trainees",
+      "item": [
+        {
+          "name": "List trainees",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/trainees?cohortId={{cohortId}}",
+            "description": "Access: Director, Admin or Trainer (trainer: assigned cohorts only). Expected success: HTTP 200. Optional search, underMinimum, matchingStatus and working filters; see OpenAPI."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read trainee summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/trainees/{{traineeId}}",
+            "description": "Access: Director, Admin or Trainer (trainer: assigned cohorts only). Expected success: HTTP 200. "
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create demo trainee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/trainees",
+            "description": "Access: Director or Admin. Expected success: HTTP 201. Use a valid enrollment date and a non-closed demo cohort. Copy the returned trainee id to writeTraineeId. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Postman Demo Trainee\",\n  \"email\": \"postman.trainee.{{$timestamp}}@example.test\",\n  \"temporaryPassword\": \"{{seedPassword}}\",\n  \"cohortId\": {{writeCohortId}},\n  \"joinedAt\": \"{{joinedAt}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"writeCohortId\", \"joinedAt\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update demo enrollment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/trainees/{{writeTraineeId}}/enrollment",
+            "description": "Access: Director or Admin. Expected success: HTTP 200. Check current enrollment status and cohort before choosing a valid next state. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"InTraining\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"writeTraineeId\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read my profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/me/profile",
+            "description": "Access: Trainee. Expected success: HTTP 200. "
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update my profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/me/profile",
+            "description": "Access: Trainee. Expected success: HTTP 200. Sign in as a disposable demo trainee; this replaces their editable profile fields. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": null,\n  \"githubUrl\": \"https://github.com/example\",\n  \"bio\": \"Demo trainee learning full stack development.\",\n  \"skills\": \"React, TypeScript, PostgreSQL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload my CV (PDF)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/me/cv",
+            "description": "Access: Trainee. Expected success: HTTP 200. Choose a fake PDF file up to 5 MB in Body > form-data. Replaces the signed-in trainee CV. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cv",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload a trainee CV (PDF)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/trainees/{{writeTraineeId}}/cv",
+            "description": "Access: Director, Admin or Trainer (trainer: assigned cohorts only). Expected success: HTTP 200. Choose a fake PDF up to 5 MB. Trainer access is checked by the service. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cv",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"writeTraineeId\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Download a trainee CV",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/pdf"
+              }
+            ],
+            "url": "{{baseUrl}}/trainees/{{traineeId}}/cv",
+            "description": "Access: Authorized role or own profile; service checks access. Expected success: HTTP 200. Set traineeId to a trainee with a stored CV. Seed CV text alone does not create a PDF; missing files give 404."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('PDF response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Attendance",
+      "item": [
+        {
+          "name": "My assigned attendance cohorts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/me/attendance-cohorts",
+            "description": "Access: Trainer. Expected success: HTTP 200. "
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read day or roster",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cohorts/{{cohortId}}/attendance-days/{{attendanceDate}}",
+            "description": "Access: Trainer. Expected success: HTTP 200. Choose an assigned cohort. Copy the full roster into attendanceRecords, retaining traineeId, status and arrivalTime only. A new sheet has dayId=null."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create attendance sheet",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cohorts/{{writeCohortId}}/attendance-days",
+            "description": "Access: Trainer. Expected success: HTTP 201. Trainer must be assigned to the demo cohort. Include every enrolled trainee exactly once; approved leaves follow server rules. No future date. Copy returned dayId to attendanceDayId. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"{{attendanceDate}}\",\n  \"mode\": \"Onsite\",\n  \"records\": {{attendanceRecords}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"writeCohortId\", \"attendanceDate\", \"attendanceRecords\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update attendance sheet",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/attendance-days/{{attendanceDayId}}",
+            "description": "Access: Trainer. Expected success: HTTP 200. Use a demo sheet that is editable today, with the same date and complete roster. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"{{attendanceDate}}\",\n  \"mode\": \"Onsite\",\n  \"records\": {{attendanceRecords}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"attendanceDayId\", \"attendanceDate\", \"attendanceRecords\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read monthly register",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cohorts/{{cohortId}}/register?month={{month}}",
+            "description": "Access: Director, Admin or Trainer (trainer: assigned cohorts only). Expected success: HTTP 200. "
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read my monthly attendance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/me/attendance?month={{month}}",
+            "description": "Access: Trainee. Expected success: HTTP 200. "
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Absences",
+      "item": [
+        {
+          "name": "Submit my absence request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/me/absence-requests",
+            "description": "Access: Trainee. Expected success: HTTP 201. Use a disposable demo trainee and valid dates (today, future, or last 7 days). Copy returned request id to absenceRequestId. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startDate\": \"{{absenceStart}}\",\n  \"endDate\": \"{{absenceEnd}}\",\n  \"reason\": \"Demo request for a medical appointment.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List my absence requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/me/absence-requests",
+            "description": "Access: Trainee. Expected success: HTTP 200. "
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List pending absence requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/absence-requests?status=Pending&cohortId={{cohortId}}",
+            "description": "Access: Director, Admin or Trainer (trainer: assigned cohorts only). Expected success: HTTP 200. "
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Review a demo absence request",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/absence-requests/{{absenceRequestId}}",
+            "description": "Access: Director, Admin or Trainer (trainer: assigned cohorts only). Expected success: HTTP 200. Pending only; use Approved or Rejected. Approval may change attendance marks. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Approved\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"absenceRequestId\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Companies",
+      "item": [
+        {
+          "name": "List companies",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/companies",
+            "description": "Access: Director, Admin or Employment Officer. Expected success: HTTP 200. Optional search and field filters."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read company profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/companies/{{companyId}}",
+            "description": "Access: Director, Admin or Employment Officer. Expected success: HTTP 200. "
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create demo company",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/companies",
+            "description": "Access: Director or Employment Officer. Expected success: HTTP 201. Copy companyId from the response to writeCompanyId. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyName\": \"Postman Demo Company {{$timestamp}}\",\n  \"description\": \"Demo software development company.\",\n  \"field\": \"Software Development\",\n  \"location\": \"Beirut\",\n  \"contactName\": \"Demo Contact\",\n  \"contactRole\": \"Technical Manager\",\n  \"contactPhone\": \"+961 70 000 000\",\n  \"contactEmail\": \"contact@example.test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update demo company",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/companies/{{writeCompanyId}}",
+            "description": "Access: Director or Employment Officer. Expected success: HTTP 200. Edit the example body before sending to the created company. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyName\": \"Postman Demo Company {{$timestamp}}\",\n  \"description\": \"Demo software development company.\",\n  \"field\": \"Software Development\",\n  \"location\": \"Beirut\",\n  \"contactName\": \"Demo Contact\",\n  \"contactRole\": \"Technical Manager\",\n  \"contactPhone\": \"+961 70 000 000\",\n  \"contactEmail\": \"contact@example.test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"writeCompanyId\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hiring requests",
+      "item": [
+        {
+          "name": "List hiring requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/hiring-requests",
+            "description": "Access: Director, Employment Officer or lead trainer (lead trainer: permitted requests only). Expected success: HTTP 200. Optional status and companyId filters."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read request detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/hiring-requests/{{hiringRequestId}}",
+            "description": "Access: Director, Employment Officer or lead trainer (lead trainer: permitted requests only). Expected success: HTTP 200. "
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create request with pasted JD",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/hiring-requests",
+            "description": "Access: Director or Employment Officer. Expected success: HTTP 201. Use pasted text only, 50–20,000 characters. Copy hiringRequestId to editableRequestId. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "companyId",
+                  "value": "{{writeCompanyId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "roleTitle",
+                  "value": "Junior full stack developer",
+                  "type": "text"
+                },
+                {
+                  "key": "developersNeeded",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "deadline",
+                  "value": "{{deadline}}",
+                  "type": "text"
+                },
+                {
+                  "key": "jdText",
+                  "value": "Looking for a junior developer with React, TypeScript, Node.js, Express, and PostgreSQL skills to build and test responsive web applications.",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"writeCompanyId\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create request with PDF JD",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/hiring-requests",
+            "description": "Access: Director or Employment Officer. Expected success: HTTP 201. Choose a fake PDF (5 MB maximum) in Body > form-data; do not add jdText. Copy hiringRequestId to editableRequestId. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "companyId",
+                  "value": "{{writeCompanyId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "roleTitle",
+                  "value": "Junior full stack developer",
+                  "type": "text"
+                },
+                {
+                  "key": "developersNeeded",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "deadline",
+                  "value": "{{deadline}}",
+                  "type": "text"
+                },
+                {
+                  "key": "jd",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"writeCompanyId\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel an open demo request",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/hiring-requests/{{cancelRequestId}}/status",
+            "description": "Access: Director or Employment Officer. Expected success: HTTP 200. Open or Matching only. Use a separate demo request. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Cancelled\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"cancelRequestId\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Close a fully answered demo request",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/hiring-requests/{{closeRequestId}}/status",
+            "description": "Access: Director or Employment Officer. Expected success: HTTP 200. Sent only, no unanswered trainees. Last answer normally closes automatically; attempting to close with pending trainees or an already Closed request returns 409. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Closed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"closeRequestId\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Download PDF JD",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/pdf"
+              }
+            ],
+            "url": "{{baseUrl}}/hiring-requests/{{pdfRequestId}}/jd",
+            "description": "Access: Director, Employment Officer or lead trainer (lead trainer: permitted requests only). Expected success: HTTP 200. Set pdfRequestId to a PDF-backed request with a stored file; pasted JD returns 404."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('PDF response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Conflict: close with unanswered trainees",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/hiring-requests/{{pendingCloseRequestId}}/status",
+            "description": "Access: Director or Employment Officer. Expected success: HTTP 409. Only run after confirming a disposable Sent request has an unanswered trainee. A fully answered Sent request may close instead. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Closed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"pendingCloseRequestId\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('Unanswered trainees error', function () { pm.expect(pm.response.json().error).to.eql(\"Record the company's answer for every sent trainee before closing.\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Matching",
+      "item": [
+        {
+          "name": "Read matching list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/hiring-requests/{{matchingRequestId}}/matches",
+            "description": "Access: Director or lead trainer. Expected success: HTTP 200. "
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Run AI matching",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/hiring-requests/{{editableRequestId}}/matching/run",
+            "description": "Access: Director or lead trainer. Expected success: HTTP 200. Open or Matching request. May incur AI API cost; fallback may run instead. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"editableRequestId\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List addable trainees",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/hiring-requests/{{matchingRequestId}}/trainees?limit=200&skill=react&minAttendance=80",
+            "description": "Access: Director or lead trainer. Expected success: HTTP 200. Optional search, cohortId, skill, minAttendance, neverSent, limit. Set matchingRequestId to your editable request if testing the flow."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add an eligible trainee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/hiring-requests/{{editableRequestId}}/matches",
+            "description": "Access: Director or lead trainer. Expected success: HTTP 201. Choose an eligible trainee from the addable list. Copy a matchId from the returned matching list to editMatchId. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"traineeId\": {{addTraineeId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"editableRequestId\", \"addTraineeId\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove suggestion",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/matches/{{editMatchId}}",
+            "description": "Access: Director or lead trainer. Expected success: HTTP 200.  LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Removed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"editMatchId\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restore suggestion",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/matches/{{editMatchId}}",
+            "description": "Access: Director or lead trainer. Expected success: HTTP 200.  LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Suggested\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"editMatchId\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read trainee profile for matching",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/hiring-requests/{{matchingRequestId}}/trainees/{{traineeId}}",
+            "description": "Access: Director or lead trainer. Expected success: HTTP 200. "
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Download trainee CV for matching",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/pdf"
+              }
+            ],
+            "url": "{{baseUrl}}/hiring-requests/{{matchingRequestId}}/trainees/{{traineeId}}/cv",
+            "description": "Access: Director or lead trainer. Expected success: HTTP 200. Choose a trainee with a stored CV."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('PDF response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Send confirmed matching list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/hiring-requests/{{editableRequestId}}/matching/send",
+            "description": "Access: Director or lead trainer. Expected success: HTTP 200. Set confirmedTraineeIds to the exact nonempty array of ALL current Suggested trainee IDs, not match IDs. This locks the list. Set sentRequestId to the same request. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"traineeIds\": {{confirmedTraineeIds}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"editableRequestId\", \"confirmedTraineeIds\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Placements",
+      "item": [
+        {
+          "name": "Read placement overview",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/placements/overview?cohortId={{cohortId}}&trackId={{trackId}}",
+            "description": "Access: Director or Employment Officer. Expected success: HTTP 200. Remove filters for all cohorts and tracks."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read sent trainees",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/hiring-requests/{{sentRequestId}}/sent-matches",
+            "description": "Access: Director or Employment Officer. Expected success: HTTP 200. Choose a Sent match in your demo request; copy matchId to answerMatchId."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Accept a sent trainee",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/matches/{{answerMatchId}}/answer",
+            "description": "Access: Director or Employment Officer. Expected success: HTTP 200. Answer only once; creates a placement and may close the request. Copy placementId to writePlacementId. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"answer\": \"Accepted\",\n  \"startDate\": \"{{placementStart}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"answerMatchId\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject a sent trainee",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/matches/{{answerMatchId}}/answer",
+            "description": "Access: Director or Employment Officer. Expected success: HTTP 200. Select a different still-Sent match; NotAccepted does not create a placement. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"answer\": \"NotAccepted\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"answerMatchId\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update placement outcome",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/placements/{{writePlacementId}}",
+            "description": "Access: Director or Employment Officer. Expected success: HTTP 200. Use a demo placement. Left and NotKept require an end date; end date cannot precede the start date. Corrections reuse this route. LOCAL DEMO DATA ONLY. Set allowWrites=true and fill the required target variables before sending. Turn it off afterward.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"outcome\": \"Kept\",\n  \"endDate\": \"{{placementEnd}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const local = /^http:\\/\\/(localhost|127\\.0\\.0\\.1):3000\\/api\\/?$/.test(String(pm.variables.get('baseUrl')));",
+                  "const missing = [\"writePlacementId\"].filter(k => !String(pm.variables.get(k) || '').trim());",
+                  "if (!local || pm.environment.get('allowWrites') !== 'true' || missing.length) {",
+                  "  console.warn('Skipped write: use the local environment, allowWrites=true, and fill required variables: ' + missing.join(', '));",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read my trainee home",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/me/home",
+            "description": "Access: Trainee. Expected success: HTTP 200. "
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('Own dashboard shape', function () { const d = pm.response.json().data; ['fullName','cohortName','today','rate','minRate','pendingAbsenceRequests','placement'].forEach(k => pm.expect(d).to.have.property(k)); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Trainee home ignores other IDs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/me/home?traineeId=24",
+            "description": "Access: Trainee. Expected success: HTTP 200. Sign in as Jeneen first. Expect her own data even with another traineeId."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('Still Jeneen', function () { pm.expect(pm.response.json().data.fullName).to.eql('Jeneen Abou Laila'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Forbidden: trainee reads staff board",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/placements/overview",
+            "description": "Access: Trainee. Expected success: HTTP 403. Sign in as Jeneen or Bilal first; intended negative test."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Exports",
+      "item": [
+        {
+          "name": "Download attendance register (Excel)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              }
+            ],
+            "url": "{{baseUrl}}/cohorts/{{cohortId}}/register/export?month={{month}}",
+            "description": "Access: Director, Admin or Trainer (trainer: assigned cohorts only). Expected success: HTTP 200. "
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Excel download', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); pm.expect(pm.response.headers.get('Content-Disposition')).to.include('.xlsx'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Download placement overview (Excel)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              }
+            ],
+            "url": "{{baseUrl}}/placements/overview/export?cohortId={{cohortId}}&trackId={{trackId}}",
+            "description": "Access: Director or Employment Officer. Expected success: HTTP 200. Remove filters to export all placement rows."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Excel download', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); pm.expect(pm.response.headers.get('Content-Disposition')).to.include('.xlsx'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Search",
+      "item": [
+        {
+          "name": "Search the platform",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/search?q=bil",
+            "description": "Access: Director, Admin, Trainer or Employment Officer. Expected success: HTTP 200. Results respect the signed-in role."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Overview",
+      "item": [
+        {
+          "name": "Read staff dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/overview",
+            "description": "Access: Director or Admin. Expected success: HTTP 200. Admin receives null for hiring and placement sections."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
