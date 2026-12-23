@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import {
   createTraineeSchema,
   listTraineesSchema,
+  MATCHING_STATUSES,
   updateEnrollmentSchema,
 } from '../src/modules/trainees/traineeSchema'
 import { newTrainee } from './traineeFixtures'
@@ -48,6 +49,21 @@ test('Query filters are optional and the cohort id becomes a number', () => {
   assert.equal(listTraineesSchema.safeParse({}).success, true)
   assert.equal(listTraineesSchema.parse({ cohortId: '4' }).cohortId, 4)
   assert.equal(listTraineesSchema.safeParse({ cohortId: '-1' }).success, false)
+})
+
+test('The list flags are the words true and false, and the status is one of the seven', () => {
+  assert.deepEqual(listTraineesSchema.parse({ underMinimum: 'true', working: 'false' }), {
+    underMinimum: true,
+    working: false,
+  })
+  for (const value of ['yes', '1', 'TRUE', '']) {
+    assert.equal(listTraineesSchema.safeParse({ underMinimum: value }).success, false, value)
+    assert.equal(listTraineesSchema.safeParse({ working: value }).success, false, value)
+  }
+  for (const status of MATCHING_STATUSES) {
+    assert.equal(listTraineesSchema.parse({ matchingStatus: status }).matchingStatus, status)
+  }
+  assert.equal(listTraineesSchema.safeParse({ matchingStatus: 'Hired' }).success, false)
 })
 
 test('Only the four enrollment statuses are accepted', () => {

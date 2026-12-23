@@ -19,11 +19,35 @@ export const createTraineeSchema = z
   .strict()
 
 export type CreateTraineeBody = z.infer<typeof createTraineeSchema>
+// Where a trainee is in matching and placement, worked out from their matches and placement
+export const MATCHING_STATUSES = [
+  'NeverSent',
+  'OnList',
+  'Waiting',
+  'NotAccepted',
+  'Working',
+  'NotKept',
+  'Left',
+] as const
+
+export type MatchingStatus = (typeof MATCHING_STATUSES)[number]
+
+// A query string flag: only the words true and false
+const flagSchema = z
+  .enum(['true', 'false'], { error: 'Use true or false.' })
+  .transform((value) => value === 'true')
+  .optional()
+
 // GET /api/trainees
 export const listTraineesSchema = z
   .object({
     cohortId: z.coerce.number().int().positive().optional(),
     search: searchSchema,
+    underMinimum: flagSchema,
+    matchingStatus: z
+      .enum(MATCHING_STATUSES, { error: `Use one of: ${MATCHING_STATUSES.join(', ')}.` })
+      .optional(),
+    working: flagSchema,
   })
   .strict()
 

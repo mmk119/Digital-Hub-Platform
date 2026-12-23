@@ -36,7 +36,14 @@ export const traineeService = {
       (row) => row.status === 'Enrolled' || row.status === 'InTraining',
     )
     const latest = current ?? enrollmentHistory[0]
-    return { ...trainee, enrollmentHistory, attendanceRate: latest?.attendanceRate ?? null }
+    // The summary at the top of the profile reads the current enrollment, or the last one
+    return {
+      ...trainee,
+      enrollmentHistory,
+      attendanceRate: latest?.attendanceRate ?? null,
+      absenceRate: latest?.absenceRate ?? null,
+      belowMinimum: latest?.belowMinimum ?? false,
+    }
   },
 
   async createTrainee(body: unknown, user: AuthUser) {
