@@ -10,6 +10,7 @@ import type {
   StaffPosition,
 } from '../pages/cohorts/cohortTypes'
 import { signedInUser } from './auth'
+import { isStaffEmail } from './staff'
 
 export const tracks = [
   { trackId: 1, trackName: 'Full stack', isCohortTrack: true },
@@ -27,6 +28,7 @@ const people: Record<number, string> = {
 }
 
 let nextStaffId = 100
+let nextUserId = 200
 
 function staff(userId: number, trackId: number, position: StaffPosition): CohortStaffMember {
   nextStaffId += 1
@@ -94,7 +96,8 @@ function seed(): StoredCohort[] {
       status: 'Closed',
       averageAttendance: 85,
       staff: [staff(3, 1, 'Lead'), staff(7, 3, 'Lead')],
-      trainees: [],
+      // Dropped out, so the same email can join a new cohort again
+      trainees: [{ ...trainee(30, 'Rami Saad', 70), status: 'Dropped', joinedAt: '2025-09-01' }],
     },
   ]
 }
@@ -104,6 +107,7 @@ let cohorts = seed()
 // Tests call this so every test starts from the same cohorts
 export function resetMockCohorts(): void {
   nextStaffId = 100
+  nextUserId = 200
   cohorts = seed()
 }
 
@@ -137,6 +141,81 @@ const notFound = () => HttpResponse.json({ error: 'Cohort not found.' }, { statu
 
 function findCohort(id: unknown): StoredCohort | undefined {
   return cohorts.find((cohort) => cohort.cohortId === Number(id))
+}
+
+function refuse(error: string, status: number) {
+  return HttpResponse.json({ error }, { status })
+}
+
+interface NewTraineeBody {
+  fullName: string
+  email: string
+  temporaryPassword: string
+  cohortId: number
+  joinedAt: string
+}
+
+// The rules POST /api/trainees checks, in the same order
+function addTrainee(body: NewTraineeBody) {
+  const email = body.email.trim().toLowerCase()
+
+  if (body.temporaryPassword.length < 8) {
+    return HttpResponse.json(
+      {
+        error: 'Validation failed.',
+        details: [{ field: 'temporaryPassword', message: 'Use at least 8 characters.' }],
+      },
+      { status: 400 },
+    )
+  }
+
+  const cohort = findCohort(body.cohortId)
+  if (!cohort) {
+    return notFound()
+  }
+  if (cohort.status === 'Closed') {
+    return refuse('This cohort is closed. Choose an upcoming or running cohort.', 400)
+  }
+  if (body.joinedAt < cohort.startDate || body.joinedAt > cohort.endDate) {
+    return refuse('The joining date must be between the cohort start and end dates.', 400)
+  }
+  if (isStaffEmail(email)) {
+    return refuse('This email is already used.', 409)
+  }
+
+  const past = cohorts.flatMap((item) =>
+    item.trainees.filter((row) => row.email === email).map((row) => ({ cohort: item, row })),
+  )
+  if (past.some(({ row }) => row.status === 'Enrolled' || row.status === 'InTraining')) {
+    return refuse('This trainee is already in an active cohort.', 409)
+  }
+  if (past.length && !past.some(({ row }) => row.status === 'Dropped')) {
+    return refuse('This email is already used.', 409)
+  }
+  if (past.some((item) => item.cohort === cohort)) {
+    return refuse('This trainee was already in this cohort.', 409)
+  }
+
+  // A returning trainee keeps their account and name
+  const old = past[0]?.row
+  const userId = old?.userId ?? nextUserId++
+  const fullName = old?.fullName ?? body.fullName.trim()
+  cohort.trainees.push({
+    enrollmentId: userId * 100 + cohort.cohortId,
+    userId,
+    fullName,
+    email,
+    status: 'Enrolled',
+    joinedAt: body.joinedAt,
+    attendanceRate: null,
+  })
+
+  return HttpResponse.json(
+    {
+      data: { userId, fullName, cohortId: cohort.cohortId, status: 'Enrolled', rejoined: !!old },
+    },
+    { status: 201 },
+  )
 }
 
 type CohortBody = Pick<Cohort, 'cohortNumber' | 'trackId' | 'startDate' | 'endDate' | 'status'>
@@ -286,6 +365,10 @@ export const cohortHandlers = [
     cohort.staff.push(staff(body.userId, body.trackId, body.position))
     return HttpResponse.json({ data: withCounts(cohort) }, { status: 201 })
   }),
+
+  http.post('*/api/trainees', async ({ request }) =>
+    addTrainee((await request.json()) as NewTraineeBody),
+  ),
 
   http.delete('*/api/cohorts/:id/staff/:cohortStaffId', ({ params }) => {
     const cohort = findCohort(params.id)

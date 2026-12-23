@@ -98,7 +98,7 @@ describe('cohort detail page', () => {
     expect(await screen.findByRole('heading', { name: '2 staff members' })).toBeInTheDocument()
   })
 
-  it('lets the admin and the cohort trainer read only', async () => {
+  it('keeps the cohort and its staff read only for the admin', async () => {
     const user = userEvent.setup()
     renderApp('/cohorts/4', ADMIN)
     await screen.findByRole('heading', { name: 'Cohort 4' })
@@ -171,5 +171,102 @@ describe('cohort detail page', () => {
     expect(within(panel).getByLabelText('Role in this cohort')).toHaveAccessibleDescription(
       'Each track has one lead trainer.',
     )
+  })
+
+  it('adds a trainee to an upcoming cohort, starting the joining date on its first day', async () => {
+    const user = userEvent.setup()
+    renderApp('/cohorts/5', DIRECTOR)
+
+    expect(
+      await screen.findByText('Add each accepted trainee with Add trainee.'),
+    ).toBeInTheDocument()
+    // A filter that would hide the new trainee is cleared after adding
+    await user.selectOptions(screen.getByLabelText('Enrollment status'), 'In training')
+    await user.click(screen.getByRole('button', { name: 'Add trainee' }))
+    const panel = await screen.findByRole('dialog', { name: 'Add trainee to Cohort 5' })
+    const date = within(panel).getByLabelText('Joining date')
+    expect(date).toHaveValue('2027-03-15')
+    expect(date).toHaveAttribute('min', '2027-03-15')
+    expect(date).toHaveAttribute('max', '2027-07-16')
+    expect(date).toHaveAccessibleDescription('Between Mar 15, 2027 and Jul 16, 2027.')
+
+    await user.type(within(panel).getByLabelText('Full name'), 'Dana Fares')
+    await user.type(within(panel).getByLabelText('Email'), 'dana.fares@example.com')
+    await user.type(within(panel).getByLabelText('Temporary password'), 'Welcome2027')
+    await user.click(within(panel).getByRole('button', { name: 'Add trainee' }))
+
+    expect(
+      await screen.findByText(
+        'Dana Fares is in Cohort 5 and can sign in with the temporary password.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Enrollment status')).toHaveValue('')
+    const rows = await rowsOf('Cohort 5 trainees')
+    expect(rows).toHaveLength(1)
+    expect(within(rows[0]).getByText('Dana Fares')).toBeInTheDocument()
+    expect(within(rows[0]).getByText('Enrolled')).toBeInTheDocument()
+  })
+
+  it('says why a trainee is refused and keeps what was typed', async () => {
+    const user = userEvent.setup()
+    renderApp('/cohorts/4', DIRECTOR)
+
+    await user.click(await screen.findByRole('button', { name: 'Add trainee' }))
+    const panel = await screen.findByRole('dialog', { name: 'Add trainee to Cohort 4' })
+    await user.type(within(panel).getByLabelText('Full name'), 'Bilal Odeh')
+    await user.type(within(panel).getByLabelText('Email'), 'bilal.odeh@digitalhub.test')
+    await user.type(within(panel).getByLabelText('Temporary password'), 'short')
+    await user.click(within(panel).getByRole('button', { name: 'Add trainee' }))
+
+    expect(await within(panel).findByRole('alert')).toHaveTextContent(
+      'Check the fields marked in red.',
+    )
+    expect(within(panel).getByLabelText('Temporary password')).toHaveAccessibleDescription(
+      'Use at least 8 characters.',
+    )
+
+    await user.type(within(panel).getByLabelText('Temporary password'), 'enough1')
+    await user.click(within(panel).getByRole('button', { name: 'Add trainee' }))
+    expect(await within(panel).findByRole('alert')).toHaveTextContent(
+      'This trainee is already in an active cohort.',
+    )
+    expect(within(panel).getByLabelText('Email')).toHaveValue('bilal.odeh@digitalhub.test')
+  })
+
+  it('brings back a trainee who dropped out, under their old account', async () => {
+    const user = userEvent.setup()
+    renderApp('/cohorts/5', ADMIN)
+
+    await user.click(await screen.findByRole('button', { name: 'Add trainee' }))
+    const panel = await screen.findByRole('dialog', { name: 'Add trainee to Cohort 5' })
+    await user.type(within(panel).getByLabelText('Full name'), 'Rami')
+    await user.type(within(panel).getByLabelText('Email'), 'rami.saad@digitalhub.test')
+    await user.type(within(panel).getByLabelText('Temporary password'), 'NotUsed123')
+    await user.click(within(panel).getByRole('button', { name: 'Add trainee' }))
+
+    expect(
+      await screen.findByText(
+        'Rami Saad is back in Cohort 5. They sign in with their old password.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within((await rowsOf('Cohort 5 trainees'))[0]).getByText('Rami Saad'),
+    ).toBeInTheDocument()
+  })
+
+  it('shows Add trainee to the director and the admin only, and never on a closed cohort', async () => {
+    const { unmount } = renderApp('/cohorts/4', ADMIN)
+    expect(await screen.findByRole('button', { name: 'Add trainee' })).toBeInTheDocument()
+    unmount()
+
+    const trainer = renderApp('/cohorts/4', TRAINER)
+    await screen.findByRole('heading', { name: 'Cohort 4' })
+    expect(screen.queryByRole('button', { name: 'Add trainee' })).not.toBeInTheDocument()
+    trainer.unmount()
+
+    renderApp('/cohorts/1', DIRECTOR)
+    await screen.findByRole('heading', { name: 'Cohort 1' })
+    expect(screen.queryByRole('button', { name: 'Add trainee' })).not.toBeInTheDocument()
   })
 })

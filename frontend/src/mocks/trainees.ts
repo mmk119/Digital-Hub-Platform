@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw'
-import type { TraineeProfile } from '../pages/trainees/types'
+import type { Enrollment, TraineeProfile } from '../pages/trainees/types'
 
-const profiles: TraineeProfile[] = [
+const seedProfiles: TraineeProfile[] = [
   {
     userId: 10,
     fullName: 'Mohammad Kassem',
@@ -59,10 +59,36 @@ const profiles: TraineeProfile[] = [
   },
 ]
 
+let profiles = structuredClone(seedProfiles)
+
+// Tests call this so a status change in one test doesn't leak into the next
+export function resetMockTrainees(): void {
+  profiles = structuredClone(seedProfiles)
+}
+
 export const traineeHandlers = [
   http.get('*/api/trainees/:id', ({ params }) => {
     const data = profiles.find((profile) => String(profile.userId) === params.id)
     if (!data) return HttpResponse.json({ error: 'Trainee not found.' }, { status: 404 })
     return HttpResponse.json({ data })
+  }),
+
+  // Like the real route: only the active enrollment changes, and leaving sets the left date
+  http.patch('*/api/trainees/:id/enrollment', async ({ params, request }) => {
+    const { status } = (await request.json()) as { status: Enrollment['status'] }
+    const profile = profiles.find((item) => String(item.userId) === params.id)
+    const active = profile?.enrollmentHistory.find(
+      (item) => item.status === 'Enrolled' || item.status === 'InTraining',
+    )
+    if (!active) {
+      return HttpResponse.json({ error: 'Active enrollment not found.' }, { status: 404 })
+    }
+
+    active.status = status
+    active.leftAt =
+      status === 'Graduated' || status === 'Dropped' ? new Date().toISOString().slice(0, 10) : null
+    return HttpResponse.json({
+      data: { traineeId: profile!.userId, enrollmentId: active.enrollmentId, status },
+    })
   }),
 ]

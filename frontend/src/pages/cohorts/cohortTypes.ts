@@ -1,5 +1,7 @@
 // Cohort pages: the shapes the cohorts API sends back, and the words people see.
 
+import { beirutToday } from '../overview/overviewTypes'
+
 export type CohortStatus = 'Upcoming' | 'InTraining' | 'Closed'
 export type StaffPosition = 'Lead' | 'Instructor' | 'Assistant'
 export type EnrollmentStatus = 'Enrolled' | 'InTraining' | 'Graduated' | 'Dropped'
@@ -95,6 +97,17 @@ export function formatDate(date: string): string {
 // "Oct 15, 2026 to Feb 12, 2027"
 export function cohortDates(cohort: { startDate: string; endDate: string }): string {
   return `${formatDate(cohort.startDate)} to ${formatDate(cohort.endDate)}`
+}
+
+// The add trainee form starts on today, moved inside the cohort's dates when today is outside them
+export function defaultJoinDate(
+  cohort: { startDate: string; endDate: string },
+  today = beirutToday(),
+): string {
+  if (today < cohort.startDate) {
+    return cohort.startDate
+  }
+  return today > cohort.endDate ? cohort.endDate : today
 }
 
 export function percent(value: number | null): string {

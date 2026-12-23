@@ -34,6 +34,11 @@ export function resetMockStaff(): void {
   staff = structuredClone(seedStaff)
 }
 
+// The add trainee form can't reuse a staff email
+export function isStaffEmail(email: string): boolean {
+  return staff.some((person) => person.email === email)
+}
+
 const notFound = () => HttpResponse.json({ error: 'Staff member not found.' }, { status: 404 })
 
 export const staffHandlers = [

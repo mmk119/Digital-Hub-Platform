@@ -6,6 +6,7 @@ import { resetMockCohorts } from '../mocks/cohorts'
 import { resetMockMatching } from '../mocks/matching'
 import { server } from '../mocks/server'
 import { resetMockStaff } from '../mocks/staff'
+import { resetMockTrainees } from '../mocks/trainees'
 
 // Every test talks to the fake API; a call with no handler fails the test
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
@@ -16,6 +17,7 @@ afterEach(() => {
   resetMockStaff()
   resetMockCohorts()
   resetMockMatching()
+  resetMockTrainees()
   window.localStorage.clear()
 })
 afterAll(() => server.close())
