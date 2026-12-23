@@ -1,0 +1,317 @@
+{
+  "info": {
+    "name": "SCRUM-95 Overview",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run in order on a fresh seed (npm run db:reset), without X-Dev-User-Id: each Login sets the cookies the next requests use."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "Nobody signed in gets 401",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/overview"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["{", "  pm.test('Expected 401', () => pm.response.to.have.status(401))", "}"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login as Jeneen (trainee)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"jeneen.aboulaila@digitalhub.test\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["{", "  pm.test('Expected 200', () => pm.response.to.have.status(200))", "}"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A trainee gets 403",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/overview"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test('Expected 403', () => pm.response.to.have.status(403))",
+              "  pm.test('Same message as every 403', () => pm.expect(pm.response.json().error).to.eql(\"You don't have access to this.\"))",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login as Rim (lead trainer)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"rim.almahmoud@digitalhub.test\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["{", "  pm.test('Expected 200', () => pm.response.to.have.status(200))", "}"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A trainer gets 403",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/overview"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test('Expected 403', () => pm.response.to.have.status(403))",
+              "  pm.test('Same message as every 403', () => pm.expect(pm.response.json().error).to.eql(\"You don't have access to this.\"))",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login as Mona (employment officer)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"mona.yehia@digitalhub.test\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["{", "  pm.test('Expected 200', () => pm.response.to.have.status(200))", "}"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "The employment officer gets 403",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/overview"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test('Expected 403', () => pm.response.to.have.status(403))",
+              "  pm.test('Same message as every 403', () => pm.expect(pm.response.json().error).to.eql(\"You don't have access to this.\"))",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login as Razan (admin)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"razan.aata@digitalhub.test\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["{", "  pm.test('Expected 200', () => pm.response.to.have.status(200))", "}"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "The admin's overview",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/overview"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "  pm.test('Never cached', () => pm.expect(pm.response.headers.get('Cache-Control')).to.eql('private, no-store'))",
+              "  const data = pm.response.json().data",
+              "  pm.test('No hiring or placement parts', () => {",
+              "    pm.expect(data.openHiringRequests).to.eql(null)",
+              "    pm.expect(data.placedThisYear).to.eql(null)",
+              "    pm.expect(data.recentPlacements).to.eql(null)",
+              "    pm.expect(data.needsAttention.waitingForMatching).to.eql(null)",
+              "  })",
+              "  pm.test('Trainees and attendance are there', () => {",
+              "    pm.expect(data.traineesInTraining.total).to.be.above(0)",
+              "    pm.expect(data.needsAttention.minRate).to.eql(80)",
+              "  })",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login as Joseph (director)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"joseph.atallah@digitalhub.test\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["{", "  pm.test('Expected 200', () => pm.response.to.have.status(200))", "}"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "The director's overview",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/overview"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "  const data = pm.response.json().data",
+              "  const cohort4 = data.week.find((cohort) => cohort.cohortNumber === 4)",
+              "  pm.test('18 trainees in Cohort 4', () => pm.expect(cohort4.traineeCount).to.eql(18))",
+              "  pm.test('Monday to Friday', () => pm.expect(cohort4.days).to.have.lengthOf(5))",
+              "  const bilal = data.needsAttention.lowAttendance.items.find((row) => row.fullName === 'Bilal Odeh')",
+              "  pm.test('Bilal Odeh at 40% needs attention', () => pm.expect(bilal.rate).to.eql(40))",
+              "  pm.test('Hiring and placement parts are there', () => {",
+              "    pm.expect(data.openHiringRequests.total).to.be.at.least(data.openHiringRequests.waitingForMatching)",
+              "    pm.expect(data.placedThisYear.total).to.be.at.least(data.placedThisYear.kept)",
+              "    pm.expect(data.recentPlacements.length).to.be.at.most(5)",
+              "  })",
+              "  pm.test('Newest placement first', () => {",
+              "    const dates = data.recentPlacements.map((row) => row.startDate)",
+              "    pm.expect(dates).to.eql([...dates].sort().reverse())",
+              "  })",
+              "  pm.test('Cohorts in training come first', () => pm.expect(data.cohorts[0].status).to.eql('InTraining'))",
+              "}"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
