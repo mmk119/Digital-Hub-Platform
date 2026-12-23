@@ -98,21 +98,33 @@ function attendanceSummary(cohort: CohortDetail): string | null {
     return null
   }
 
-  const below = cohort.trainees.filter(
-    (trainee) =>
-      trainee.status !== 'Dropped' &&
-      trainee.attendanceRate !== null &&
-      trainee.attendanceRate < cohort.minRate,
+  const active = cohort.trainees.filter((trainee) => trainee.status !== 'Dropped')
+  const below = active.filter(
+    (trainee) => trainee.attendanceRate !== null && trainee.attendanceRate < cohort.minRate,
   )
-  const average = `Average attendance is ${cohort.averageAttendance}%.`
+  // Only excused days, or none recorded yet: no rate, so not "at or above" the minimum either
+  const noRate = active.filter((trainee) => trainee.attendanceRate === null)
+  const parts = [`Average attendance is ${cohort.averageAttendance}%.`]
 
   if (below.length === 0) {
-    return `${average} Every trainee is at or above the ${cohort.minRate}% minimum.`
+    parts.push(
+      noRate.length === 0
+        ? `Every trainee is at or above the ${cohort.minRate}% minimum.`
+        : `Every trainee with a rate is at or above the ${cohort.minRate}% minimum.`,
+    )
+  } else {
+    const names = below.map((trainee) => `${trainee.fullName} at ${trainee.attendanceRate}%`)
+    const count = below.length === 1 ? '1 trainee is' : `${below.length} trainees are`
+    parts.push(`${count} below the ${cohort.minRate}% minimum: ${names.join(', ')}.`)
   }
 
-  const names = below.map((trainee) => `${trainee.fullName} at ${trainee.attendanceRate}%`)
-  const count = below.length === 1 ? '1 trainee is' : `${below.length} trainees are`
-  return `${average} ${count} below the ${cohort.minRate}% minimum: ${names.join(', ')}.`
+  if (noRate.length > 0) {
+    const count = noRate.length === 1 ? '1 trainee has' : `${noRate.length} trainees have`
+    const names = noRate.map((trainee) => trainee.fullName).join(', ')
+    parts.push(`${count} no rate yet: ${names}.`)
+  }
+
+  return parts.join(' ')
 }
 
 export default function CohortDetailPage() {

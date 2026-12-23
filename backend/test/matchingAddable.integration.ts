@@ -124,6 +124,17 @@ test('Each filter keeps only the trainees that pass it', async () => {
   )
   assert.ok(eighty.total < everyone.total)
 
+  // A minimum with decimals (Settings can hold 80.5) is used as it is, never rounded up
+  const someone = everyone.trainees.find(
+    (trainee) => trainee.attendanceRate !== null && trainee.attendanceRate < 100,
+  )!
+  const rate = someone.attendanceRate!
+  const atRate = await all(`&minAttendance=${rate}`)
+  assert.ok(atRate.trainees.some((trainee) => trainee.traineeId === someone.traineeId))
+  const justAbove = await all(`&minAttendance=${(rate + 0.05).toFixed(2)}`)
+  assert.ok(justAbove.trainees.every((trainee) => trainee.traineeId !== someone.traineeId))
+  assert.ok(justAbove.trainees.every((trainee) => trainee.attendanceRate! >= rate + 0.05))
+
   const neverSent = await all('&neverSent=true')
   assert.ok(neverSent.total > 0)
   assert.ok(neverSent.trainees.every((trainee) => trainee.group === 'A'))
@@ -175,7 +186,9 @@ test('Bad filter values give 400 on the field', async () => {
     [`?cohortId=${cohort4}&cohortId=1`, 'cohortId'],
     ['?minAttendance=101', 'minAttendance'],
     ['?minAttendance=-1', 'minAttendance'],
-    ['?minAttendance=8.5', 'minAttendance'],
+    ['?minAttendance=8.55555', 'minAttendance'],
+    ['?minAttendance=1e2', 'minAttendance'],
+    ['?minAttendance=100.5', 'minAttendance'],
     ['?neverSent=yes', 'neverSent'],
     ['?limit=0', 'limit'],
     ['?limit=201', 'limit'],

@@ -329,8 +329,8 @@ export const matchingPaths = {
         query('skill', { type: 'string', maxLength: 50 }, 'Part of a skill, ex: react'),
         query(
           'minAttendance',
-          { type: 'integer', minimum: 0, maximum: 100 },
-          'Only trainees with at least this attendance rate. Those with no days yet are left out.',
+          { type: 'number', minimum: 0, maximum: 100 },
+          'Only trainees with at least this attendance rate, up to 4 decimals (the minimum from Settings is sent as it is). Those with no days yet are left out.',
         ),
         query(
           'neverSent',

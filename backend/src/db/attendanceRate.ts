@@ -14,14 +14,20 @@ import { pool } from './database'
 // The rate over rows that are one recorded day each: day is a column that is null on the empty
 // row a LEFT JOIN gives when there is no day, status is the trainee's mark (null when none)
 export function rateOf(day: string, status: string): string {
-  return `ROUND(100.0 * COUNT(${day}) FILTER (WHERE ${status} IN ('Present', 'Late'))
-    / NULLIF(COUNT(${day}) FILTER (WHERE ${status} IS DISTINCT FROM 'Excused'), 0), 1)::float8`
+  return `${roundedRate(day, status)}::float8`
 }
 
 // The absence rate over the same rows: every counted day is attended or not, so the two add up
-// to 100 exactly, even after rounding
+// to 100 exactly, even after rounding. The subtraction is done on the exact decimal, before
+// turning it into a float, or 100 - 85.7 would give 14.299999999999997
 export function absenceOf(day: string, status: string): string {
-  return `(100 - ${rateOf(day, status)})`
+  return `(100 - ${roundedRate(day, status)})::float8`
+}
+
+// The rate as an exact decimal with one decimal place (numeric in PostgreSQL)
+function roundedRate(day: string, status: string): string {
+  return `ROUND(100.0 * COUNT(${day}) FILTER (WHERE ${status} IN ('Present', 'Late'))
+    / NULLIF(COUNT(${day}) FILTER (WHERE ${status} IS DISTINCT FROM 'Excused'), 0), 1)`
 }
 
 // The days of enrollment e (an Enrollments row, or a row with the same columns): the cohort's

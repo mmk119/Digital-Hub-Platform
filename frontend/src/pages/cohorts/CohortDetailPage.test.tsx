@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { setMockTraineeRate } from '../../mocks/cohorts'
 import { setMockMinRate } from '../../mocks/settings'
 import { renderApp } from '../../test/renderApp'
 
@@ -47,6 +48,29 @@ describe('cohort detail page', () => {
     expect(
       screen.getByText(
         'Average attendance is 89%. 2 trainees are below the 92% minimum: Jeneen Abou Laila at 91%, Bilal Odeh at 40%.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('names a trainee with no rate instead of saying everyone meets the minimum', async () => {
+    // Bilal has only excused days, so he has no rate
+    setMockTraineeRate(4, 16, null)
+    renderApp('/cohorts/4', DIRECTOR)
+
+    expect(
+      await screen.findByText(
+        'Average attendance is 89%. Every trainee with a rate is at or above the 80% minimum. 1 trainee has no rate yet: Bilal Odeh.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('says who is below the minimum and who has no rate, together', async () => {
+    setMockTraineeRate(4, 12, null)
+    renderApp('/cohorts/4', DIRECTOR)
+
+    expect(
+      await screen.findByText(
+        'Average attendance is 89%. 1 trainee is below the 80% minimum: Bilal Odeh at 40%. 1 trainee has no rate yet: Jeneen Abou Laila.',
       ),
     ).toBeInTheDocument()
   })

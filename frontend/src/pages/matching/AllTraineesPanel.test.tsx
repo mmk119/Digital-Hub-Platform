@@ -244,12 +244,12 @@ describe('All trainees filters', () => {
       minAttendance: undefined,
       neverSent: undefined,
     })
-    // Another minimum in Settings moves the line; a rate with a decimal never lets 89.5 pass 90
+    // Another minimum in Settings moves the line, decimals included, never rounded up
     expect(filterQuery({ ...NO_FILTERS, goodAttendance: true }, 200, 90)).toMatchObject({
       minAttendance: 90,
     })
-    expect(filterQuery({ ...NO_FILTERS, goodAttendance: true }, 200, 82.5)).toMatchObject({
-      minAttendance: 83,
+    expect(filterQuery({ ...NO_FILTERS, goodAttendance: true }, 200, 80.5)).toMatchObject({
+      minAttendance: 80.5,
     })
     expect(cohortLabel({ cohortId: 9, cohortNumber: null, trackName: null, trainees: 1 })).toBe(
       'Cohort ? (1)',

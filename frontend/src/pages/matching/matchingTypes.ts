@@ -117,13 +117,13 @@ export function hasFilters(filters: TraineeFilters): boolean {
 }
 
 // The query the API takes; blank filters are left out by the client. Good attendance means at
-// least the center's minimum, the one the list sends
+// least the center's minimum, the one the list sends, as it is (80.5 stays 80.5)
 export function filterQuery(filters: TraineeFilters, limit: number, minRate: number) {
   return {
     search: filters.search.trim(),
     cohortId: filters.cohortId,
     skill: filters.skill.trim(),
-    minAttendance: filters.goodAttendance ? Math.ceil(minRate) : undefined,
+    minAttendance: filters.goodAttendance ? minRate : undefined,
     neverSent: filters.neverSent ? 'true' : undefined,
     limit,
   }

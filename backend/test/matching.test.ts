@@ -380,11 +380,15 @@ test('addableQuerySchema: the panel filters as query strings', () => {
     }),
     { cohortId: 4, minAttendance: 80, neverSent: 'true', limit: 200 },
   )
+  // A minimum from Settings can have decimals
+  assert.equal(addableQuerySchema.parse({ minAttendance: '80.5' }).minAttendance, 80.5)
   for (const query of [
     { cohortId: '0' },
     { cohortId: 'x' },
     { minAttendance: '101' },
-    { minAttendance: '8.5' },
+    { minAttendance: '8.55555' },
+    { minAttendance: '100.01' },
+    { minAttendance: 'abc' },
     { neverSent: 'yes' },
     { limit: '201' },
     { limit: '0' },

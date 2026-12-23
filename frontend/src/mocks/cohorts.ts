@@ -112,6 +112,14 @@ export function resetMockCohorts(): void {
   cohorts = seed()
 }
 
+// A test can give a trainee another rate, ex: null for one with only excused days
+export function setMockTraineeRate(cohortId: number, userId: number, rate: number | null): void {
+  const cohort = cohorts.find((item) => item.cohortId === cohortId)!
+  cohort.trainees = cohort.trainees.map((item) =>
+    item.userId === userId ? { ...item, attendanceRate: rate } : item,
+  )
+}
+
 // The numbers the real API works out in SQL
 function withCounts(cohort: StoredCohort): CohortDetail {
   // Only the Lead on the cohort's own track is its lead trainer

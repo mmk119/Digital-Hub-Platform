@@ -70,6 +70,37 @@ test('The formula: excused days are left out, a missing mark is absent, the two 
   })
   const sixteenth = await formula([[true, 'Present'], ...many(15, 'Absent')])
   assert.equal(sixteenth.rate! + sixteenth.absence!, 100)
+  // 6 of 7: the absence is 14.3, not the float 14.299999999999997
+  assert.deepEqual(await formula([...many(6, 'Present'), [true, 'Absent']]), {
+    rate: 85.7,
+    absence: 14.3,
+  })
+})
+
+test('Every absence rate has one decimal at most, for 1 to 40 days', async () => {
+  // Every mix of attended and absent days, from 1 day to 40
+  const result = await pool.query<{
+    days: number
+    attended: number
+    rate: number
+    absence: number
+  }>(
+    `SELECT n AS days, k AS attended, ${rateOf('i', 'status')} AS rate, ${absenceOf('i', 'status')} AS absence
+     FROM generate_series(1, 40) n
+     CROSS JOIN LATERAL generate_series(0, n) k
+     CROSS JOIN LATERAL (
+       SELECT i, CASE WHEN i <= k THEN 'Present' ELSE 'Absent' END AS status
+       FROM generate_series(1, n) i
+     ) d
+     GROUP BY n, k`,
+  )
+  assert.equal(result.rows.length, 860)
+  for (const row of result.rows) {
+    const label = `${row.attended} of ${row.days}`
+    assert.equal(row.absence, Number(row.absence.toFixed(1)), label)
+    assert.equal(row.rate, Number(row.rate.toFixed(1)), label)
+    assert.equal(Number((row.rate + row.absence).toFixed(1)), 100, label)
+  }
 })
 
 test('The same trainee has the same rate on every page that shows one', async () => {
