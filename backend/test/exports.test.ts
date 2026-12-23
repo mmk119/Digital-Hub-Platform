@@ -218,7 +218,7 @@ test('The placement file: three sheets like the board, with real dates and plain
   const matched = workbook.getWorksheet('Matched')!
   assert.equal(
     matched.getCell('A2').value,
-    "1 trainee sent to a company, waiting for the company's answer. Filtered by Cohort 4.",
+    "1 trainee waiting for a company's answer, on 1 match. Filtered by Cohort 4.",
   )
   assert.deepEqual(rowValues(matched, 5, 6), [
     'Aya Mustafa',
@@ -254,7 +254,12 @@ test('The placement file: three sheets like the board, with real dates and plain
   // Still running: no end date, and the outcome in words
   assert.equal(working.getCell(6, 7).value, null)
   assert.equal(working.getCell(6, 8).value, 'In internship')
-  assert.deepEqual(working.autoFilter, 'A4:H4')
+  // The filter runs from the header to the last row: 2 placements, rows 5 and 6
+  assert.deepEqual(working.autoFilter, 'A4:H6')
+  assert.equal(
+    working.getCell('A2').value,
+    '2 trainees placed at a company, 2 placements in all. Filtered by Cohort 4.',
+  )
 })
 
 test('An empty group says so instead of showing an empty table', async () => {
@@ -264,7 +269,67 @@ test('An empty group says so instead of showing an empty table', async () => {
   for (const sheet of workbook.worksheets) {
     assert.equal(sheet.getCell(5, 1).value, 'No trainees in this group.')
     assert.match(String(sheet.getCell('A2').value), /^0 trainees .*All cohorts and tracks\.$/)
+    // Nothing to filter, so no filter at all (never a range over an empty row)
+    assert.equal(sheet.autoFilter, undefined)
   }
+})
+
+test('The register filter covers every trainee row, not only the header', async () => {
+  const sheet = (await reopen(buildRegisterWorkbook(register, 4, '2026-12'))).getWorksheet(
+    'Attendance',
+  )!
+  // 3 trainees on rows 5 to 7, 6 columns: Trainee, 3 days, the rate and the flag
+  assert.equal(sheet.autoFilter, 'A4:F7')
+})
+
+test('A trainee on two lists or with two placements is one trainee, with each row kept', async () => {
+  const [match] = placements.matched
+  const [placement] = placements.working
+  const workbook = await reopen(
+    buildPlacementWorkbook(
+      {
+        notMatched: [],
+        // Waiting on two companies at the same time
+        matched: [
+          match,
+          {
+            ...match,
+            matchId: 12,
+            companyName: 'Olive Cloud',
+            roleTitle: 'Junior backend developer',
+          },
+        ],
+        // An old placement that ended, then a new one
+        working: [
+          placement,
+          { ...placement, placementId: 6, companyName: 'Olive Cloud', outcome: 'InInternship' },
+        ],
+      },
+      'All cohorts and tracks',
+    ),
+  )
+
+  const matched = workbook.getWorksheet('Matched')!
+  assert.equal(
+    matched.getCell('A2').value,
+    "1 trainee waiting for a company's answer, on 2 matches. All cohorts and tracks.",
+  )
+  assert.deepEqual(
+    [matched.getCell(5, 4).value, matched.getCell(6, 4).value],
+    ['Tyre Tech Labs', 'Olive Cloud'],
+  )
+  assert.equal(matched.autoFilter, 'A4:F6')
+
+  const working = workbook.getWorksheet('Working')!
+  assert.equal(
+    working.getCell('A2').value,
+    '1 trainee placed at a company, 2 placements in all. All cohorts and tracks.',
+  )
+  assert.deepEqual(
+    [working.getCell(5, 8).value, working.getCell(6, 8).value],
+    ['Not kept', 'In internship'],
+  )
+  assert.equal(working.autoFilter, 'A4:H6')
 })
 
 test('A name that starts with = stays text, never a formula', async () => {

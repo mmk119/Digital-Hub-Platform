@@ -167,9 +167,10 @@ function writeTable(
     sheet.getCell(HEADER_ROW + 1, 1).value = emptyText
     sheet.getCell(HEADER_ROW + 1, 1).font = { italic: true, color: { argb: 'FF5B6472' } }
   } else {
+    // From the header down to the last row, so every row can be filtered
     sheet.autoFilter = {
       from: { row: HEADER_ROW, column: 1 },
-      to: { row: HEADER_ROW, column: columns.length },
+      to: { row: HEADER_ROW + rows.length, column: columns.length },
     }
   }
 }
@@ -243,13 +244,18 @@ export function buildPlacementWorkbook(data: PlacementData, filterText: string):
     { header: 'Cohort', width: 12 },
     { header: 'Track', width: 20 },
   ]
-  const note = (count: number, what: string) =>
-    `${count} ${count === 1 ? 'trainee' : 'trainees'} ${what}. ${filterText}.`
+  // "2 trainees", "1 match": the number with its word
+  const counted = (count: number, one: string, many: string) =>
+    `${count} ${count === 1 ? one : many}`
+  // A trainee can wait on several companies, or have had several placements,
+  // so these sheets count people and rows apart
+  const people = (rows: { traineeId: number }[]) =>
+    counted(new Set(rows.map((row) => row.traineeId)).size, 'trainee', 'trainees')
 
   writeTable(
     addSheet(workbook, 'Not matched'),
     'Not matched',
-    note(data.notMatched.length, 'not sent to a company yet'),
+    `${people(data.notMatched)} not sent to a company yet. ${filterText}.`,
     [...person, { header: 'Status', width: 14 }],
     data.notMatched.map((trainee) => [...who(trainee), ENROLLMENT[trainee.enrollmentStatus]]),
     'No trainees in this group.',
@@ -258,7 +264,8 @@ export function buildPlacementWorkbook(data: PlacementData, filterText: string):
   writeTable(
     addSheet(workbook, 'Matched'),
     'Matched',
-    note(data.matched.length, "sent to a company, waiting for the company's answer"),
+    `${people(data.matched)} waiting for a company's answer, on ` +
+      `${counted(data.matched.length, 'match', 'matches')}. ${filterText}.`,
     [
       ...person,
       { header: 'Company', width: 26 },
@@ -277,7 +284,8 @@ export function buildPlacementWorkbook(data: PlacementData, filterText: string):
   writeTable(
     addSheet(workbook, 'Working'),
     'Working',
-    note(data.working.length, 'placed at a company'),
+    `${people(data.working)} placed at a company, ` +
+      `${counted(data.working.length, 'placement', 'placements')} in all. ${filterText}.`,
     [
       ...person,
       { header: 'Company', width: 26 },
