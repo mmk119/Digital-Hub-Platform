@@ -77,9 +77,11 @@ test('Absence requests follow date rules and staff permissions', async (t) => {
   traineeId = trainee.rows[0].id
 
   // Enroll the trainee in the test cohort.
+  // Keep the test trainee out of matching and placement results.
   await pool.query(
-    `INSERT INTO Enrollments (TraineeID, CohortID, JoinedAt)
-     VALUES ($1, $2, $3::date - 10)`,
+    `INSERT INTO Enrollments
+       (TraineeID, CohortID, JoinedAt, LeftAt, Status)
+     VALUES ($1, $2, $3::date - 10, $3::date + 10, 'Dropped')`,
     [traineeId, cohortId, today],
   )
 
@@ -121,10 +123,22 @@ test('Absence requests follow date rules and staff permissions', async (t) => {
       body: JSON.stringify({ status }),
     })
 
+  async function expectInvalid(response: Response, field: string, message: string) {
+    assert.equal(response.status, 400)
+    const body = await response.json()
+    assert.equal(body.details[0].field, field)
+    assert.equal(body.details[0].message, message)
+  }
+
   await t.test('Rejects an absence request starting 8 days ago', async () => {
     const response = await createRequest(eightDaysAgo, today)
 
     assert.equal(response.status, 400)
+
+    const body = await response.json()
+
+    assert.equal(body.details[0].field, 'startDate')
+    assert.equal(body.details[0].message, 'You can request an absence for the last 7 days at most.')
   })
 
   await t.test('Accepts an absence request starting 7 days ago', async () => {
@@ -140,19 +154,118 @@ test('Absence requests follow date rules and staff permissions', async (t) => {
   await t.test('Rejects an end date before the start date', async () => {
     const response = await createRequest(tomorrow, today)
 
-    assert.equal(response.status, 400)
+    await expectInvalid(response, 'endDate', 'End date must be on or after start date.')
   })
 
   await t.test('Rejects reasons shorter than 10 characters', async () => {
     const response = await createRequest(today, today, 'Sick')
 
-    assert.equal(response.status, 400)
+    await expectInvalid(response, 'reason', 'Write a reason of 10 to 500 characters.')
   })
 
   await t.test('Rejects reasons longer than 500 characters', async () => {
     const response = await createRequest(today, today, 'a'.repeat(501))
 
-    assert.equal(response.status, 400)
+    await expectInvalid(response, 'reason', 'Write a reason of 10 to 500 characters.')
+  })
+
+  await t.test('Rejects an invalid cohort filter', async () => {
+    const response = await fetch(server.baseUrl + '/api/absence-requests?cohortId=abc', {
+      headers: { 'X-Dev-User-Id': '3' },
+    })
+
+    await expectInvalid(response, 'cohortId', 'Choose a cohort from the list.')
+  })
+
+  await t.test('Rejects Pending as a review decision', async () => {
+    const created = await createRequest(today, today)
+
+    assert.equal(created.status, 201)
+
+    const { data } = await created.json()
+
+    const response = await fetch(server.baseUrl + '/api/absence-requests/' + data.id, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'X-Dev-User-Id': '3' },
+      body: JSON.stringify({ status: 'Pending' }),
+    })
+
+    await expectInvalid(response, 'status', 'Choose Approved or Rejected.')
+  })
+
+  await t.test('Rejects a request entirely outside enrollment', async () => {
+    const response = await createRequest('2099-01-01', '2099-12-31')
+
+    await expectInvalid(response, 'startDate', 'Choose dates within your enrollment period.')
+  })
+
+  await t.test('Rejects a request that starts inside enrollment but ends after it', async () => {
+    const response = await createRequest(today, '2099-12-31')
+
+    await expectInvalid(response, 'startDate', 'Choose dates within your enrollment period.')
+  })
+
+  await t.test('Rejection leaves an existing Absent mark unchanged', async () => {
+    const day = await pool.query(
+      `INSERT INTO AttendanceDays (CohortID, AttendanceDate, TakenBy)
+       VALUES ($1, $2::date - 4, 3)
+       RETURNING AttendanceDayID AS id, AttendanceDate::text AS date`,
+      [cohortId, today],
+    )
+
+    const { id, date } = day.rows[0]
+
+    await pool.query(
+      `INSERT INTO AttendanceRecords (AttendanceDayID, TraineeID, Status)
+       VALUES ($1, $2, 'Absent')`,
+      [id, traineeId],
+    )
+
+    const created = await createRequest(date, date)
+    assert.equal(created.status, 201)
+
+    const { data } = await created.json()
+
+    const reviewed = await reviewRequest(data.id, 'Rejected')
+
+    assert.equal(reviewed.status, 200)
+    assert.equal((await reviewed.json()).data.status, 'Rejected')
+
+    const saved = await pool.query(
+      'SELECT Status, UpdatedBy FROM AttendanceRecords WHERE AttendanceDayID=$1 AND TraineeID=$2',
+      [id, traineeId],
+    )
+
+    assert.deepEqual(saved.rows, [{ status: 'Absent', updatedby: null }])
+  })
+
+  await t.test('Only one of two simultaneous staff reviews succeeds', async () => {
+    const created = await createRequest(tomorrow, tomorrow)
+
+    assert.equal(created.status, 201)
+
+    const { data } = await created.json()
+
+    const [approval, rejection] = await Promise.all([
+      reviewRequest(data.id, 'Approved', 3),
+      reviewRequest(data.id, 'Rejected', 2),
+    ])
+
+    assert.deepEqual(
+      [approval.status, rejection.status].sort((a, b) => a - b),
+      [200, 409],
+    )
+
+    const saved = await pool.query(
+      'SELECT Status, ReviewedBy, ReviewedAt FROM AbsenceRequests WHERE AbsenceRequestID=$1',
+      [data.id],
+    )
+
+    const row = saved.rows[0]
+
+    assert.equal(row.status, approval.status === 200 ? 'Approved' : 'Rejected')
+    assert.equal(row.reviewedby, approval.status === 200 ? 3 : 2)
+    assert.ok(row.reviewedat)
   })
 
   await t.test('An absence request can only be reviewed once', async () => {
@@ -167,6 +280,7 @@ test('Absence requests follow date rules and staff permissions', async (t) => {
     const secondReview = await reviewRequest(data.id, 'Approved')
     assert.equal(secondReview.status, 409)
   })
+
   await t.test('Approval changes Absent to Excused and preserves Present and Late', async () => {
     const days = await pool.query(
       `INSERT INTO AttendanceDays (CohortID, AttendanceDate, Mode, TakenBy)
@@ -202,6 +316,7 @@ test('Absence requests follow date rules and staff permissions', async (t) => {
 
     assert.equal(reviewed.status, 'Approved')
     assert.equal(reviewed.reviewedBy, 3)
+    assert.equal(reviewed.reviewedByName, 'Rim Al Mahmoud')
     assert.ok(reviewed.reviewedAt)
 
     const records = await pool.query(
@@ -209,8 +324,9 @@ test('Absence requests follow date rules and staff permissions', async (t) => {
        FROM AttendanceRecords r
        JOIN AttendanceDays d ON d.AttendanceDayID = r.AttendanceDayID
        WHERE d.CohortID = $1 AND r.TraineeID = $2
+         AND d.AttendanceDate BETWEEN $3::date AND $4::date
        ORDER BY d.AttendanceDate`,
-      [cohortId, traineeId],
+      [cohortId, traineeId, sortedDays[0].date, today],
     )
 
     assert.equal(records.rows[0].status, 'Excused')
@@ -218,6 +334,7 @@ test('Absence requests follow date rules and staff permissions', async (t) => {
     assert.equal(records.rows[1].status, 'Present')
     assert.equal(records.rows[2].status, 'Late')
   })
+
   await t.test('Approved absence appears as Excused before attendance is taken', async () => {
     const result = await pool.query('SELECT ($1::date - 3)::text AS date', [today])
 
@@ -247,6 +364,7 @@ test('Absence requests follow date rules and staff permissions', async (t) => {
     assert.equal(draft.records[0].traineeId, traineeId)
     assert.equal(draft.records[0].status, 'Excused')
   })
+
   await t.test('A trainer cannot review requests from another cohort', async () => {
     const created = await createRequest(today, today)
     assert.equal(created.status, 201)
@@ -268,6 +386,7 @@ test('Absence requests follow date rules and staff permissions', async (t) => {
 
     assert.equal(response.status, 403)
   })
+
   await t.test('A trainee can only see their own requests', async () => {
     const response = await fetch(server.baseUrl + '/api/me/absence-requests', {
       headers: { 'X-Dev-User-Id': String(traineeId) },
@@ -315,6 +434,7 @@ test('Absence requests follow date rules and staff permissions', async (t) => {
 
     assert.deepEqual(data, [])
   })
+
   for (const staff of [
     { id: 1, role: 'Director' },
     { id: 2, role: 'Admin' },
