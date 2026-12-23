@@ -24,12 +24,10 @@ export default function AbsenceRequestsPage() {
   const [activeTab, setActiveTab] = useState<AbsenceStatus>('Pending')
   const [search, setSearch] = useState('')
   const [cohortId, setCohortId] = useState('')
-  const [selectedRequest, setSelectedRequest] =
-    useState<AbsenceRequest | null>(null)
+  const [selectedRequest, setSelectedRequest] = useState<AbsenceRequest | null>(null)
 
   const result = useApi(
-    (signal) =>
-      api.get<{ data: AbsenceRequest[] }>('/absence-requests', { signal }),
+    (signal) => api.get<{ data: AbsenceRequest[] }>('/absence-requests', { signal }),
     [user?.userId],
   )
 
@@ -54,24 +52,17 @@ export default function AbsenceRequestsPage() {
 
   // Filter by trainee name and cohort.
   const filteredRequests = requests.filter((request) => {
-    const matchesSearch = request.fullName
-      .toLowerCase()
-      .includes(search.trim().toLowerCase())
+    const matchesSearch = request.fullName.toLowerCase().includes(search.trim().toLowerCase())
 
-    const matchesCohort =
-      !cohortId || String(request.cohortId) === cohortId
+    const matchesCohort = !cohortId || String(request.cohortId) === cohortId
 
     return matchesSearch && matchesCohort
   })
 
   // Show requests belonging to the selected tab.
-  const visibleRequests = filteredRequests.filter(
-    (request) => request.status === activeTab,
-  )
+  const visibleRequests = filteredRequests.filter((request) => request.status === activeTab)
 
-  const pendingCount = filteredRequests.filter(
-    (request) => request.status === 'Pending',
-  ).length
+  const pendingCount = filteredRequests.filter((request) => request.status === 'Pending').length
 
   // Refresh requests after a decision.
   function handleReviewed() {
@@ -81,16 +72,12 @@ export default function AbsenceRequestsPage() {
 
   return (
     <section className="min-w-0 space-y-5">
-      <p className="text-muted">
-        {pendingCount} waiting for an answer
-      </p>
+      <p className="text-muted">{pendingCount} waiting for an answer</p>
 
       {/* Status tabs */}
       <div className="flex flex-wrap gap-3">
         {statuses.map((status) => {
-          const count = filteredRequests.filter(
-            (request) => request.status === status,
-          ).length
+          const count = filteredRequests.filter((request) => request.status === status).length
 
           return (
             <button
@@ -147,20 +134,13 @@ export default function AbsenceRequestsPage() {
           role="status"
           className="rounded-card border border-line bg-paper px-6 py-14 text-center"
         >
-          <h2 className="font-bold text-heading">
-            No absence requests found.
-          </h2>
+          <h2 className="font-bold text-heading">No absence requests found.</h2>
 
-          <p className="mt-2 text-muted">
-            Try another status or filter.
-          </p>
+          <p className="mt-2 text-muted">Try another status or filter.</p>
         </div>
       ) : (
         <div className="overflow-x-auto rounded-card border border-line bg-paper">
-          <table
-            aria-label="Absence requests"
-            className="w-full text-left text-sm"
-          >
+          <table aria-label="Absence requests" className="w-full text-left text-sm">
             <thead className="bg-slate-100 text-heading">
               <tr>
                 <th className="px-4 py-4">Trainee</th>
@@ -192,9 +172,7 @@ export default function AbsenceRequestsPage() {
                   </td>
 
                   <td className="px-4 py-4 whitespace-nowrap">
-                    {request.cohortNumber !== null
-                      ? `Cohort ${request.cohortNumber}`
-                      : '—'}
+                    {request.cohortNumber !== null ? `Cohort ${request.cohortNumber}` : '—'}
                   </td>
 
                   <td className="px-4 py-4">
@@ -203,9 +181,7 @@ export default function AbsenceRequestsPage() {
                       : `${formatDate(request.startDate)} to ${formatDate(request.endDate)}`}
                   </td>
 
-                  <td className="max-w-64 px-4 py-4 wrap-anywhere">
-                    {request.reason}
-                  </td>
+                  <td className="max-w-64 px-4 py-4 wrap-anywhere">{request.reason}</td>
 
                   <td className="px-4 py-4">
                     <StatusPill status={request.status} />

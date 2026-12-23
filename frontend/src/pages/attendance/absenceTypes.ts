@@ -13,6 +13,7 @@ export interface AbsenceRequest {
   reason: string
   status: AbsenceStatus
   reviewedBy: number | null
+  reviewedByName: string | null
   reviewedAt: string | null
   createdAt: string
 }

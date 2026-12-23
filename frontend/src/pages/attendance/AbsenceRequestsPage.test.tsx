@@ -20,6 +20,7 @@ const pending: AbsenceRequest = {
   reason: 'I have a medical appointment.',
   status: 'Pending',
   reviewedBy: null,
+  reviewedByName: null,
   reviewedAt: null,
   createdAt: '2026-12-21T10:00:00Z',
 }
@@ -31,6 +32,7 @@ const approved: AbsenceRequest = {
   fullName: 'Sara Mansour',
   status: 'Approved',
   reviewedBy: 3,
+  reviewedByName: 'Rim Al Mahmoud',
   reviewedAt: '2026-12-22T10:00:00Z',
 }
 
@@ -43,6 +45,7 @@ const rejected: AbsenceRequest = {
   cohortNumber: 5,
   status: 'Rejected',
   reviewedBy: 3,
+  reviewedByName: 'Rim Al Mahmoud',
   reviewedAt: '2026-12-22T11:00:00Z',
 }
 
@@ -134,6 +137,7 @@ test('opens a pending request and shows review actions', async () => {
   expect(screen.getByRole('dialog')).toBeTruthy()
   expect(screen.getByText('Approve request')).toBeTruthy()
   expect(screen.getByText('Reject request')).toBeTruthy()
+  expect(screen.queryByText('Reviewed by')).toBeNull()
 })
 
 test('does not show review actions for approved requests', async () => {
@@ -152,10 +156,11 @@ test('does not show review actions for approved requests', async () => {
 test('approves a pending request and refreshes the list', async () => {
   const get = openPage([pending])
 
-  const updated = {
+  const updated: AbsenceRequest = {
     ...pending,
-    status: 'Approved' as const,
+    status: 'Approved',
     reviewedBy: 3,
+    reviewedByName: 'Rim Al Mahmoud',
     reviewedAt: '2026-12-22T10:00:00Z',
   }
 
@@ -182,10 +187,11 @@ test('approves a pending request and refreshes the list', async () => {
 test('rejects a pending request and refreshes the list', async () => {
   const get = openPage([pending])
 
-  const updated = {
+  const updated: AbsenceRequest = {
     ...pending,
-    status: 'Rejected' as const,
+    status: 'Rejected',
     reviewedBy: 3,
+    reviewedByName: 'Rim Al Mahmoud',
     reviewedAt: '2026-12-22T10:00:00Z',
   }
 
@@ -213,4 +219,16 @@ test('shows an empty state when no requests exist', async () => {
   openPage([])
 
   expect(await screen.findByText('No absence requests found.')).toBeTruthy()
+})
+
+test('shows the reviewer name for approved requests', async () => {
+  openPage()
+
+  await screen.findByText('Jeneen Abou Laila')
+
+  fireEvent.click(screen.getByText('Approved (1)'))
+  fireEvent.click(screen.getByText('Sara Mansour'))
+
+  expect(screen.getByText('Reviewed by')).toBeTruthy()
+  expect(screen.getByText('Rim Al Mahmoud')).toBeTruthy()
 })

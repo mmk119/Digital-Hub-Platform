@@ -11,11 +11,7 @@ interface Props {
   onReviewed: () => void
 }
 
-export default function AbsenceDetailsPanel({
-  request,
-  onClose,
-  onReviewed,
-}: Props) {
+export default function AbsenceDetailsPanel({ request, onClose, onReviewed }: Props) {
   const [saving, setSaving] = useState<AbsenceDecision | null>(null)
   const [error, setError] = useState('')
   const [alreadyReviewed, setAlreadyReviewed] = useState(false)
@@ -27,10 +23,7 @@ export default function AbsenceDetailsPanel({
     setError('')
 
     try {
-      await api.patch<{ data: AbsenceRequest }>(
-        `/absence-requests/${request.id}`,
-        { status },
-      )
+      await api.patch<{ data: AbsenceRequest }>(`/absence-requests/${request.id}`, { status })
 
       onReviewed()
     } catch (err) {
@@ -65,19 +58,13 @@ export default function AbsenceDetailsPanel({
 
         <dl className="grid grid-cols-[90px_1fr] gap-4 text-sm">
           <dt className="text-muted">Cohort</dt>
-          <dd>
-            {request.cohortNumber !== null
-              ? `Cohort ${request.cohortNumber}`
-              : '—'}
-          </dd>
+          <dd>{request.cohortNumber !== null ? `Cohort ${request.cohortNumber}` : '—'}</dd>
 
           <dt className="text-muted">Dates</dt>
           <dd>{dates}</dd>
 
           <dt className="text-muted">Reason</dt>
-          <dd className="min-w-0 wrap-anywhere whitespace-pre-wrap">
-            {request.reason}
-          </dd>
+          <dd className="min-w-0 wrap-anywhere whitespace-pre-wrap">{request.reason}</dd>
 
           <dt className="text-muted">Sent</dt>
           <dd>
@@ -88,6 +75,12 @@ export default function AbsenceDetailsPanel({
             })}
           </dd>
         </dl>
+        {request.status !== 'Pending' && request.reviewedByName && (
+          <>
+            <dt className="text-muted">Reviewed by</dt>
+            <dd>{request.reviewedByName}</dd>
+          </>
+        )}
 
         {error && (
           <p role="alert" className="text-sm text-danger">
