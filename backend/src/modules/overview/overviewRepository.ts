@@ -10,12 +10,21 @@ type Database = typeof pool | PoolClient
 export const OVERVIEW_LIST_LIMIT = 5
 
 // Today in Beirut, where the trainers take attendance
-const today = "(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Beirut')::date"
+const beirutToday = "(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Beirut')::date"
+
+// The day a query counts for: today in Beirut, or the date a test passes as parameter n
+const dayParam = (n: number) => `COALESCE($${n}::date, ${beirutToday})`
 
 // The trainees of cohort c who are in it now
 const activeEnrollment = `e.CohortID = c.CohortID AND e.Status IN ('Enrolled', 'InTraining')`
 
-// The same rate as the trainee profile: days since joining, a day with no record counts as absent
+// One rule for every attendance number on this page: a trainee counts on a day when they were
+// enrolled in the cohort that day (joined on or before it, not left before it), and a day with no
+// mark for them counts as absent. The rate, today's card and the week bars all follow it.
+const enrolledOn = (day: string) =>
+  `e.CohortID = c.CohortID AND e.JoinedAt <= ${day} AND (e.LeftAt IS NULL OR e.LeftAt >= ${day})`
+
+// The same rate as the trainee profile, with the rule above
 const rateSql = `(
   SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE r.Status IN ('Present', 'Late'))
                / NULLIF(COUNT(*), 0), 1)
@@ -96,13 +105,13 @@ export type RecentPlacement = {
 export type Counted<T> = { total: number; items: T[] }
 
 export const overviewRepository = {
-  // Cohorts in training with their trainees and Monday to Friday of this week
-  async findTrainingCohorts(db: Database = pool): Promise<TrainingCohort[]> {
+  // Cohorts in training with their trainees and Monday to Friday of the week of the day
+  async findTrainingCohorts(db: Database = pool, day?: string): Promise<TrainingCohort[]> {
     const result = await db.query<TrainingCohort>(
       `WITH week AS (
          SELECT day::date AS day
-         FROM generate_series(date_trunc('week', ${today}),
-                              date_trunc('week', ${today}) + INTERVAL '4 days',
+         FROM generate_series(date_trunc('week', ${dayParam(1)}),
+                              date_trunc('week', ${dayParam(1)}) + INTERVAL '4 days',
                               INTERVAL '1 day') AS day
        )
        SELECT c.CohortID AS "cohortId", c.CohortNumber AS "cohortNumber", t.TrackName AS "trackName",
@@ -110,11 +119,12 @@ export const overviewRepository = {
          (SELECT jsonb_agg(jsonb_build_object(
              'date', w.day::text,
              'presentOrLate', CASE WHEN ad.AttendanceDayID IS NOT NULL THEN (
-               SELECT COUNT(*) FROM AttendanceRecords r
-               WHERE r.AttendanceDayID = ad.AttendanceDayID AND r.Status IN ('Present', 'Late')) END,
+               SELECT COUNT(*) FROM Enrollments e
+               JOIN AttendanceRecords r
+                 ON r.AttendanceDayID = ad.AttendanceDayID AND r.TraineeID = e.TraineeID
+               WHERE ${enrolledOn('w.day')} AND r.Status IN ('Present', 'Late')) END,
              'total', CASE WHEN ad.AttendanceDayID IS NOT NULL THEN (
-               SELECT COUNT(*) FROM AttendanceRecords r
-               WHERE r.AttendanceDayID = ad.AttendanceDayID) END
+               SELECT COUNT(*) FROM Enrollments e WHERE ${enrolledOn('w.day')}) END
            ) ORDER BY w.day)
           FROM week w
           LEFT JOIN AttendanceDays ad ON ad.CohortID = c.CohortID AND ad.AttendanceDate = w.day
@@ -122,25 +132,39 @@ export const overviewRepository = {
        FROM Cohorts c JOIN Tracks t ON t.TrackID = c.TrackID
        WHERE c.Status = 'InTraining'
        ORDER BY c.StartDate, c.CohortNumber`,
+      [day ?? null],
     )
     return result.rows
   },
 
-  // Today's marks of every cohort in training, or null when none has taken attendance yet
-  async findToday(db: Database = pool): Promise<TodayCounts | null> {
+  // Today's marks of every cohort in training, or null when none has taken attendance yet.
+  // total is everyone enrolled that day in the cohorts that took it; a missing mark is absent.
+  async findToday(db: Database = pool, day?: string): Promise<TodayCounts | null> {
     const result = await db.query<TodayCounts & { takenCohorts: number }>(
-      `SELECT ${today}::text AS "date",
-         COUNT(r.TraineeID) FILTER (WHERE r.Status IN ('Present', 'Late'))::int AS "presentOrLate",
-         COUNT(r.TraineeID) FILTER (WHERE r.Status = 'Absent')::int AS "absent",
-         COUNT(r.TraineeID) FILTER (WHERE r.Status = 'Excused')::int AS "excused",
-         COUNT(r.TraineeID)::int AS "total",
-         COUNT(DISTINCT ad.CohortID)::int AS "takenCohorts",
-         COALESCE(array_agg(DISTINCT c.CohortNumber ORDER BY c.CohortNumber)
-           FILTER (WHERE ad.AttendanceDayID IS NULL), '{}') AS "notTakenCohorts"
-       FROM Cohorts c
-       LEFT JOIN AttendanceDays ad ON ad.CohortID = c.CohortID AND ad.AttendanceDate = ${today}
-       LEFT JOIN AttendanceRecords r ON r.AttendanceDayID = ad.AttendanceDayID
-       WHERE c.Status = 'InTraining'`,
+      `WITH cohorts AS (
+         SELECT c.CohortID, c.CohortNumber, ad.AttendanceDayID
+         FROM Cohorts c
+         LEFT JOIN AttendanceDays ad
+           ON ad.CohortID = c.CohortID AND ad.AttendanceDate = ${dayParam(1)}
+         WHERE c.Status = 'InTraining'
+       ), marks AS (
+         SELECT r.Status
+         FROM cohorts c
+         JOIN Enrollments e ON ${enrolledOn(dayParam(1))}
+         LEFT JOIN AttendanceRecords r
+           ON r.AttendanceDayID = c.AttendanceDayID AND r.TraineeID = e.TraineeID
+         WHERE c.AttendanceDayID IS NOT NULL
+       )
+       SELECT ${dayParam(1)}::text AS "date",
+         COUNT(*) FILTER (WHERE Status IN ('Present', 'Late'))::int AS "presentOrLate",
+         COUNT(*) FILTER (WHERE Status IS NULL OR Status = 'Absent')::int AS "absent",
+         COUNT(*) FILTER (WHERE Status = 'Excused')::int AS "excused",
+         COUNT(*)::int AS "total",
+         (SELECT COUNT(*)::int FROM cohorts WHERE AttendanceDayID IS NOT NULL) AS "takenCohorts",
+         COALESCE((SELECT array_agg(CohortNumber ORDER BY CohortNumber) FROM cohorts
+                   WHERE AttendanceDayID IS NULL), '{}') AS "notTakenCohorts"
+       FROM marks`,
+      [day ?? null],
     )
     const { takenCohorts, ...counts } = result.rows[0]
     return takenCohorts === 0 ? null : counts
@@ -242,8 +266,12 @@ export const overviewRepository = {
     return { open, waitingForMatching: { total, items } }
   },
 
-  // Placements that started this year by outcome, and the latest ones
-  async findPlacements(db: Database = pool): Promise<{
+  // Placements that have started: this year's by outcome, and the latest ones.
+  // A placement that starts after the day is not counted yet.
+  async findPlacements(
+    db: Database = pool,
+    day?: string,
+  ): Promise<{
     thisYear: { total: number; kept: number; inInternship: number; notKept: number; left: number }
     recent: RecentPlacement[]
   }> {
@@ -262,10 +290,11 @@ export const overviewRepository = {
                  JOIN Users u ON u.UserID = m.TraineeID
                  JOIN HiringRequests h ON h.HiringRequestID = m.HiringRequestID
                  JOIN Companies co ON co.CompanyID = h.CompanyID
+                 WHERE p.StartDate <= ${dayParam(2)}
                  ORDER BY p.StartDate DESC, p.PlacementID DESC LIMIT $1) latest), '[]') AS "recent"
        FROM Placements
-       WHERE date_part('year', StartDate) = date_part('year', ${today})`,
-      [OVERVIEW_LIST_LIMIT],
+       WHERE StartDate >= date_trunc('year', ${dayParam(2)})::date AND StartDate <= ${dayParam(2)}`,
+      [OVERVIEW_LIST_LIMIT, day ?? null],
     )
     return result.rows[0]
   },
