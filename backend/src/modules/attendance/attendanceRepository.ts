@@ -1,7 +1,7 @@
 // Attendance module: read assigned cohorts, rosters and daily records.
 import type { PoolClient } from 'pg'
 import { pool } from '../../db/database'
-import type { AttendanceInput } from './attendanceSchema'
+import type { AttendanceInput, AbsenceInput, AbsenceFilters, Decision } from './attendanceSchema'
 
 const today = "(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Beirut')::date"
 
@@ -164,4 +164,138 @@ export async function readRegister(cohortId: number, monthStart: string) {
     [cohortId, monthStart],
   )
   return result.rows[0]
+}
+// Earliest allowed absence date using Beirut time.
+export async function earliestAbsence(client: PoolClient) {
+  const result = await client.query<{ earliest: string }>(
+    `SELECT (${today} - 7)::text AS "earliest"`,
+  )
+  return result.rows[0].earliest
+}
+// Check that the absence falls within the trainee's enrollment.
+export async function absenceWithinEnrollment(
+  client: PoolClient,
+  traineeId: number,
+  input: AbsenceInput,
+) {
+  const result = await client.query<{ valid: boolean }>(
+    `SELECT EXISTS (
+       SELECT 1
+       FROM Enrollments e
+       JOIN Cohorts c ON c.CohortID = e.CohortID
+       WHERE e.TraineeID = $1
+         AND e.JoinedAt <= $2::date
+         AND c.EndDate >= $3::date
+         AND (e.LeftAt IS NULL OR e.LeftAt >= $3::date)
+     ) AS valid`,
+    [traineeId, input.startDate, input.endDate],
+  )
+
+  return result.rows[0].valid
+}
+// Save a new absence request and return its ID.
+export async function insertAbsence(client: PoolClient, userId: number, input: AbsenceInput) {
+  const result = await client.query<{ id: number }>(
+    `INSERT INTO AbsenceRequests (TraineeID, StartDate, EndDate, Reason)
+     VALUES ($1, $2, $3, $4)
+     RETURNING AbsenceRequestID AS id`,
+    [userId, input.startDate, input.endDate, input.reason],
+  )
+
+  return result.rows[0].id
+}
+// Read absence requests according to permissions and filters.
+export async function absences(
+  client: PoolClient,
+  scope: { trainerId?: number; traineeId?: number },
+  filters: AbsenceFilters = {},
+  id?: number,
+  lock = false,
+) {
+  const result = await client.query(
+    `SELECT
+       a.AbsenceRequestID AS "id",
+       a.TraineeID AS "traineeId",
+       u.FullName AS "fullName",
+       c.CohortID AS "cohortId",
+       c.CohortNumber AS "cohortNumber",
+       a.StartDate::text AS "startDate",
+       a.EndDate::text AS "endDate",
+       a.Reason AS "reason",
+       a.Status AS "status",
+       a.ReviewedBy AS "reviewedBy",
+       reviewer.FullName AS "reviewedByName",
+       a.ReviewedAt AS "reviewedAt",
+       a.CreatedAt AS "createdAt"
+     FROM AbsenceRequests a
+     JOIN Users u ON u.UserID = a.TraineeID
+     LEFT JOIN Users reviewer ON reviewer.UserID = a.ReviewedBy
+       LEFT JOIN LATERAL (
+       SELECT co.CohortID, co.CohortNumber
+       FROM Enrollments e
+       JOIN Cohorts co ON co.CohortID = e.CohortID
+       WHERE e.TraineeID = a.TraineeID
+         AND e.JoinedAt <= a.StartDate
+         AND (e.LeftAt IS NULL OR e.LeftAt >= a.StartDate)
+       ORDER BY e.JoinedAt DESC, e.EnrollmentID DESC
+       LIMIT 1
+     ) c ON TRUE
+           WHERE ($1::int IS NULL OR a.TraineeID = $1)
+       AND ($2::int IS NULL OR EXISTS (
+         SELECT 1 FROM CohortStaff s
+         WHERE s.CohortID = c.CohortID
+           AND s.UserID = $2
+       ))
+       AND ($3::int IS NULL OR c.CohortID = $3)
+       AND ($4::request_status IS NULL OR a.Status = $4)
+       AND ($5::int IS NULL OR a.AbsenceRequestID = $5)
+     ORDER BY a.CreatedAt DESC, a.AbsenceRequestID DESC
+     ${lock ? 'FOR UPDATE OF a' : ''}`,
+    [scope.traineeId, scope.trainerId, filters.cohortId, filters.status, id],
+  )
+
+  return result.rows
+}
+// Review a pending request and correct saved absences when approved.
+export async function decideAbsence(
+  client: PoolClient,
+  id: number,
+  status: Decision,
+  userId: number,
+  cohortId: number | null,
+) {
+  const result = await client.query(
+    `UPDATE AbsenceRequests
+     SET Status = $2,
+         ReviewedBy = $3,
+         ReviewedAt = NOW()
+     WHERE AbsenceRequestID = $1
+       AND Status = 'Pending'`,
+    [id, status, userId],
+  )
+
+  if (result.rowCount === 0) return false
+
+  if (status === 'Approved') {
+    await client.query(
+      `UPDATE AttendanceRecords r
+       SET Status = 'Excused',
+           UpdatedBy = $2,
+           UpdatedAt = NOW()
+       FROM AttendanceDays d, AbsenceRequests a, Enrollments e
+       WHERE a.AbsenceRequestID = $1
+         AND r.TraineeID = a.TraineeID
+         AND r.Status = 'Absent'
+         AND d.AttendanceDayID = r.AttendanceDayID
+         AND d.AttendanceDate BETWEEN a.StartDate AND a.EndDate
+         AND e.TraineeID = a.TraineeID
+         AND e.CohortID = d.CohortID
+         AND d.CohortID = $3
+         AND d.AttendanceDate >= e.JoinedAt
+         AND (e.LeftAt IS NULL OR d.AttendanceDate <= e.LeftAt)`,
+      [id, userId, cohortId],
+    )
+  }
+
+  return true
 }

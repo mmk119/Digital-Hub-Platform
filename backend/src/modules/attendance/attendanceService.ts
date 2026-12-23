@@ -4,8 +4,8 @@ import { writeAudit } from '../../db/audit'
 import { withTransaction } from '../../db/transaction'
 import { HttpError } from '../../errors/HttpError'
 import * as repo from './attendanceRepository'
-import type { AttendanceInput } from './attendanceSchema'
-
+import type { AuthUser } from '../../middleware/auth'
+import type { AttendanceInput, AbsenceInput, AbsenceFilters, Decision } from './attendanceSchema'
 async function checkAccess(client: PoolClient, userId: number, cohortId: number, date: string) {
   const staff = await repo.assignment(client, userId, cohortId)
   // Another trainer's cohort answers 404, the same as requireCohortStaff
@@ -111,4 +111,67 @@ export async function getRegister(cohortId: number, month: string) {
   const register = await repo.readRegister(cohortId, month + '-01')
   if (!register) throw new HttpError(404, 'Cohort not found.')
   return register
+}
+export function requestAbsence(userId: number, input: AbsenceInput) {
+  return withTransaction(async (client) => {
+    const earliest = await repo.earliestAbsence(client)
+
+    if (input.startDate < earliest) {
+      const message = 'You can request an absence for the last 7 days at most.'
+      throw new HttpError(400, message, [{ field: 'startDate', message }])
+    }
+
+    const valid = await repo.absenceWithinEnrollment(client, userId, input)
+
+    if (!valid) {
+      const message = 'Choose dates within your enrollment period.'
+      throw new HttpError(400, message, [{ field: 'startDate', message }])
+    }
+
+    const id = await repo.insertAbsence(client, userId, input)
+
+    const [request] = await repo.absences(client, { traineeId: userId }, {}, id)
+
+    return request
+  })
+}
+function absenceScope(user: AuthUser) {
+  if (user.role === 'Trainer') {
+    return { trainerId: user.id }
+  }
+
+  if (user.role === 'Director' || user.role === 'Admin') {
+    return {}
+  }
+
+  throw new HttpError(403, 'Staff access required.')
+}
+export function listAbsences(user: AuthUser, filters: AbsenceFilters = {}) {
+  const scope = user.role === 'Trainee' ? { traineeId: user.id } : absenceScope(user)
+
+  return withTransaction((client) => repo.absences(client, scope, filters))
+}
+export function reviewAbsence(user: AuthUser, id: number, status: Decision) {
+  const scope = absenceScope(user)
+
+  return withTransaction(async (client) => {
+    const [request] = await repo.absences(client, scope, {}, id, true)
+
+    if (!request) {
+      throw new HttpError(404, 'Absence request not found.')
+    }
+
+    if (request.status !== 'Pending') {
+      throw new HttpError(409, 'This request has already been reviewed.')
+    }
+
+    const updated = await repo.decideAbsence(client, id, status, user.id, request.cohortId)
+
+    if (!updated) {
+      throw new HttpError(409, 'This request has already been reviewed.')
+    }
+
+    const [reviewed] = await repo.absences(client, scope, {}, id)
+    return reviewed
+  })
 }

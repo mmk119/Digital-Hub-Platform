@@ -130,4 +130,120 @@ export const attendancePaths = {
       responses: { 200: success, ...errors },
     },
   },
+  '/me/absence-requests': {
+    post: {
+      tags,
+      summary: 'Submit an absence request',
+      description:
+        'Trainees can request an absence starting today, in the future or up to 7 days ago using Beirut time. Both dates must fall within the same enrollment period. The end date must be on or after the start date. Requests cannot be edited or cancelled.',
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              additionalProperties: false,
+              required: ['startDate', 'endDate', 'reason'],
+              properties: {
+                startDate: date,
+                endDate: date,
+                reason: {
+                  type: 'string',
+                  minLength: 10,
+                  maxLength: 500,
+                  example: 'I have a medical appointment.',
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        201: { description: 'Absence request created with Pending status.' },
+        400: {
+          description:
+            'Invalid dates, invalid reason, start date older than 7 days or dates outside the enrollment period.',
+        },
+        403: { description: 'Only trainees can submit absence requests.' },
+      },
+    },
+    get: {
+      tags,
+      summary: 'List my absence requests',
+      responses: {
+        200: { description: 'The signed-in trainee’s absence requests.' },
+        401: errors[401],
+        403: { description: 'Only trainees can access their own requests here.' },
+      },
+    },
+  },
+  '/absence-requests': {
+    get: {
+      tags,
+      summary: 'List absence requests for staff',
+      description:
+        'Directors and admins can see all requests. Trainers can only see requests from their own cohorts.',
+      parameters: [
+        {
+          name: 'status',
+          in: 'query',
+          required: false,
+          schema: {
+            type: 'string',
+            enum: ['Pending', 'Approved', 'Rejected'],
+          },
+        },
+        {
+          name: 'cohortId',
+          in: 'query',
+          required: false,
+          schema: { type: 'integer', minimum: 1 },
+        },
+      ],
+      responses: {
+        200: { description: 'Absence requests matching the filters and staff permissions.' },
+        400: { description: 'Invalid status or cohort ID.' },
+        401: errors[401],
+        403: { description: 'Only directors, admins and trainers can access this list.' },
+      },
+    },
+  },
+  '/absence-requests/{id}': {
+    patch: {
+      tags,
+      summary: 'Approve or reject an absence request',
+      description:
+        'A pending request can only be reviewed once. Approval changes existing Absent records to Excused and preserves Present and Late records. Approved absences appear as Excused when taking attendance. The reviewer and review time are saved together.',
+      parameters: [id],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              additionalProperties: false,
+              required: ['status'],
+              properties: {
+                status: {
+                  type: 'string',
+                  enum: ['Approved', 'Rejected'],
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        200: {
+          description:
+            'Request reviewed successfully. Returns the decision, reviewer ID, reviewer name and review time.',
+        },
+        400: { description: 'Invalid request ID or decision.' },
+        401: errors[401],
+        403: { description: 'Only directors, admins and trainers can review requests.' },
+        404: { description: 'Request not found or outside the trainer’s cohorts.' },
+        409: { description: 'This request has already been reviewed.' },
+      },
+    },
+  },
 }

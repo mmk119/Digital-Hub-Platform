@@ -5,16 +5,32 @@ import type { Request, Response } from 'express'
 import { dateSchema, parseId, parseInput } from '../../common/schemas'
 import { HttpError } from '../../errors/HttpError'
 import { assignedCohorts } from './attendanceRepository'
-import { attendanceSchema, registerQuery } from './attendanceSchema'
-import { getDay, getRegister, saveDay } from './attendanceService'
+import {
+  attendanceSchema,
+  registerQuery,
+  absenceBody,
+  absenceFilters,
+  decisionBody,
+} from './attendanceSchema'
 
-function signedInUserId(req: Request): number {
+import {
+  getDay,
+  getRegister,
+  saveDay,
+  requestAbsence,
+  listAbsences,
+  reviewAbsence,
+} from './attendanceService'
+function signedIn(req: Request) {
   if (!req.user) {
     throw new HttpError(401, 'Authentication required.')
   }
-  return req.user.id
+  return req.user
 }
 
+function signedInUserId(req: Request): number {
+  return signedIn(req).id
+}
 export const attendanceController = {
   async register(req: Request, res: Response): Promise<void> {
     const { month } = parseInput(registerQuery, req.query)
@@ -52,5 +68,25 @@ export const attendanceController = {
       parseInput(attendanceSchema, req.body),
     )
     res.json({ data: day })
+  },
+  async createAbsence(req: Request, res: Response): Promise<void> {
+    const input = parseInput(absenceBody, req.body)
+    const data = await requestAbsence(signedInUserId(req), input)
+    res.status(201).json({ data })
+  },
+  async myAbsences(req: Request, res: Response): Promise<void> {
+    const data = await listAbsences(signedIn(req))
+    res.json({ data })
+  },
+  async staffAbsences(req: Request, res: Response): Promise<void> {
+    const filters = parseInput(absenceFilters, req.query)
+    const data = await listAbsences(signedIn(req), filters)
+    res.json({ data })
+  },
+  async decideAbsence(req: Request, res: Response): Promise<void> {
+    const id = parseId(req.params.id)
+    const { status } = parseInput(decisionBody, req.body)
+    const data = await reviewAbsence(signedIn(req), id, status)
+    res.json({ data })
   },
 }

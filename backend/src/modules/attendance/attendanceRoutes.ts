@@ -9,6 +9,8 @@ import { attendanceController } from './attendanceController'
 export const attendanceRoutes: Router = Router()
 
 const trainer = [requireAuth, requireRole('Trainer')]
+const trainee = [requireAuth, requireRole('Trainee')]
+const staff = [requireAuth, requireRole('Director', 'Admin', 'Trainer')]
 
 attendanceRoutes.get('/me/attendance-cohorts', ...trainer, attendanceController.listMyCohorts)
 attendanceRoutes.get(
@@ -31,3 +33,9 @@ attendanceRoutes.get(
   requireCohortStaff(),
   attendanceController.register,
 )
+attendanceRoutes.post('/me/absence-requests', ...trainee, attendanceController.createAbsence)
+
+attendanceRoutes.get('/me/absence-requests', ...trainee, attendanceController.myAbsences)
+attendanceRoutes.get('/absence-requests', ...staff, attendanceController.staffAbsences)
+
+attendanceRoutes.patch('/absence-requests/:id', ...staff, attendanceController.decideAbsence)
