@@ -120,7 +120,7 @@ test('A new account can sign in with its temporary password, which is saved as a
 
   assert.equal(member.role, 'EmploymentOfficer')
   assert.equal(member.isActive, true)
-  assert.match(saved.rows[0].hash, /^\$2[aby]\$10\$/)
+  assert.match(saved.rows[0].hash, /^\$2[aby]\$12\$/)
   assert.equal(login.status, 200)
   await login.text()
 })

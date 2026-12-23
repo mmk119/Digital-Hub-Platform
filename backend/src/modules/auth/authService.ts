@@ -1,10 +1,11 @@
 // Auth module service: signs people in, rotates the refresh token and signs them out.
 // It never uses req or res.
 
-import bcrypt from 'bcryptjs'
 import { parseInput } from '../../common/schemas'
+import { writeAudit } from '../../db/audit'
 import { withTransaction } from '../../db/transaction'
 import { HttpError } from '../../errors/HttpError'
+import { checkPassword, hashPassword, needsNewHash } from '../../utils/password'
 import {
   authRepository,
   type Database,
@@ -22,9 +23,6 @@ export interface SignInResult {
 
 // The same message for a wrong email and a wrong password, so nobody can test which emails exist
 const WRONG_SIGN_IN = 'Email or password is wrong.'
-
-// Checked when the email doesn't exist, so a wrong email takes as long as a wrong password
-const UNUSED_HASH = '$2b$10$69HdNHYHX9M.NpY6fxaktONwRbUDeLR6WLvyVv2LRvShi.R3uHirm'
 
 // Removes isActive (and anything else) before the user leaves the API
 function toSignedInUser(account: UserAccount): SignedInUser {
@@ -54,15 +52,27 @@ export const authService = {
     const { email, password } = parseInput(loginSchema, input)
     const account = await authRepository.findAccountByEmail(email)
 
-    const passwordMatches = await bcrypt.compare(password, account?.passwordHash ?? UNUSED_HASH)
+    const passwordMatches = await checkPassword(password, account?.passwordHash)
 
     if (!account || !passwordMatches) {
+      // Nobody is signed in yet; the account is named only when the email exists
+      await writeAudit({
+        userId: null,
+        action: 'auth.login_failed',
+        entity: 'Users',
+        entityId: account?.userId ?? null,
+      })
       throw new HttpError(401, WRONG_SIGN_IN)
     }
 
     // Only said after the right password, so it doesn't leak which accounts exist
     if (!account.isActive) {
       throw new HttpError(403, 'This account is turned off. Contact the admin.')
+    }
+
+    // The password was right, so an older, weaker hash is replaced with one at today's cost
+    if (needsNewHash(account.passwordHash)) {
+      await authRepository.updatePasswordHash(account.userId, await hashPassword(password))
     }
 
     return startSession(account)
@@ -75,9 +85,17 @@ export const authService = {
     }
 
     return withTransaction(async (client) => {
-      const userId = await authRepository.useRefreshToken(hashRefreshToken(refreshToken), client)
+      const tokenHash = hashRefreshToken(refreshToken)
+      const userId = await authRepository.useRefreshToken(tokenHash, client)
 
       if (!userId) {
+        const owner = await authRepository.revokeAllAfterReuse(tokenHash, client)
+        if (owner) {
+          await writeAudit(
+            { userId: null, action: 'auth.refresh_reused', entity: 'Users', entityId: owner },
+            client,
+          )
+        }
         return null
       }
 
