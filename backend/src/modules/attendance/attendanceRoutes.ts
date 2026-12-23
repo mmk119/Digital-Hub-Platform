@@ -39,3 +39,5 @@ attendanceRoutes.get('/me/absence-requests', ...trainee, attendanceController.my
 attendanceRoutes.get('/absence-requests', ...staff, attendanceController.staffAbsences)
 
 attendanceRoutes.patch('/absence-requests/:id', ...staff, attendanceController.decideAbsence)
+// Allow trainees to view their own monthly attendance.
+attendanceRoutes.get('/me/attendance', ...trainee, attendanceController.myAttendance)

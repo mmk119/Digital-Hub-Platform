@@ -12,7 +12,6 @@ import {
   absenceFilters,
   decisionBody,
 } from './attendanceSchema'
-
 import {
   getDay,
   getRegister,
@@ -20,7 +19,9 @@ import {
   requestAbsence,
   listAbsences,
   reviewAbsence,
+  getMyAttendance,
 } from './attendanceService'
+
 function signedIn(req: Request) {
   if (!req.user) {
     throw new HttpError(401, 'Authentication required.')
@@ -31,6 +32,7 @@ function signedIn(req: Request) {
 function signedInUserId(req: Request): number {
   return signedIn(req).id
 }
+
 export const attendanceController = {
   async register(req: Request, res: Response): Promise<void> {
     const { month } = parseInput(registerQuery, req.query)
@@ -69,24 +71,35 @@ export const attendanceController = {
     )
     res.json({ data: day })
   },
+
   async createAbsence(req: Request, res: Response): Promise<void> {
     const input = parseInput(absenceBody, req.body)
     const data = await requestAbsence(signedInUserId(req), input)
     res.status(201).json({ data })
   },
+
   async myAbsences(req: Request, res: Response): Promise<void> {
     const data = await listAbsences(signedIn(req))
     res.json({ data })
   },
+
   async staffAbsences(req: Request, res: Response): Promise<void> {
     const filters = parseInput(absenceFilters, req.query)
     const data = await listAbsences(signedIn(req), filters)
     res.json({ data })
   },
+
   async decideAbsence(req: Request, res: Response): Promise<void> {
     const id = parseId(req.params.id)
     const { status } = parseInput(decisionBody, req.body)
     const data = await reviewAbsence(signedIn(req), id, status)
+    res.json({ data })
+  },
+
+  // Return monthly attendance for the signed-in trainee only.
+  async myAttendance(req: Request, res: Response): Promise<void> {
+    const { month } = parseInput(registerQuery, req.query)
+    const data = await getMyAttendance(signedInUserId(req), month)
     res.json({ data })
   },
 }
