@@ -399,6 +399,18 @@ export const hiringRequestHandlers = [
       return HttpResponse.json({ error: 'This status change is not allowed.' }, { status: 409 })
     }
 
+    if (
+      body.status === 'Closed' &&
+      sentMatches.some(
+        (match) => match.hiringRequestId === item.hiringRequestId && match.status === 'Sent',
+      )
+    ) {
+      return HttpResponse.json(
+        { error: "Record the company's answer for every sent trainee before closing." },
+        { status: 409 },
+      )
+    }
+
     item.status = body.status
 
     return HttpResponse.json({ data: item })

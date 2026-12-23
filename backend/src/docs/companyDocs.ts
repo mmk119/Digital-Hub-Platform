@@ -444,7 +444,7 @@ export const companyPaths = {
       tags: ['Companies'],
       summary: 'Cancel or close a hiring request',
       description:
-        'Cancellation is allowed from Open or Matching. Closing is allowed from Sent. ' +
+        'Cancellation is allowed from Open or Matching. Closing is allowed from Sent only when no trainee is still Sent. ' +
         'Other transitions return 409. Available to Director and Employment Officer.',
       parameters: [{ $ref: '#/components/parameters/Id' }],
       requestBody: hiringRequestStatusBody,

@@ -373,7 +373,10 @@ function HiringRequestDetails({ request, canManage, onUpdated }: HiringRequestDe
             process. This action cannot be undone.
           </p>
         ) : (
-          <p>This hiring request will be closed. This action cannot be undone.</p>
+          <p>
+            Every sent trainee must have a company answer before closing. This action cannot be
+            undone.
+          </p>
         )}
       </ConfirmDialog>
     </section>

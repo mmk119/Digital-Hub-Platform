@@ -259,3 +259,31 @@ test('Records company answers and placement changes in the audit log only after 
   assert.equal(logs.rows[2].details.previousOutcome, 'InInternship')
   assert.equal(logs.rows[2].details.outcome, 'Kept')
 })
+
+test('Blocks manual closure until every sent trainee has an answer', async () => {
+  const id = await hiringRequest()
+  const first = await addMatch(id, await trainee())
+  const second = await addMatch(id, await trainee())
+  const closeRequest = (user = 9) =>
+    request('/hiring-requests/' + id + '/status', user, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'Closed' }),
+    })
+  await expectStatus(await answer(first, accepted), 200)
+  const before = await saved(second)
+  for (const user of [1, 9]) {
+    const refused = await expectStatus(await closeRequest(user), 409)
+    assert.equal(
+      refused.error,
+      "Record the company's answer for every sent trainee before closing.",
+    )
+    assert.deepEqual(await saved(second), before)
+  }
+  const [closing, answering] = await Promise.all([closeRequest(), answer(second, rejected)])
+  await expectStatus(closing, 409)
+  await expectStatus(answering, 200)
+  assert.equal((await saved(first)).requestStatus, 'Closed')
+  assert.equal((await saved(second)).status, 'NotAccepted')
+  assert.equal((await saved(second)).requestStatus, 'Closed')
+})

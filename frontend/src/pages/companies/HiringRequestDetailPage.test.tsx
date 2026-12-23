@@ -42,7 +42,13 @@ async function renderDetails(requestId = 2, userId = 9) {
 }
 
 function expectStatus(status: string) {
-  expect(screen.getAllByText(status, { exact: true })).toHaveLength(2)
+  const section = screen.getByRole('heading', { name: 'Request information' }).closest('section')
+
+  if (!section) {
+    throw new Error('Request information section is missing.')
+  }
+
+  expect(within(section).getByText(status, { exact: true })).toBeInTheDocument()
 }
 
 describe('Hiring request detail page', () => {
@@ -356,7 +362,7 @@ describe('Hiring request detail page', () => {
     })
   })
 
-  it('closes a Sent hiring request after confirmation', async () => {
+  it('refuses to close a Sent hiring request with unanswered trainees', async () => {
     const { browser } = await renderDetails(3)
 
     await browser.click(
@@ -377,15 +383,13 @@ describe('Hiring request detail page', () => {
       }),
     )
 
-    await waitFor(() => {
-      expectStatus('Closed')
-    })
-
     expect(
-      screen.queryByRole('button', {
-        name: 'Close request',
-      }),
-    ).not.toBeInTheDocument()
+      await dialog.findByText("Record the company's answer for every sent trainee before closing."),
+    ).toBeInTheDocument()
+    expectStatus('Sent')
+    expect(dialog.getByRole('button', { name: 'Close request' })).toBeEnabled()
+    await browser.click(dialog.getByRole('button', { name: 'Keep request' }))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 
   it('keeps the original status when confirmation is dismissed', async () => {

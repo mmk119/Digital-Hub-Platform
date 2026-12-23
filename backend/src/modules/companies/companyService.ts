@@ -1,5 +1,6 @@
 import { parseId, parseInput } from '../../common/schemas'
 import { HttpError } from '../../errors/HttpError'
+import { withTransaction } from '../../db/transaction'
 import { readPdfText } from '../../utils/pdfText'
 import { deleteStoredFile, requirePdf, savePdf } from '../../utils/upload'
 import {
@@ -163,24 +164,36 @@ export async function updateHiringRequestStatus(rawId: unknown, input: unknown) 
   const id = parseId(rawId)
   const body = parseInput(hiringRequestStatusSchema, input)
 
-  const request = await companyRepository.findHiringRequestById(id)
+  await withTransaction(async (client) => {
+    const currentStatus = await companyRepository.lockHiringRequestStatus(id, client)
+    if (!currentStatus) {
+      throw new HttpError(404, 'Hiring request not found.')
+    }
 
-  if (!request) {
-    throw new HttpError(404, 'Hiring request not found.')
-  }
+    if (!canChangeHiringStatus(currentStatus, body.status)) {
+      throw new HttpError(
+        409,
+        `Cannot change hiring request status from ${currentStatus} to ${body.status}.`,
+      )
+    }
 
-  if (!canChangeHiringStatus(request.status, body.status)) {
-    throw new HttpError(
-      409,
-      `Cannot change hiring request status from ${request.status} to ${body.status}.`,
+    if (
+      body.status === 'Closed' &&
+      (await companyRepository.hasUnansweredSentMatches(id, client))
+    ) {
+      throw new HttpError(409, "Record the company's answer for every sent trainee before closing.")
+    }
+
+    const updated = await companyRepository.updateHiringRequestStatus(
+      id,
+      body.status,
+      currentStatus,
+      client,
     )
-  }
-
-  const updated = await companyRepository.updateHiringRequestStatus(id, body.status, request.status)
-
-  if (!updated) {
-    throw new HttpError(409, 'The hiring request status has changed. Refresh and try again.')
-  }
+    if (!updated) {
+      throw new HttpError(409, 'The hiring request status has changed. Refresh and try again.')
+    }
+  })
 
   return getHiringRequest(rawId)
 }
