@@ -172,6 +172,27 @@ export async function earliestAbsence(client: PoolClient) {
   )
   return result.rows[0].earliest
 }
+// Check that the absence falls within the trainee's enrollment.
+export async function absenceWithinEnrollment(
+  client: PoolClient,
+  traineeId: number,
+  input: AbsenceInput,
+) {
+  const result = await client.query<{ valid: boolean }>(
+    `SELECT EXISTS (
+       SELECT 1
+       FROM Enrollments e
+       JOIN Cohorts c ON c.CohortID = e.CohortID
+       WHERE e.TraineeID = $1
+         AND e.JoinedAt <= $2::date
+         AND c.EndDate >= $3::date
+         AND (e.LeftAt IS NULL OR e.LeftAt >= $3::date)
+     ) AS valid`,
+    [traineeId, input.startDate, input.endDate],
+  )
+
+  return result.rows[0].valid
+}
 // Save a new absence request and return its ID.
 export async function insertAbsence(client: PoolClient, userId: number, input: AbsenceInput) {
   const result = await client.query<{ id: number }>(
@@ -203,10 +224,12 @@ export async function absences(
        a.Reason AS "reason",
        a.Status AS "status",
        a.ReviewedBy AS "reviewedBy",
+       reviewer.FullName AS "reviewedByName",
        a.ReviewedAt AS "reviewedAt",
        a.CreatedAt AS "createdAt"
      FROM AbsenceRequests a
      JOIN Users u ON u.UserID = a.TraineeID
+     LEFT JOIN Users reviewer ON reviewer.UserID = a.ReviewedBy
        LEFT JOIN LATERAL (
        SELECT co.CohortID, co.CohortNumber
        FROM Enrollments e
