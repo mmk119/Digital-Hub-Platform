@@ -24,6 +24,20 @@ test('Passwords must be nonblank, at least eight characters and at most 72 bytes
   assert.equal(accepts('é'.repeat(37)), false)
 })
 
+test('Empty fields get one clear message each', () => {
+  const result = createTraineeSchema.safeParse({
+    ...newTrainee(),
+    fullName: ' ',
+    temporaryPassword: '',
+  })
+  assert.equal(result.success, false)
+  const messages = (field: string) =>
+    result.error!.issues.filter((issue) => issue.path[0] === field).map((issue) => issue.message)
+  assert.deepEqual(messages('fullName'), ['Full name is required.'])
+  // Not "only spaces" too, which made no sense for an empty box
+  assert.deepEqual(messages('temporaryPassword'), ['Use at least 8 characters.'])
+})
+
 test('Reject invalid dates, email addresses and cohort ids', () => {
   for (const change of [{ joinedAt: '2026-02-30' }, { email: 'bad' }, { cohortId: 0 }]) {
     assert.equal(createTraineeSchema.safeParse({ ...newTrainee(), ...change }).success, false)

@@ -18,6 +18,7 @@ export interface Trainee {
 
 export interface ExistingUser {
   userId: number
+  fullName: string
   role: UserRole
   isActive: boolean
 }
@@ -81,7 +82,7 @@ export const traineeRepository = {
 
   async findUserByEmail(client: PoolClient, email: string): Promise<ExistingUser | null> {
     const result = await client.query<ExistingUser>(
-      `SELECT UserID AS "userId", Role AS "role", IsActive AS "isActive"
+      `SELECT UserID AS "userId", FullName AS "fullName", Role AS "role", IsActive AS "isActive"
        FROM Users WHERE Email = $1 FOR UPDATE`,
       [email],
     )

@@ -29,6 +29,8 @@ test('Create, search, update, drop and rejoin under the original user id', async
   const created = await api('POST', '', 1, 201, input)
   const id = created.data.userId
   assert.ok(Number.isInteger(id))
+  assert.equal(created.data.rejoined, false)
+  assert.equal(created.data.fullName, input.fullName)
   const path = '/' + id
   const update = path + '/enrollment'
   const search = '?search=' + encodeURIComponent(input.email.toUpperCase())
@@ -45,8 +47,15 @@ test('Create, search, update, drop and rejoin under the original user id', async
   await api('PATCH', update, 1, 200, { status: 'Dropped' })
   const repeated = await api('POST', '', 1, 409, input)
   assert.equal(repeated.error, 'This trainee was already in this cohort.')
-  const rejoined = await api('POST', '', 2, 201, { ...input, ...upcoming })
+  const rejoined = await api('POST', '', 2, 201, {
+    ...input,
+    ...upcoming,
+    fullName: 'A different name',
+  })
   assert.equal(rejoined.data.userId, id)
+  assert.equal(rejoined.data.rejoined, true)
+  // The old account keeps its name, and the page shows that name
+  assert.equal(rejoined.data.fullName, input.fullName)
   const rows = (await api('GET', search, 1, 200)).data
   assert.equal(rows.length, 1)
   assert.equal(rows[0].cohortId, 5)

@@ -93,7 +93,20 @@ export const traineePaths = {
       responses: {
         201: success('Enrollment created', {
           type: 'object',
-          properties: { userId: id, cohortId: id, status: { ...text, enum: ['Enrolled'] } },
+          properties: {
+            userId: id,
+            fullName: {
+              ...text,
+              description: 'The account name; a returning trainee keeps theirs',
+            },
+            cohortId: id,
+            status: { ...text, enum: ['Enrolled'] },
+            rejoined: {
+              type: 'boolean',
+              description:
+                'True when a returning trainee was enrolled again with their old account',
+            },
+          },
         }),
         ...errors,
         409: conflict,

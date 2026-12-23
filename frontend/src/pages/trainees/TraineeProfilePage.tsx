@@ -1,7 +1,10 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { api, ApiError } from '../../api/client'
-import { EmptyState, ErrorState, LoadingRows, StatusPill } from '../../components'
+import { useAuth } from '../../auth/AuthContext'
+import { Button, EmptyState, ErrorState, LoadingRows, StatusPill } from '../../components'
 import { useApi } from '../../hooks/useApi'
+import { EnrollmentStatusPanel } from './EnrollmentStatusPanel'
 import { ProfileDetails } from './ProfileDetails'
 import type { TraineeProfile } from './types'
 
@@ -27,6 +30,10 @@ function enrollmentDates(joinedAt: string, leftAt: string | null) {
 
 export default function TraineeProfilePage() {
   const { traineeId } = useParams()
+  const { user } = useAuth()
+  const [changing, setChanging] = useState(false)
+  // Kept with the trainee it is about, so it doesn't follow you to another profile
+  const [notice, setNotice] = useState<{ traineeId: string; text: string } | null>(null)
   const profile = useApi(
     async (signal) => {
       try {
@@ -40,8 +47,13 @@ export default function TraineeProfilePage() {
     [traineeId],
   )
 
-  if (profile.loading) return <LoadingRows label="Loading trainee profile" />
-  if (profile.error) return <ErrorState message={profile.error} onRetry={profile.reload} />
+  // A reload of the same trainee (after a status change) keeps the page on screen
+  if (profile.loading && String(profile.data?.data.userId) !== traineeId) {
+    return <LoadingRows label="Loading trainee profile" />
+  }
+  if (profile.error && !profile.data) {
+    return <ErrorState message={profile.error} onRetry={profile.reload} />
+  }
   const trainee = profile.data?.data
   if (!trainee) {
     return (
@@ -57,9 +69,12 @@ export default function TraineeProfilePage() {
   }
 
   const { fullName, enrollmentHistory } = trainee
-  const current =
-    enrollmentHistory.find((item) => item.status === 'Enrolled' || item.status === 'InTraining') ??
-    enrollmentHistory[0]
+  const active = enrollmentHistory.find(
+    (item) => item.status === 'Enrolled' || item.status === 'InTraining',
+  )
+  const current = active ?? enrollmentHistory[0]
+  // Same rule as PATCH /api/trainees/:id/enrollment: director or admin, active enrollment only
+  const canChangeStatus = (user?.role === 'Director' || user?.role === 'Admin') && Boolean(active)
   const names = fullName.trim().split(/\s+/)
   const initials =
     (names[0]?.charAt(0) ?? '') + (names.length > 1 ? (names.at(-1)?.charAt(0) ?? '') : '')
@@ -86,6 +101,14 @@ export default function TraineeProfilePage() {
         {current && ' / '}
         <span aria-current="page">{fullName}</span>
       </nav>
+      {notice && notice.traineeId === traineeId && (
+        <p
+          role="status"
+          className="rounded-control border border-ok/30 bg-ok-tint px-4 py-3 font-semibold text-ok"
+        >
+          {notice.text}
+        </p>
+      )}
       <header className="grid gap-6 rounded-2xl border border-line bg-paper p-4 sm:p-6 lg:grid-cols-[1fr_20rem]">
         <div className="flex min-w-0 flex-wrap items-start gap-5 sm:flex-nowrap">
           <span
@@ -99,6 +122,17 @@ export default function TraineeProfilePage() {
             {current && (
               <div className="flex flex-wrap items-center gap-2 text-muted">
                 Cohort {current.cohortNumber} · <StatusPill status={current.status} />
+                {canChangeStatus && (
+                  <Button
+                    variant="quiet"
+                    onClick={() => {
+                      setNotice(null)
+                      setChanging(true)
+                    }}
+                  >
+                    Change status
+                  </Button>
+                )}
               </div>
             )}
             {skills.length ? (
@@ -139,6 +173,19 @@ export default function TraineeProfilePage() {
         </section>
       </header>
       <ProfileDetails key={trainee.userId} trainee={trainee} />
+      {changing && active && (
+        <EnrollmentStatusPanel
+          traineeId={trainee.userId}
+          fullName={fullName}
+          enrollment={active}
+          onClose={() => setChanging(false)}
+          onSaved={(message) => {
+            setChanging(false)
+            setNotice({ traineeId: String(trainee.userId), text: message })
+            profile.reload()
+          }}
+        />
+      )}
     </div>
   )
 }

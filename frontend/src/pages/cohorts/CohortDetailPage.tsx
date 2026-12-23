@@ -1,5 +1,6 @@
 // Owner: Mohammad. SCRUM-27, design screen 4: one cohort, its trainees and its staff in folder tabs.
-// The director edits the cohort and assigns or removes staff; the admin and its trainers only read.
+// The director edits the cohort and assigns or removes staff. The director and the admin add
+// trainees to a cohort that isn't closed. Trainers only read.
 
 import { useDeferredValue, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
@@ -17,6 +18,7 @@ import {
   type Column,
 } from '../../components'
 import { useApi } from '../../hooks/useApi'
+import { AddTraineePanel } from './AddTraineePanel'
 import { AssignStaffPanel } from './AssignStaffPanel'
 import { CohortFormPanel } from './CohortFormPanel'
 import {
@@ -125,7 +127,7 @@ export default function CohortDetailPage() {
   const [notice, setNotice] = useState<string | null>(
     (location.state as { notice?: string } | null)?.notice ?? null,
   )
-  const [panel, setPanel] = useState<'edit' | 'assign' | null>(null)
+  const [panel, setPanel] = useState<'edit' | 'assign' | 'addTrainee' | null>(null)
   const [removing, setRemoving] = useState<CohortStaffMember | null>(null)
   const [removeSaving, setRemoveSaving] = useState(false)
   const [removeError, setRemoveError] = useState<string | null>(null)
@@ -181,6 +183,9 @@ export default function CohortDetailPage() {
       (!searchText || trainee.fullName.toLowerCase().includes(searchText)),
   )
   const summary = attendanceSummary(cohort)
+  // Same rule as POST /api/trainees: director or admin, and never into a closed cohort
+  const canAddTrainees =
+    (user?.role === 'Director' || user?.role === 'Admin') && cohort.status !== 'Closed'
 
   function saved(message: string) {
     setPanel(null)
@@ -379,6 +384,16 @@ export default function CohortDetailPage() {
                     ))}
                   </select>
                 </div>
+                {canAddTrainees && (
+                  <Button
+                    onClick={() => {
+                      setNotice(null)
+                      setPanel('addTrainee')
+                    }}
+                  >
+                    Add trainee
+                  </Button>
+                )}
               </div>
 
               <Table
@@ -391,7 +406,9 @@ export default function CohortDetailPage() {
                     ? { title: 'No trainees match these filters', message: 'Try another name.' }
                     : {
                         title: 'No trainees yet',
-                        message: 'Trainees join this cohort once they are accepted.',
+                        message: canAddTrainees
+                          ? 'Add each accepted trainee with Add trainee.'
+                          : 'Trainees join this cohort once they are accepted.',
                       }
                 }
               />
@@ -441,6 +458,19 @@ export default function CohortDetailPage() {
           cohort={cohort}
           onClose={() => setPanel(null)}
           onSaved={() => saved('Changes saved.')}
+        />
+      )}
+
+      {panel === 'addTrainee' && (
+        <AddTraineePanel
+          cohort={cohort}
+          onClose={() => setPanel(null)}
+          onSaved={(message) => {
+            // Clear the filters so the new trainee is in the list
+            setSearch('')
+            setEnrollment('')
+            saved(message)
+          }}
         />
       )}
 

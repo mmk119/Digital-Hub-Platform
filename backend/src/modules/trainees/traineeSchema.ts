@@ -3,12 +3,15 @@ import { emailSchema, dateSchema, searchSchema } from '../../common/schemas'
 // POST /api/trainees
 export const createTraineeSchema = z
   .object({
-    fullName: z.string().trim().min(1).max(100),
+    fullName: z.string().trim().min(1, 'Full name is required.').max(100),
     email: emailSchema,
     temporaryPassword: z
       .string()
       .min(8, 'Use at least 8 characters.')
-      .refine((value) => value.trim().length > 0, 'The password cannot be only spaces.')
+      .refine(
+        (value) => value === '' || value.trim().length > 0,
+        'The password cannot be only spaces.',
+      )
       .refine((value) => Buffer.byteLength(value, 'utf8') <= 72, 'Use at most 72 characters.'),
     cohortId: z.number().int().positive(),
     joinedAt: dateSchema,
