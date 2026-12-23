@@ -130,7 +130,7 @@ test('Trainee home: own attendance, absence requests and placement stage', async
       assert.equal(data.fullName, 'Home Test A')
       assert.equal(data.cohortName, 'Cohort ' + number)
       assert.deepEqual(data.today, { status: 'Absent', mode: 'Remote' })
-      assert.equal(data.rate, 40)
+      assert.equal(data.rate, 50)
       assert.equal(data.minRate, minimum.rows[0].rate)
       assert.equal(data.pendingAbsenceRequests, 1)
       assert.deepEqual(data.placement, { stage: 'NotMatched', companyName: null })

@@ -1,4 +1,5 @@
 import { pool } from '../../db/database'
+import { enrollmentRate, minRateSql } from '../../db/attendanceRate'
 import type { PlacementOutcome, PlacementOverviewQuery } from './placementSchema'
 import type { PoolClient } from 'pg'
 type Database = typeof pool | PoolClient
@@ -441,7 +442,7 @@ export async function findTraineeHome(traineeId: number): Promise<TraineeHome | 
   const result = await pool.query<TraineeHome>(
     `
     WITH latest_enrollment AS (
-      SELECT e.CohortID, e.JoinedAt, e.LeftAt
+      SELECT e.TraineeID, e.CohortID, e.JoinedAt, e.LeftAt
       FROM Enrollments e
       WHERE e.TraineeID = $1
       ORDER BY e.JoinedAt DESC, e.EnrollmentID DESC
@@ -485,10 +486,8 @@ export async function findTraineeHome(traineeId: number): Promise<TraineeHome | 
       'Cohort ' || c.CohortNumber AS "cohortName",
       (SELECT jsonb_build_object('status', d.Status, 'mode', d.Mode)
        FROM days d WHERE d.AttendanceDate = (SELECT today FROM current_day)) AS today,
-      (SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE Status IN ('Present', 'Late'))
-                    / NULLIF(COUNT(*), 0), 1)::float8 FROM days) AS rate,
-      COALESCE((SELECT SettingValue::float8 FROM Settings
-                WHERE SettingKey = 'min_attendance_rate'), 80) AS "minRate",
+      ${enrollmentRate('e')} AS rate,
+      ${minRateSql} AS "minRate",
       (SELECT COUNT(*)::int FROM AbsenceRequests a
        WHERE a.TraineeID = $1 AND a.Status = 'Pending') AS "pendingAbsenceRequests",
       COALESCE(

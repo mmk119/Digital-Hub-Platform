@@ -52,11 +52,11 @@ describe('Trainee home', () => {
     expect(card('Placement status').getByText('Not matched yet')).toBeInTheDocument()
   })
 
-  it('shows Bilal at 40% with a red bar and warning', async () => {
+  it('shows Bilal at 44.4% with a red bar and warning', async () => {
     await openHome(24)
     expect(screen.getByRole('heading', { name: /Bilal/ })).toBeInTheDocument()
     const progress = screen.getByRole('progressbar', { name: 'My attendance rate' })
-    expect(progress).toHaveAttribute('aria-valuenow', '40')
+    expect(progress).toHaveAttribute('aria-valuenow', '44.4')
     expect(progress.firstElementChild).toHaveClass('bg-danger')
     expect(
       card('My attendance rate').getByText('Your attendance is below the minimum of 80%.'),

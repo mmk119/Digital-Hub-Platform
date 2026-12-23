@@ -14,7 +14,7 @@ export const traineeHomeHandlers = [
       fullName: user.fullName,
       cohortName: 'Cohort 4',
       today: user.userId === 12 ? { status: 'Present', mode: 'Onsite' } : null,
-      rate: user.userId === 24 ? 40 : 90,
+      rate: user.userId === 24 ? 44.4 : 90,
       minRate: 80,
       pendingAbsenceRequests: user.userId === 12 ? 1 : 0,
       placement: { stage: 'NotMatched', companyName: null },
