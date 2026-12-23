@@ -52,6 +52,10 @@ test('shows remote days, marks and only flags rates strictly below the API minim
   expect(screen.getByText('40%').className).toContain('text-danger')
   expect(screen.getByText('75%').className).not.toContain('text-danger')
   expect(screen.getByText('1 below 75%')).toBeTruthy()
+  // The rule, the same one the API uses everywhere
+  expect(
+    screen.getByText('Rate = (Present + Late) ÷ days recorded, excused days left out'),
+  ).toBeTruthy()
 })
 test('changing month or cohort requests the selected register and removes previous results', async () => {
   const get = openRegister()

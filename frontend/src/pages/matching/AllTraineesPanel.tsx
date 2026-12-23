@@ -17,7 +17,6 @@ import {
 } from '../../components'
 import { useApi } from '../../hooks/useApi'
 import {
-  ATTENDANCE_MINIMUM,
   NO_FILTERS,
   cohortLabel,
   filterQuery,
@@ -62,9 +61,12 @@ export function AllTraineesPanel({
   undoBusy,
   onDismissNotice,
   onClose,
+  minRate,
 }: {
   requestId: number
   companyName: string
+  // The center's minimum, sent with the list: the attendance filter and the low flags use it
+  minRate: number
   filters: TraineeFilters
   onFiltersChange: (filters: TraineeFilters) => void
   // Changes after every edit of the list, so the panel loads again without the trainees added
@@ -97,7 +99,7 @@ export function AllTraineesPanel({
   const loaded = useApi(
     (signal) =>
       api.get<{ data: AddableList }>(`/hiring-requests/${requestId}/trainees`, {
-        query: filterQuery(applied, LIMIT),
+        query: filterQuery(applied, LIMIT, minRate),
         signal,
       }),
     [
@@ -108,6 +110,7 @@ export function AllTraineesPanel({
       applied.skill,
       applied.goodAttendance,
       applied.neverSent,
+      minRate,
     ],
   )
 
@@ -240,7 +243,7 @@ export function AllTraineesPanel({
                 checked={filters.goodAttendance}
                 onChange={(event) => change({ goodAttendance: event.target.checked })}
               />
-              {ATTENDANCE_MINIMUM}% attendance or more
+              {minRate}% attendance or more
             </label>
             <label className="flex min-h-11 cursor-pointer items-center gap-2.5">
               <input
@@ -314,6 +317,7 @@ export function AllTraineesPanel({
                 adding={adding === trainee.traineeId}
                 disabled={disabled || (adding !== null && adding !== trainee.traineeId)}
                 onAdd={() => void add(trainee)}
+                minRate={minRate}
               />
             ))}
           </ul>
@@ -328,13 +332,15 @@ function Row({
   adding,
   disabled,
   onAdd,
+  minRate,
 }: {
   trainee: AddableTrainee
   adding: boolean
   disabled: boolean
   onAdd: () => void
+  minRate: number
 }) {
-  const low = trainee.attendanceRate !== null && trainee.attendanceRate < ATTENDANCE_MINIMUM
+  const low = trainee.attendanceRate !== null && trainee.attendanceRate < minRate
   const allSkills = skillsJdFirst(trainee.skills, trainee.jdSkills)
   const skills = allSkills.slice(0, SHOWN_SKILLS)
   const more = allSkills.length - skills.length

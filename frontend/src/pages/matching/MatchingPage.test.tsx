@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { failNextMatchingRun } from '../../mocks/matching'
+import { setMockMinRate } from '../../mocks/settings'
 import { renderApp } from '../../test/renderApp'
 
 const DIRECTOR = 1
@@ -13,6 +14,16 @@ async function listItems() {
 }
 
 describe('AI matching page', () => {
+  it('warns about attendance with the minimum the list sent, not a fixed 80', async () => {
+    setMockMinRate(96)
+    renderApp('/matching/4', DIRECTOR)
+    await screen.findByRole('heading', { name: 'Phoenician Pay: Full stack developer' })
+    const items = await listItems()
+    const card = items.find((item) => item.getAttribute('aria-label')?.endsWith('Mohammad Kassem'))!
+    // 95% passes 80 but not 96
+    expect(within(card).getByText('95%, under the 96% minimum')).toBeInTheDocument()
+  })
+
   it('lists only the requests that can be matched', async () => {
     renderApp('/matching', RIM)
 

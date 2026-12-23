@@ -7,13 +7,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { api } from '../../api/client'
 import { Spinner } from '../../components'
 import { SearchIcon } from '../../components/icons'
-import {
-  ATTENDANCE_MINIMUM,
-  priorityLine,
-  skillsJdFirst,
-  type AddableList,
-  type AddableTrainee,
-} from './matchingTypes'
+import { priorityLine, skillsJdFirst, type AddableList, type AddableTrainee } from './matchingTypes'
 
 const WAIT_MS = 250
 // JD skills shown on each option; the CV panel shows the rest
@@ -31,8 +25,11 @@ export function AddTraineeSearch({
   version,
   disabled,
   onAdd,
+  minRate,
 }: {
   requestId: number
+  // The center's minimum, sent with the list, for the low attendance flag
+  minRate: number
   // Changes after every edit of the list, so trainees just added drop out of the results
   version: number
   // A run or another change is being saved
@@ -196,6 +193,7 @@ export function AddTraineeSearch({
                 adding={adding?.traineeId === trainee.traineeId}
                 onPick={() => void add(trainee)}
                 onHover={() => setActive(index)}
+                minRate={minRate}
               />
             ))}
           </div>
@@ -238,15 +236,17 @@ function Option({
   adding,
   onPick,
   onHover,
+  minRate,
 }: {
   id: string
   trainee: AddableTrainee
+  minRate: number
   active: boolean
   adding: boolean
   onPick: () => void
   onHover: () => void
 }) {
-  const low = trainee.attendanceRate !== null && trainee.attendanceRate < ATTENDANCE_MINIMUM
+  const low = trainee.attendanceRate !== null && trainee.attendanceRate < minRate
   const skills = skillsJdFirst(trainee.skills, trainee.jdSkills).slice(0, SHOWN_SKILLS)
   const inJd = new Set(trainee.jdSkills.map((skill) => skill.toLowerCase()))
 

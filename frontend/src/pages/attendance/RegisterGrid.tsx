@@ -138,7 +138,7 @@ export function RegisterGrid({ register }: { register: Register }) {
         </table>
       </div>
       <p className="px-5 py-4 text-sm text-muted">
-        Rate = (Present + Late) ÷ days recorded during enrollment × 100
+        Rate = (Present + Late) ÷ days recorded, excused days left out
       </p>
     </div>
   )
