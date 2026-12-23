@@ -36,6 +36,11 @@ export const STATUSES: Record<string, { tone: Tone; label: string }> = {
   NotAccepted: { tone: 'red', label: 'Not accepted' },
   AI: { tone: 'cyan', label: 'AI' },
   Lead: { tone: 'blue', label: 'Added by lead' },
+  // A trainee's matching status (worked out by GET /api/trainees, not an ENUM)
+  NeverSent: { tone: 'grey', label: 'Never sent' },
+  OnList: { tone: 'blue', label: 'On a list' },
+  Waiting: { tone: 'amber', label: 'Waiting for an answer' },
+  Working: { tone: 'green', label: 'Working' },
   // placement_outcome
   InInternship: { tone: 'blue', label: 'In internship' },
   Kept: { tone: 'green', label: 'Kept' },

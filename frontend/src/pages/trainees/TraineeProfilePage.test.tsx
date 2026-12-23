@@ -81,3 +81,66 @@ describe('trainee profile status change', () => {
     expect(screen.queryByRole('button', { name: 'Change status' })).not.toBeInTheDocument()
   })
 })
+
+describe('trainee profile summary', () => {
+  it('shows both rates, the matching status, the work and the GitHub link at the top', async () => {
+    renderApp('/trainees/10', TRAINER)
+    const summary = await screen.findByRole('region', { name: 'Summary' })
+    const value = (label: string) =>
+      within(summary).getByText(label).closest('div')!.querySelector('dd')!
+    expect(value('Attendance')).toHaveTextContent('95%')
+    expect(value('Absence')).toHaveTextContent('5%')
+    expect(value('Matching')).toHaveTextContent('Never sent')
+    expect(value('Work')).toHaveTextContent('Not placed yet')
+    expect(within(summary).getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+      'href',
+      'https://github.com/mmk119',
+    )
+  })
+
+  it('names the company, flags a low rate, and never links a GitHub address that is not GitHub', async () => {
+    server.use(
+      http.get('*/api/trainees/:id', () =>
+        HttpResponse.json({
+          data: {
+            userId: 30,
+            fullName: 'Fadi Issa',
+            email: 'fadi.issa@digitalhub.test',
+            phone: null,
+            githubUrl: 'javascript:alert(1)',
+            bio: null,
+            skills: null,
+            cvFileName: null,
+            placementStatus: 'InInternship',
+            attendanceRate: 72.5,
+            absenceRate: 27.5,
+            belowMinimum: true,
+            matchingStatus: 'Working',
+            company: 'Olive Cloud',
+            enrollmentHistory: [
+              {
+                enrollmentId: 9,
+                cohortId: 3,
+                cohortNumber: 3,
+                joinedAt: '2026-05-18',
+                leftAt: '2026-09-18',
+                status: 'Graduated',
+                attendanceRate: 72.5,
+                absenceRate: 27.5,
+                belowMinimum: true,
+              },
+            ],
+          },
+        }),
+      ),
+    )
+    renderApp('/trainees/30', DIRECTOR)
+    const summary = await screen.findByRole('region', { name: 'Summary' })
+    expect(within(summary).getByText('72.5%').closest('span')).toHaveClass('text-danger')
+    expect(within(summary).getByText(/under the minimum/)).toBeInTheDocument()
+    expect(within(summary).getByText('Works at Olive Cloud')).toBeInTheDocument()
+    expect(within(summary).getByText('Working')).toBeInTheDocument()
+    expect(within(summary).queryByRole('link', { name: 'GitHub' })).not.toBeInTheDocument()
+    expect(within(summary).getByText('No links yet')).toBeInTheDocument()
+  })
+})
