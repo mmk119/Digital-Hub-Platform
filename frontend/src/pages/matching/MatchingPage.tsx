@@ -1,7 +1,7 @@
-// Owner: Mohammad. SCRUM-34 and SCRUM-35, design screen 18: the lead trainer runs AI matching on a
-// hiring request, then edits the ranked list: removes and puts back trainees, adds anyone the AI
-// missed, and reads each CV in a panel. /matching lists the requests to match; /matching/:requestId
-// is one request. Sending the list (SCRUM-36) comes next, in the bottom bar.
+// Owner: Mohammad. SCRUM-34, 35 and 36, design screen 18: the lead trainer runs AI matching on a
+// hiring request, edits the ranked list (removes and puts back trainees, adds anyone the AI missed,
+// reads each CV in a panel), then sends it to the employment officer from the bottom bar.
+// /matching lists the requests to match; /matching/:requestId is one request.
 
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -17,6 +17,7 @@ import {
 import { useApi } from '../../hooks/useApi'
 import type { HiringRequestListItem } from '../companies/types'
 import { AddTraineeSearch } from './AddTraineeSearch'
+import { AllTraineesPanel } from './AllTraineesPanel'
 import { JobPanel } from './JobPanel'
 import { MatchCard } from './MatchCard'
 import {
@@ -28,7 +29,12 @@ import {
   type Match,
   type MatchingList,
   type MatchingRun,
+  NO_FILTERS,
+  type TraineeFilters,
   type Notice,
+  type SentList,
+  sendNote,
+  trainees,
 } from './matchingTypes'
 import { NoticeLine, SelectionBar } from './SelectionBar'
 import { TraineeCvPanel } from './TraineeCvPanel'
@@ -105,6 +111,8 @@ function RequestsToMatch() {
 // How long a success message and the ring around a moved card stay
 const NOTICE_MS = 8000
 const HIGHLIGHT_MS = 2500
+// The request's title, which gets the focus when the All trainees panel had to close
+const TITLE_ID = 'matching-request-title'
 
 // The CV panel: who is shown, and the list order when it opened, so Previous and Next don't jump
 // when the lead removes someone from inside the panel
@@ -134,6 +142,15 @@ function RequestMatching({ requestId }: { requestId: string }) {
   const [version, setVersion] = useState(0)
   const [highlighted, setHighlighted] = useState<number | null>(null)
   const [cv, setCv] = useState<CvView | null>(null)
+  // SCRUM-102: the All trainees panel, and its filters, kept while the panel is closed
+  const [browsing, setBrowsing] = useState(false)
+  const [filters, setFilters] = useState<TraineeFilters>(NO_FILTERS)
+  // The panel closed because the list was sent somewhere else: the focus goes to the title
+  const focusTitle = useRef(false)
+  // SCRUM-36: the send dialog, the send call, and why it failed (shown in the dialog)
+  const [confirmingSend, setConfirmingSend] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState<string | null>(null)
   // One change at a time: the server answers each with the whole list, so answers can't cross
   const busy = useRef(false)
   // The card whose button gets the focus back after a change moves it to another group
@@ -156,6 +173,12 @@ function RequestMatching({ requestId }: { requestId: string }) {
     const timer = window.setTimeout(() => setHighlighted(null), HIGHLIGHT_MS)
     return () => window.clearTimeout(timer)
   }, [highlighted])
+
+  useEffect(() => {
+    if (!focusTitle.current) return
+    document.getElementById(TITLE_ID)?.focus()
+    focusTitle.current = false
+  })
 
   // After a change from a card, its button moved with the card: put the focus back on it
   useEffect(() => {
@@ -181,7 +204,7 @@ function RequestMatching({ requestId }: { requestId: string }) {
   ).length
   const suggested = matches.filter((item) => item.status === 'Suggested').length
   const sent = matches.filter((item) => item.status !== 'Suggested' && item.status !== 'Removed')
-  const working = running || saving !== null
+  const working = running || saving !== null || sending
 
   // A new list from the server: the run, a change, or a reload after a clash
   function showList(next: MatchingList) {
@@ -194,15 +217,20 @@ function RequestMatching({ requestId }: { requestId: string }) {
     setNotice({ id: noticeCount.current, tone, text, undo })
   }
 
-  // After a 404 or 409 the list changed somewhere else: show it as it is now
-  async function refreshAfterClash(caught: unknown) {
-    if (!(caught instanceof ApiError) || (caught.status !== 409 && caught.status !== 404)) return
+  // After a 404 or 409 the list changed somewhere else: show it as it is now. Gives the new list,
+  // or null when there was no clash or it couldn't load.
+  async function refreshAfterClash(caught: unknown): Promise<MatchingList | null> {
+    if (!(caught instanceof ApiError) || (caught.status !== 409 && caught.status !== 404)) {
+      return null
+    }
     try {
-      showList(
-        (await api.get<{ data: MatchingList }>(`/hiring-requests/${requestId}/matches`)).data,
-      )
+      const fresh = (await api.get<{ data: MatchingList }>(`/hiring-requests/${requestId}/matches`))
+        .data
+      showList(fresh)
+      return fresh
     } catch {
       // The message already on screen says what went wrong; the old list stays
+      return null
     }
   }
 
@@ -282,11 +310,57 @@ function RequestMatching({ requestId }: { requestId: string }) {
       return true
     } catch (caught) {
       say('error', errorMessage(caught))
-      await refreshAfterClash(caught)
+      const fresh = await refreshAfterClash(caught)
+      // Sent or closed meanwhile: nothing can be added, so the panel closes
+      if (fresh && !CAN_RUN.includes(fresh.request.status) && browsing) {
+        focusTitle.current = true
+        setBrowsing(false)
+      }
       return false
     } finally {
       busy.current = false
       setSaving(null)
+    }
+  }
+
+  // The lead sends exactly the trainees the dialog shows. The server checks they are still the
+  // Suggested ones, so a list changed meanwhile (another lead, another tab) is never sent.
+  async function sendList(confirmed: number[]) {
+    if (busy.current) return
+    busy.current = true
+    setSending(true)
+    setSendError(null)
+
+    try {
+      const answer = await api.post<{ data: SentList }>(
+        `/hiring-requests/${requestId}/matching/send`,
+        { traineeIds: confirmed },
+      )
+      showList(answer.data)
+      setConfirmingSend(false)
+      say(
+        'ok',
+        `Sent ${trainees(answer.data.sent)} to the employment officer for ${answer.data.request.companyName}.`,
+      )
+    } catch (caught) {
+      const fresh = await refreshAfterClash(caught)
+      const stillOpen =
+        fresh !== null &&
+        CAN_RUN.includes(fresh.request.status) &&
+        fresh.matches.some((item) => item.status === 'Suggested')
+
+      if (stillOpen || fresh === null) {
+        // The dialog now shows the list as it is: the lead checks the names and confirms again.
+        // An error with no clash (a lost connection) stays in the dialog too.
+        setSendError(errorMessage(caught))
+      } else {
+        // Sent somewhere else, closed, or nobody left to send: nothing to confirm here any more
+        setConfirmingSend(false)
+        say('error', errorMessage(caught))
+      }
+    } finally {
+      busy.current = false
+      setSending(false)
     }
   }
 
@@ -311,9 +385,16 @@ function RequestMatching({ requestId }: { requestId: string }) {
         { title: 'Removed', note: 'Taken off the list. Put them back any time.', items: removed },
       ]
     : [
-        { title: 'Sent list', note: `What ${request.companyName} received`, items: active },
+        {
+          title: 'Sent list',
+          note: `What the employment officer took to ${request.companyName}`,
+          items: active,
+        },
         { title: 'Removed', note: 'Taken off the list before sending', items: removed },
       ]
+  // The trainees the send dialog shows, in list order: exactly what goes to the server
+  const toSend = active.filter((item) => item.status === 'Suggested')
+
   // The order the lead reads the list in, for the CV panel's Previous and Next
   const readingOrder = groups.flatMap((group) => group.items)
 
@@ -341,7 +422,11 @@ function RequestMatching({ requestId }: { requestId: string }) {
         / {request.companyName}
       </nav>
 
-      <h2 className="text-2xl font-bold text-heading [overflow-wrap:anywhere]">
+      <h2
+        id={TITLE_ID}
+        tabIndex={-1}
+        className="text-2xl font-bold text-heading [overflow-wrap:anywhere] focus:outline-none"
+      >
         {request.companyName}: {request.roleTitle}
       </h2>
 
@@ -381,12 +466,24 @@ function RequestMatching({ requestId }: { requestId: string }) {
               )}
             </div>
             {canRun && (
-              <AddTraineeSearch
-                requestId={request.hiringRequestId}
-                version={version}
-                disabled={working}
-                onAdd={addTrainee}
-              />
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                <div className="min-w-0 flex-1">
+                  <AddTraineeSearch
+                    requestId={request.hiringRequestId}
+                    version={version}
+                    disabled={working}
+                    onAdd={addTrainee}
+                  />
+                </div>
+                <Button
+                  variant="secondary"
+                  className="sm:mt-[27px] sm:flex-none"
+                  disabled={running}
+                  onClick={() => setBrowsing(true)}
+                >
+                  Browse all trainees
+                </Button>
+              </div>
             )}
           </div>
 
@@ -414,7 +511,7 @@ function RequestMatching({ requestId }: { requestId: string }) {
             {!canRun && (
               <p className="rounded-control bg-paper-2 px-4 py-3 text-muted">
                 {sent.length
-                  ? `This list was sent to ${request.companyName}, so it can't change.`
+                  ? `This list was sent to the employment officer for ${request.companyName}, so it can't change.`
                   : `This request is ${request.status.toLowerCase()}, so matching is closed.`}
               </p>
             )}
@@ -485,7 +582,19 @@ function RequestMatching({ requestId }: { requestId: string }) {
               notice={notice}
               undoBusy={working}
               onDismiss={() => setNotice(null)}
-            />
+            >
+              <Button
+                variant="primary"
+                className="sm:flex-none"
+                disabled={suggested === 0 || working}
+                onClick={() => {
+                  setSendError(null)
+                  setConfirmingSend(true)
+                }}
+              >
+                Send list to employment officer
+              </Button>
+            </SelectionBar>
           )}
           {/* Without the bar (an empty or sent list), messages still show */}
           {!(canRun && matches.length > 0) && notice && (
@@ -517,6 +626,59 @@ function RequestMatching({ requestId }: { requestId: string }) {
           }
         />
       )}
+
+      {browsing && canRun && (
+        <AllTraineesPanel
+          requestId={request.hiringRequestId}
+          companyName={request.companyName}
+          filters={filters}
+          onFiltersChange={setFilters}
+          version={version}
+          disabled={working}
+          onAdd={addTrainee}
+          notice={notice}
+          undoBusy={working}
+          onDismissNotice={() => setNotice(null)}
+          onClose={() => setBrowsing(false)}
+        />
+      )}
+
+      <ConfirmDialog
+        open={confirmingSend}
+        title={`Send ${trainees(toSend.length)} to the employment officer for ${request.companyName}?`}
+        confirmLabel="Send list"
+        cancelLabel="Keep editing"
+        loading={sending}
+        error={sendError}
+        onConfirm={() => void sendList(toSend.map((item) => item.traineeId))}
+        onCancel={() => setConfirmingSend(false)}
+      >
+        <div className="flex flex-col gap-3">
+          <ol className="flex list-decimal flex-col gap-1 pl-5 font-semibold text-ink">
+            {toSend.map((item) => (
+              <li key={item.matchId} className="[overflow-wrap:anywhere]">
+                {item.fullName}
+                <span className="font-normal text-muted">
+                  {item.source === 'Lead' ? ', added by lead' : ''}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p
+            className={
+              toSend.length < request.developersNeeded ? 'font-semibold text-warn' : 'text-muted'
+            }
+          >
+            {sendNote(toSend.length, request.developersNeeded)}
+          </p>
+          <p className="text-muted">
+            {removed.length > 0 &&
+              `The ${removed.length === 1 ? 'trainee' : `${removed.length} trainees`} you removed ${removed.length === 1 ? "isn't" : "aren't"} sent. `}
+            After sending, the list can't change. The employment officer takes it to{' '}
+            {request.companyName} and records each answer.
+          </p>
+        </div>
+      </ConfirmDialog>
 
       <ConfirmDialog
         open={asking}

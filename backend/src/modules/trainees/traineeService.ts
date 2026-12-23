@@ -1,8 +1,9 @@
-import { hash } from 'bcryptjs'
 import { parseId, parseInput } from '../../common/schemas'
+import { writeAudit } from '../../db/audit'
 import { withTransaction } from '../../db/transaction'
 import { HttpError } from '../../errors/HttpError'
 import type { AuthUser } from '../../middleware/auth'
+import { hashPassword } from '../../utils/password'
 import { traineeRepository } from './traineeRepository'
 import { createTraineeSchema, listTraineesSchema, updateEnrollmentSchema } from './traineeSchema'
 
@@ -44,7 +45,7 @@ export const traineeService = {
     const { fullName, email, temporaryPassword, cohortId, joinedAt } = input
 
     // Hash before opening the transaction to keep the connection free.
-    const passwordHash = await hash(temporaryPassword, 12)
+    const passwordHash = await hashPassword(temporaryPassword)
     return withTransaction(async (client) => {
       const cohort = await traineeRepository.findCohortForEnrollment(client, cohortId)
       if (!cohort) throw new HttpError(404, 'Cohort not found.')
@@ -80,6 +81,16 @@ export const traineeService = {
       }
 
       await traineeRepository.createEnrollment(client, userId, cohortId, joinedAt)
+      await writeAudit(
+        {
+          userId: user.id,
+          action: 'trainee.create',
+          entity: 'Users',
+          entityId: userId,
+          details: { cohortId, joinedAt, rejoined: Boolean(existing) },
+        },
+        client,
+      )
       return { userId, cohortId, status: 'Enrolled' as const }
     })
   },
@@ -91,6 +102,16 @@ export const traineeService = {
     return withTransaction(async (client) => {
       const enrollmentId = await traineeRepository.updateEnrollment(client, traineeId, status)
       if (enrollmentId === null) throw new HttpError(404, 'Active enrollment not found.')
+      await writeAudit(
+        {
+          userId: user.id,
+          action: 'trainee.enrollment',
+          entity: 'Enrollments',
+          entityId: enrollmentId,
+          details: { traineeId, status },
+        },
+        client,
+      )
       return { traineeId, enrollmentId, status }
     })
   },

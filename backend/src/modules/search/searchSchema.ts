@@ -13,20 +13,8 @@ export const searchQuerySchema = z.strictObject({
 
 export type SearchQuery = z.infer<typeof searchQuerySchema>
 
-// % and _ are wildcards in ILIKE, so "50%" must search for the text "50%"
-function escapeLike(text: string): string {
-  return text.replace(/[\\%_]/g, (char) => '\\' + char)
-}
-
-// Anywhere in the text: "bil" finds "Bilal Odeh"
-export function likePattern(text: string): string {
-  return '%' + escapeLike(text) + '%'
-}
-
-// Only at the start: "full" finds "Full stack", but "bil" doesn't find "Mobile development"
-export function prefixPattern(text: string): string {
-  return escapeLike(text) + '%'
-}
+// The same ILIKE patterns every search in the app uses
+export { likePattern, prefixPattern } from '../../utils/like'
 
 // "4", "cohort 4" or "Cohort 4" all mean cohort number 4
 export function cohortNumberIn(text: string): number | null {

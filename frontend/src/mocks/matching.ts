@@ -1,14 +1,16 @@
-// Fake answers for the AI matching module (SCRUM-34, SCRUM-35), the same requests as
+// Fake answers for the AI matching module (SCRUM-34, 35 and 36), the same requests as
 // mocks/hiringRequests.ts. Owner: Mohammad. Request 2 is Open with no list, 4 is Matching with a
 // list, 3 was Sent. Trainees not on a list can be added from the pool.
 
 import { delay, http, HttpResponse } from 'msw'
 import type {
+  AddableCohort,
   AddableTrainee,
   Match,
   MatchingList,
   MatchingRequest,
   MatchingRun,
+  SentList,
   TraineeProfile,
 } from '../pages/matching/matchingTypes'
 
@@ -83,12 +85,14 @@ function seed(): Map<number, MatchingList> {
         request: request(3, 'Tyre Tech Labs', 'Junior React developer', 3, 'Sent'),
         matches: [
           match(31, 'Aya Mustafa', { status: 'Sent', sentAt: '2026-12-13 12:00:00' }),
+          // The company already said yes to Hadi
           match(32, 'Hadi Barakat', {
             source: 'Lead',
             aiScore: null,
             aiReason: null,
-            status: 'Sent',
+            status: 'Accepted',
             sentAt: '2026-12-13 12:00:00',
+            answeredAt: '2026-12-15 10:00:00',
           }),
           // Taken off before sending: the company never saw this one
           match(33, 'Nour Awad', { status: 'Removed' }),
@@ -121,6 +125,7 @@ function addable(
   return {
     traineeId,
     fullName,
+    cohortId: 4,
     cohortNumber: 4,
     trackName: 'Full stack',
     group: 'A',
@@ -152,7 +157,9 @@ function pool(): AddableTrainee[] {
     addable(205, 'Tala Fares', ['Java', 'Spring'], {
       group: 'C',
       waitingFor: 'Cedar Soft',
+      cohortId: 3,
       cohortNumber: 3,
+      attendanceRate: null,
     }),
   ]
 }
@@ -187,6 +194,37 @@ export function sendMockList(requestId: number): void {
         ? { ...item, status: 'Sent', sentAt: '2026-12-22 10:00:00' }
         : item,
     )
+  }
+}
+
+// Another lead removes everyone while this page is open (tests only)
+export function removeAllElsewhere(requestId: number): void {
+  const list = lists.get(requestId)
+  if (list) {
+    list.matches = order(
+      list.matches.map((item) =>
+        item.status === 'Suggested' ? { ...item, status: 'Removed' } : item,
+      ),
+    )
+  }
+}
+
+// Another lead adds a trainee from the pool while this page is open (tests only)
+export function addToMockListElsewhere(requestId: number, traineeId: number): void {
+  const list = lists.get(requestId)
+  const trainee = pool().find((item) => item.traineeId === traineeId)
+  if (list && trainee) {
+    nextMatchId += 1
+    list.matches = order([
+      ...list.matches,
+      match(nextMatchId, trainee.fullName, {
+        ...trainee,
+        source: 'Lead',
+        aiScore: null,
+        aiReason: null,
+        createdAt: '2026-12-22 10:00:00',
+      }),
+    ])
   }
 }
 
@@ -291,29 +329,74 @@ export const matchingHandlers = [
     return HttpResponse.json({ data: answer })
   }),
 
-  // SCRUM-35: who can be added, best first, by name or skill
+  // SCRUM-35 and 102: who can be added, best first, by name or skill and the panel's filters
   http.get('*/api/hiring-requests/:id/trainees', ({ params, request }) => {
     const list = lists.get(Number(params.id))
     if (!list) {
       return notFound()
     }
-    const search = (new URL(request.url).searchParams.get('search') ?? '').trim().toLowerCase()
+    const query = new URL(request.url).searchParams
+    const text = (name: string) => (query.get(name) ?? '').trim().toLowerCase()
+    const search = text('search')
+    const skill = text('skill')
+    const cohortId = Number(query.get('cohortId') ?? 0)
+    const minAttendance = query.has('minAttendance') ? Number(query.get('minAttendance')) : null
+    const neverSent = query.get('neverSent') === 'true'
+    const limit = Number(query.get('limit') ?? 20)
+    if (minAttendance !== null && (minAttendance < 0 || minAttendance > 100)) {
+      return HttpResponse.json(
+        {
+          error: 'Some of the details are not right.',
+          details: [{ field: 'minAttendance', message: 'Attendance is from 0 to 100.' }],
+        },
+        { status: 400 },
+      )
+    }
+
     const onList = new Set(list.matches.map((item) => item.traineeId))
-    const found = pool()
-      .filter((trainee) => !onList.has(trainee.traineeId))
+    const matchable = pool().filter((trainee) => !onList.has(trainee.traineeId))
+    const hasSkill = (trainee: AddableTrainee, part: string) =>
+      trainee.skills.some((name) => name.toLowerCase().includes(part))
+    const found = matchable
       .filter(
         (trainee) =>
-          !search ||
-          trainee.fullName.toLowerCase().includes(search) ||
-          trainee.skills.some((skill) => skill.toLowerCase().includes(search)),
+          !search || trainee.fullName.toLowerCase().includes(search) || hasSkill(trainee, search),
       )
+      .filter((trainee) => !cohortId || trainee.cohortId === cohortId)
+      .filter((trainee) => !skill || hasSkill(trainee, skill))
+      .filter(
+        (trainee) =>
+          minAttendance === null ||
+          (trainee.attendanceRate !== null && trainee.attendanceRate >= minAttendance),
+      )
+      .filter((trainee) => !neverSent || trainee.group === 'A')
       .sort(
         (a, b) =>
           groupOrder[a.group] - groupOrder[b.group] ||
           b.jdSkills.length - a.jdSkills.length ||
           (b.attendanceRate ?? -1) - (a.attendanceRate ?? -1),
       )
-    return HttpResponse.json({ data: { trainees: found.slice(0, 20), total: found.length } })
+
+    const cohorts = new Map<number, AddableCohort>()
+    for (const trainee of matchable) {
+      const cohort = cohorts.get(trainee.cohortId) ?? {
+        cohortId: trainee.cohortId,
+        cohortNumber: trainee.cohortNumber,
+        trackName: trainee.trackName,
+        trainees: 0,
+      }
+      cohort.trainees += 1
+      cohorts.set(trainee.cohortId, cohort)
+    }
+
+    return HttpResponse.json({
+      data: {
+        trainees: found.slice(0, limit),
+        total: found.length,
+        matchable: matchable.length,
+        cohorts: [...cohorts.values()].sort((a, b) => b.cohortId - a.cohortId),
+      },
+    })
   }),
 
   http.get('*/api/hiring-requests/:id/trainees/:traineeId', ({ params }) => {
@@ -395,5 +478,61 @@ export const matchingHandlers = [
       list.matches.map((item) => (item.matchId === matchId ? { ...item, status } : item)),
     )
     return HttpResponse.json({ data: list })
+  }),
+
+  // SCRUM-36: every Suggested trainee becomes Sent, and the request too
+  http.post('*/api/hiring-requests/:id/matching/send', async ({ params, request }) => {
+    const list = lists.get(Number(params.id))
+    const body = (await request.json()) as { traineeIds?: unknown }
+    const confirmed = body.traineeIds
+    if (
+      !Array.isArray(confirmed) ||
+      confirmed.length === 0 ||
+      !confirmed.every((id) => Number.isInteger(id) && id > 0) ||
+      new Set(confirmed).size !== confirmed.length
+    ) {
+      return HttpResponse.json(
+        {
+          error: 'Validation failed.',
+          details: [{ field: 'traineeIds', message: 'Send the list of trainees you confirmed.' }],
+        },
+        { status: 400 },
+      )
+    }
+    if (!list) {
+      return notFound()
+    }
+    if (list.request.status === 'Sent') {
+      return HttpResponse.json({ error: 'This list was already sent.' }, { status: 409 })
+    }
+    if (!editable(list)) {
+      return HttpResponse.json(
+        {
+          error: `This request is ${list.request.status.toLowerCase()}, so its list can't be sent.`,
+        },
+        { status: 409 },
+      )
+    }
+    const now = list.matches
+      .filter((item) => item.status === 'Suggested')
+      .map((item) => item.traineeId)
+    const sent = now.length
+    // Like the server: only the exact list the dialog showed is sent (nobody left counts too)
+    const same =
+      now.length === confirmed.length && now.every((id) => (confirmed as number[]).includes(id))
+    if (!same) {
+      return HttpResponse.json(
+        { error: 'The list changed since you opened it. Check the names and send again.' },
+        { status: 409 },
+      )
+    }
+    list.request = { ...list.request, status: 'Sent' }
+    list.matches = list.matches.map((item) =>
+      item.status === 'Suggested'
+        ? { ...item, status: 'Sent', sentAt: '2026-12-22 14:30:00' }
+        : item,
+    )
+    const answer: SentList = { ...list, sent }
+    return HttpResponse.json({ data: answer })
   }),
 ]

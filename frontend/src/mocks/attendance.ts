@@ -1,6 +1,8 @@
 // Attendance module: an in-memory class for the trainer demo.
 import { http, HttpResponse } from 'msw'
 import type { Day, Entry } from '../pages/attendance/attendance'
+import { signedInUser } from './auth'
+import { excelFile } from './excelFile'
 
 const names = ['Mohammad Kassem', 'Lina Saleh', 'Jeneen Abou Laila', 'Nour Ahmad']
 function today() {
@@ -32,6 +34,15 @@ async function save(request: Request) {
   return HttpResponse.json({ data: day }, { status: creating ? 201 : 200 })
 }
 export const attendanceHandlers = [
+  // SCRUM-38: the register as an Excel file; like the page, only staff who can read it
+  http.get('*/api/cohorts/:id/register/export', ({ params, request }) => {
+    const role = signedInUser()?.role
+    if (role !== 'Director' && role !== 'Admin' && role !== 'Trainer') {
+      return HttpResponse.json({ error: "You don't have access to this." }, { status: 403 })
+    }
+    const month = new URL(request.url).searchParams.get('month')
+    return excelFile(`Cohort-${String(params.id)}-attendance-${month}.xlsx`)
+  }),
   http.get('*/api/cohorts/:id/register', ({ params, request }) => {
     const month = new URL(request.url).searchParams.get('month')
     if (params.id !== '4' || month !== '2026-12')

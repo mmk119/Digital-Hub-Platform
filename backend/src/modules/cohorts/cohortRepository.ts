@@ -3,6 +3,7 @@
 
 import type { PoolClient } from 'pg'
 import { pool } from '../../db/database'
+import { likePattern } from '../../utils/like'
 import type {
   AssignStaffInput,
   CohortInput,
@@ -96,9 +97,9 @@ export const cohortRepository = {
   async findTracks(query: ListTracksQuery): Promise<Track[]> {
     const result = await pool.query<Track>(
       `SELECT ${trackColumns} FROM Tracks
-       WHERE ($1::text IS NULL OR TrackName ILIKE '%' || $1 || '%')
+       WHERE ($1::text IS NULL OR TrackName ILIKE $1)
        ORDER BY TrackID`,
-      [query.search ?? null],
+      [query.search ? likePattern(query.search) : null],
     )
     return result.rows
   },

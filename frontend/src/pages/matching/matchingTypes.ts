@@ -58,6 +58,7 @@ export interface MatchingList {
 export interface AddableTrainee {
   traineeId: number
   fullName: string
+  cohortId: number
   cohortNumber: number | null
   trackName: string | null
   group: PriorityGroup
@@ -68,11 +69,68 @@ export interface AddableTrainee {
   jdSkills: string[]
 }
 
+// A cohort the All trainees panel can filter by, with how many of its trainees can be added
+export interface AddableCohort {
+  cohortId: number
+  cohortNumber: number | null
+  trackName: string | null
+  trainees: number
+}
+
 export interface AddableList {
-  // Best first, at most 20
+  // Best first, at most the limit asked for (20 when none)
   trainees: AddableTrainee[]
-  // How many match the search in all
+  // How many pass the search and filters in all
   total: number
+  // How many could be added before any filter
+  matchable: number
+  // Where those come from, newest first; filters don't change it, so the choices stay put
+  cohorts: AddableCohort[]
+}
+
+// The filters of the All trainees panel (SCRUM-102)
+export interface TraineeFilters {
+  search: string
+  cohortId: string
+  skill: string
+  goodAttendance: boolean
+  neverSent: boolean
+}
+
+export const NO_FILTERS: TraineeFilters = {
+  search: '',
+  cohortId: '',
+  skill: '',
+  goodAttendance: false,
+  neverSent: false,
+}
+
+export function hasFilters(filters: TraineeFilters): boolean {
+  return (
+    filters.search.trim() !== '' ||
+    filters.cohortId !== '' ||
+    filters.skill.trim() !== '' ||
+    filters.goodAttendance ||
+    filters.neverSent
+  )
+}
+
+// The query the API takes; blank filters are left out by the client
+export function filterQuery(filters: TraineeFilters, limit: number) {
+  return {
+    search: filters.search.trim(),
+    cohortId: filters.cohortId,
+    skill: filters.skill.trim(),
+    minAttendance: filters.goodAttendance ? ATTENDANCE_MINIMUM : undefined,
+    neverSent: filters.neverSent ? 'true' : undefined,
+    limit,
+  }
+}
+
+// "Cohort 4, Full stack (14)"
+export function cohortLabel(cohort: AddableCohort): string {
+  const name = `Cohort ${cohort.cohortNumber ?? '?'}${cohort.trackName ? `, ${cohort.trackName}` : ''}`
+  return `${name} (${cohort.trainees})`
 }
 
 // One trainee's profile and CV, for the panel next to the list
@@ -91,6 +149,11 @@ export interface TraineeProfile {
   trackName: string | null
   skills: string[]
   jdSkills: string[]
+}
+
+// POST /hiring-requests/:id/matching/send: the sent list and how many went
+export interface SentList extends MatchingList {
+  sent: number
 }
 
 export interface MatchingRun extends MatchingList {
@@ -137,6 +200,23 @@ export function selectionNote(
     text: `${spare} ${spare === 1 ? 'backup' : 'backups'} in case one isn't accepted.`,
     tone: 'info',
   }
+}
+
+// "2 trainees", "1 trainee"
+export function trainees(count: number): string {
+  return `${count} ${count === 1 ? 'trainee' : 'trainees'}`
+}
+
+// What the send dialog says about the number sent against the places the company has
+export function sendNote(sending: number, needed: number): string {
+  if (sending < needed) {
+    return `The company asked for ${needed}. You're sending ${sending}.`
+  }
+  if (sending === needed) {
+    return needed === 1 ? 'One trainee for the one place.' : `One for each of the ${needed} places.`
+  }
+  const spare = sending - needed
+  return `${needed} ${needed === 1 ? 'place' : 'places'}, so ${spare} ${spare === 1 ? 'is a backup' : 'are backups'}. The company picks.`
 }
 
 // The first line under a trainee's name: why they are where they are in the list

@@ -7,7 +7,7 @@ import { HttpError } from '../../errors/HttpError'
 import type { AuthUser } from '../../middleware/auth'
 import { readPdfText } from '../../utils/pdfText'
 import { deleteStoredFile, requirePdf, savePdf } from '../../utils/upload'
-import { profileRepository as repo } from './profileRepository'
+import { type CvScope, profileRepository as repo } from './profileRepository'
 import { profileSchema } from './profileSchema'
 
 const warning = "We couldn't read the text in this CV. Upload a PDF made from Word or Google Docs."
@@ -19,9 +19,22 @@ async function get(id: number, client?: PoolClient) {
   return { ...data, warning: unreadable ? warning : null }
 }
 
-function trainerFilter(user: AuthUser, id: number) {
-  if (user.role === 'Trainee' && user.id !== id) throw new HttpError(404, 'CV not found.')
-  return user.role === 'Trainer' ? user.id : null
+// Who may reach a trainee's CV. Anyone else gets 404, the same as a trainee who doesn't exist.
+function cvScope(user: AuthUser, id: number): CvScope {
+  switch (user.role) {
+    case 'Director':
+    case 'Admin':
+      return { trainerId: null, sentOnly: false }
+    // Only trainees of a cohort the trainer teaches
+    case 'Trainer':
+      return { trainerId: user.id, sentOnly: false }
+    // Only trainees already sent to a company, like the matched and working columns of the board
+    case 'EmploymentOfficer':
+      return { trainerId: null, sentOnly: true }
+    case 'Trainee':
+      if (user.id === id) return { trainerId: null, sentOnly: false }
+  }
+  throw new HttpError(404, 'CV not found.')
 }
 
 async function remove(path: string | null) {
@@ -41,15 +54,15 @@ export const profileService = {
   },
 
   async upload(user: AuthUser, id: number, file?: Express.Multer.File) {
-    const trainer = trainerFilter(user, id)
+    const scope = cvScope(user, id)
     const pdf = requirePdf(file)
-    if (!(await repo.findCvPath(id, trainer))) throw new HttpError(404, 'Trainee not found.')
+    if (!(await repo.findCvPath(id, scope))) throw new HttpError(404, 'Trainee not found.')
     const text = await readPdfText(pdf.buffer)
     const path = await savePdf(pdf, 'cvs')
     let previous: string | null
     try {
       previous = await withTransaction(async (client) => {
-        const current = await repo.findCvPath(id, trainer, client)
+        const current = await repo.findCvPath(id, scope, client)
         if (!current) throw new HttpError(404, 'Trainee not found.')
         await repo.replace(client, id, path, text)
         return current.path
@@ -64,7 +77,7 @@ export const profileService = {
   },
 
   async download(user: AuthUser, id: number) {
-    const row = await repo.findCvPath(id, trainerFilter(user, id))
+    const row = await repo.findCvPath(id, cvScope(user, id))
     if (!row?.path || !/^cvs\/[^/\\]+\.pdf$/i.test(row.path))
       throw new HttpError(404, 'CV not found.')
     return row.path

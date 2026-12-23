@@ -1,4 +1,5 @@
 import { pool } from '../../db/database'
+import { escapeLike, likePattern } from '../../utils/like'
 import type {
   CompanyBody,
   CompanyQuery,
@@ -106,13 +107,13 @@ export async function findCompanies(query: CompanyQuery): Promise<CompanyListIte
     LEFT JOIN Placements p
       ON p.MatchID = m.MatchID
     WHERE
-      ($1::text IS NULL OR c.CompanyName ILIKE '%' || $1 || '%')
+      ($1::text IS NULL OR c.CompanyName ILIKE $1)
       AND
       ($2::text IS NULL OR c.Field ILIKE $2)
     GROUP BY c.CompanyID
     ORDER BY c.CompanyName ASC
     `,
-    [query.search ?? null, query.field ?? null],
+    [query.search ? likePattern(query.search) : null, query.field ? escapeLike(query.field) : null],
   )
 
   return result.rows

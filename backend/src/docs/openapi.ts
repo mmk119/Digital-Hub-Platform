@@ -6,6 +6,8 @@ import { authPaths, authSchemas, authSecuritySchemes } from './authDocs'
 import { securitySchemes, sharedParameters, sharedResponses, sharedSchemas } from './components'
 import { cohortPaths, cohortSchemas, trackPaths, trackSchemas } from './cohortDocs'
 import { companyPaths, companySchemas } from './companyDocs'
+import { exportPaths } from './exportDocs'
+import { overviewPaths, overviewSchemas } from './overviewDocs'
 import { matchingPaths, matchingSchemas } from './matchingDocs'
 import { profilePaths } from './profileDocs'
 import { staffPaths, staffSchemas } from './staffDocs'
@@ -43,6 +45,8 @@ export const openApiDocument = {
     },
     { name: 'Placements', description: 'Placement overview and outcome management' },
     { name: 'Search', description: 'The top bar search, scoped to what each role can open' },
+    { name: 'Exports', description: 'The register and the placement overview as Excel files' },
+    { name: 'Overview', description: 'The first page of the director and the admin' },
   ],
   // Either the sign in cookie or, in development, the dev header
   security: [{ cookieAuth: [] }, { devUser: [] }],
@@ -79,6 +83,8 @@ export const openApiDocument = {
     ...matchingPaths,
     ...placementPaths,
     ...searchPaths,
+    ...exportPaths,
+    ...overviewPaths,
   },
   components: {
     securitySchemes: { ...authSecuritySchemes, ...securitySchemes },
@@ -92,6 +98,7 @@ export const openApiDocument = {
       ...matchingSchemas,
       ...placementSchemas,
       ...searchSchemas,
+      ...overviewSchemas,
     },
     parameters: sharedParameters,
     responses: sharedResponses,

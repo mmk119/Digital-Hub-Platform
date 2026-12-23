@@ -9,6 +9,7 @@ import type {
   WorkingTrainee,
 } from '../pages/placements/types'
 import { signedInUser } from './auth'
+import { excelFile } from './excelFile'
 
 function trainee(traineeId: number, traineeName: string, cohortNumber: number): PlacementTrainee {
   return {
@@ -170,6 +171,21 @@ export const placementHandlers = [
     }
 
     return HttpResponse.json({ data })
+  }),
+
+  // SCRUM-38: the same board as an Excel file, named after its filters
+  http.get('*/api/placements/overview/export', ({ request }) => {
+    const refused = accessError()
+
+    if (refused) return refused
+
+    const params = new URL(request.url).searchParams
+    const parts = ['Placements']
+    if (params.get('cohortId')) parts.push(`Cohort-${params.get('cohortId')}`)
+    if (params.get('trackId')) parts.push(`Track-${params.get('trackId')}`)
+    parts.push('2026-12-23')
+
+    return excelFile(`${parts.join('-')}.xlsx`)
   }),
 
   http.put('*/api/placements/:id', async ({ params, request }) => {

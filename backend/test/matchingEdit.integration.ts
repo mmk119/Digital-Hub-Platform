@@ -206,25 +206,30 @@ test('A bad status or match id gives 400, an unknown match 404', async () => {
 })
 
 test('A trainee already sent to the company is locked', async () => {
-  // A sent row on our open request, as if one trainee was sent earlier
+  // A sent row on our open request, as if one trainee was sent earlier. Removed again at the end:
+  // the placement tests count seed trainees at the same time, and a Sent row moves them.
   const { rows } = await pool.query<{ id: number }>(
     `INSERT INTO Matches (HiringRequestID, TraineeID, Source, AddedBy, Status, SentAt)
      VALUES ($1, 15, 'Lead', 3, 'Sent', CURRENT_TIMESTAMP) RETURNING MatchID AS id`,
     [requestId],
   )
 
-  const { status, body } = await change(rows[0].id, 'Removed')
-  assert.equal(status, 409)
-  assert.equal(
-    body.error,
-    'This trainee was already sent to the company, so they stay on the list.',
-  )
+  try {
+    const { status, body } = await change(rows[0].id, 'Removed')
+    assert.equal(status, 409)
+    assert.equal(
+      body.error,
+      'This trainee was already sent to the company, so they stay on the list.',
+    )
 
-  const still = await pool.query<{ status: string }>(
-    'SELECT Status FROM Matches WHERE MatchID = $1',
-    [rows[0].id],
-  )
-  assert.equal(still.rows[0].status, 'Sent')
+    const still = await pool.query<{ status: string }>(
+      'SELECT Status FROM Matches WHERE MatchID = $1',
+      [rows[0].id],
+    )
+    assert.equal(still.rows[0].status, 'Sent')
+  } finally {
+    await pool.query('DELETE FROM Matches WHERE MatchID = $1', [rows[0].id])
+  }
 })
 
 test('Once the list is sent, nobody can be added or removed', async () => {
@@ -252,8 +257,8 @@ test('The add search lists matchable trainees who are not on this request, best 
   assert.ok(total >= trainees.length)
 
   const ids = trainees.map((trainee: { traineeId: number }) => trainee.traineeId)
-  // On this request already (added, raced, sent), had an internship, or dropped
-  for (const hidden of [10, 11, 15, PLACED, 37, 39, 44, 45, DROPPED]) {
+  // On this request already (added, raced), had an internship, or dropped
+  for (const hidden of [10, 11, PLACED, 37, 39, 44, 45, DROPPED]) {
     assert.equal(ids.includes(hidden), false, `trainee ${hidden} should not be listed`)
   }
 

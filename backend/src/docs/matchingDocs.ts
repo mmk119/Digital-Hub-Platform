@@ -1,5 +1,5 @@
 // Swagger docs for the matching module: run AI matching and read the ranked list (SCRUM-34),
-// then edit the list and read each trainee's CV (SCRUM-35).
+// then edit the list and read each trainee's CV (SCRUM-35), and send it (SCRUM-36).
 
 const groups = ['A', 'B', 'C']
 const matchStatuses = ['Suggested', 'Removed', 'Sent', 'Accepted', 'NotAccepted']
@@ -18,6 +18,11 @@ const errors = {
   401: { $ref: '#/components/responses/Unauthorized' },
   403: { $ref: '#/components/responses/Forbidden' },
   404: { $ref: '#/components/responses/NotFound' },
+}
+
+// One optional query parameter
+function query(name: string, schema: Record<string, unknown>, description: string) {
+  return { name, in: 'query', required: false, schema, description }
 }
 
 const skillsLists = {
@@ -98,6 +103,7 @@ export const matchingSchemas = {
     properties: {
       traineeId: { type: 'integer', example: 12 },
       fullName: { type: 'string', example: 'Jeneen Abou Laila' },
+      cohortId: { type: 'integer', example: 4 },
       cohortNumber: { type: 'integer', nullable: true, example: 4 },
       trackName: { type: 'string', nullable: true, example: 'Full stack' },
       group: { type: 'string', enum: groups, example: 'A' },
@@ -291,20 +297,35 @@ export const matchingPaths = {
   '/hiring-requests/{id}/trainees': {
     get: {
       tags: ['AI matching'],
-      summary: 'Trainees the lead can add to this list (director and lead trainer)',
+      summary: 'Trainees the lead can add to this list, with filters (director and lead trainer)',
       description:
         'Active trainees in training or graduated, who never had an internship and are not on this ' +
         'request in any way, ranked like the AI picks them: never sent first, then the JD skills, ' +
-        'attendance and grades. At most 20; total says how many match.',
+        'attendance and grades. The add box (SCRUM-35) gets the first 20; the All trainees panel ' +
+        '(SCRUM-102) asks for everyone with limit and filters. Every filter is optional, and a blank ' +
+        'one is no filter. Text is matched as typed, any case, anywhere (% and _ are just text). ' +
+        'total counts the trainees that pass the filters, matchable counts everyone before them, ' +
+        'and cohorts lists where those come from, so the cohort choices never shrink.',
       parameters: [
         requestIdParameter,
-        {
-          name: 'search',
-          in: 'query',
-          required: false,
-          schema: { type: 'string', maxLength: 100 },
-          description: 'Part of a name or a skill, ex: react',
-        },
+        query('search', { type: 'string', maxLength: 100 }, 'Part of a name or a skill, ex: react'),
+        query('cohortId', { type: 'integer', minimum: 1 }, 'Only this cohort'),
+        query('skill', { type: 'string', maxLength: 50 }, 'Part of a skill, ex: react'),
+        query(
+          'minAttendance',
+          { type: 'integer', minimum: 0, maximum: 100 },
+          'Only trainees with at least this attendance rate. Those with no days yet are left out.',
+        ),
+        query(
+          'neverSent',
+          { type: 'string', enum: ['true', 'false'] },
+          'true: only trainees never sent to a company. false: no filter.',
+        ),
+        query(
+          'limit',
+          { type: 'integer', minimum: 1, maximum: 200, default: 20 },
+          'How many come back',
+        ),
       ],
       responses: {
         200: {
@@ -313,7 +334,20 @@ export const matchingPaths = {
             type: 'object',
             properties: {
               trainees: { type: 'array', items: { $ref: '#/components/schemas/AddableTrainee' } },
-              total: { type: 'integer', example: 31 },
+              total: { type: 'integer', example: 12 },
+              matchable: { type: 'integer', example: 31 },
+              cohorts: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    cohortId: { type: 'integer', example: 4 },
+                    cohortNumber: { type: 'integer', nullable: true, example: 4 },
+                    trackName: { type: 'string', nullable: true, example: 'Full stack' },
+                    trainees: { type: 'integer', example: 14 },
+                  },
+                },
+              },
             },
           }),
         },
@@ -350,6 +384,71 @@ export const matchingPaths = {
           content: { 'application/pdf': { schema: { type: 'string', format: 'binary' } } },
         },
         ...errors,
+      },
+    },
+  },
+  '/hiring-requests/{id}/matching/send': {
+    post: {
+      tags: ['AI matching'],
+      summary: 'Send the final list to the employment officer (director and lead trainer)',
+      description:
+        'The lead sends the trainees they confirmed in the dialog. In one transaction every ' +
+        'Suggested trainee becomes Sent (SentAt = now) and the request becomes Sent; the ' +
+        'employment officer then takes the list to the company and records each answer. ' +
+        'traineeIds must be exactly the Suggested trainees at that moment, in any order: if ' +
+        'someone added, removed or swapped a trainee after the dialog opened, nothing is sent ' +
+        '(409) and the lead checks the list again. The trainees and their enrollments are locked ' +
+        "while sending, so a placement, a closed account or a drop can't slip in between. " +
+        'Removed trainees are never sent.',
+      parameters: [requestIdParameter],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              required: ['traineeIds'],
+              additionalProperties: false,
+              properties: {
+                traineeIds: {
+                  type: 'array',
+                  minItems: 1,
+                  uniqueItems: true,
+                  items: { type: 'integer', minimum: 1 },
+                  example: [16, 17, 18],
+                  description:
+                    'The trainees shown in the confirm dialog: whole number ids, each once.',
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        200: {
+          description: 'The sent list, read only from now on, and how many were sent',
+          ...listResponse({
+            allOf: [
+              { $ref: '#/components/schemas/MatchingList' },
+              { type: 'object', properties: { sent: { type: 'integer', example: 3 } } },
+            ],
+          }),
+        },
+        400: {
+          description:
+            'A bad traineeIds: missing, empty, not whole numbers, or a trainee twice. There is no ' +
+            'upper limit, as the BRD sets none on matches per request.',
+        },
+        401: { $ref: '#/components/responses/Unauthorized' },
+        403: { $ref: '#/components/responses/Forbidden' },
+        404: { $ref: '#/components/responses/NotFound' },
+        409: {
+          description:
+            '"The list changed since you opened it. Check the names and send again." (also when ' +
+            'everyone was removed or nobody is Suggested any more), "This list ' +
+            'was already sent.", the request is closed or cancelled, or a trainee on the list ' +
+            "can't be matched any more. Nothing is sent.",
+        },
       },
     },
   },

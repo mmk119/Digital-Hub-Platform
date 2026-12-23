@@ -45,6 +45,7 @@ export interface MatchRow {
 export interface AddableRow {
   traineeId: number
   fullName: string
+  cohortId: number
   cohortNumber: number | null
   trackName: string | null
   group: PriorityGroup
@@ -245,13 +246,14 @@ export const matchingRepository = {
     )
     return result.rows
   },
-  // Matchable trainees who are not on this request in any way. pattern is an ILIKE pattern on the
-  // name or the skills, or null for everyone. The service ranks them and keeps the first ones.
-  async findAddable(requestId: number, pattern: string | null): Promise<AddableRow[]> {
+  // Every matchable trainee who is not on this request in any way. The service filters (search,
+  // cohort, skill, attendance, never sent) and ranks them: the list is small (one academy), and the
+  // cohort choices of the panel need the whole list, not only the filtered one.
+  async findAddable(requestId: number): Promise<AddableRow[]> {
     const result = await pool.query<AddableRow>(
       `SELECT u.UserID AS "traineeId", u.FullName AS "fullName",
-              c.CohortNumber AS "cohortNumber", t.TrackName AS "trackName",
-              tp.Skills AS "skillsText",
+              c.CohortID AS "cohortId", c.CohortNumber AS "cohortNumber",
+              t.TrackName AS "trackName", tp.Skills AS "skillsText",
               ${traineeFacts}
        FROM Users u
        JOIN (${latestEnrollment}) l ON l.TraineeID = u.UserID
@@ -263,9 +265,8 @@ export const matchingRepository = {
          AND NOT EXISTS (
            SELECT 1 FROM Matches here
            WHERE here.HiringRequestID = $1 AND here.TraineeID = u.UserID
-         )
-         AND ($2::text IS NULL OR u.FullName ILIKE $2 OR tp.Skills ILIKE $2)`,
-      [requestId, pattern],
+         )`,
+      [requestId],
     )
     return result.rows
   },
@@ -382,5 +383,64 @@ export const matchingRepository = {
       [traineeId],
     )
     return result.rows[0] ?? null
+  },
+
+  // SCRUM-36: the Suggested trainees of this request, their Users rows locked FOR SHARE (in id
+  // order, so two sends never wait on each other in a circle). A placement locks the same row
+  // FOR UPDATE and turning an account off updates it, so neither can change them until we commit.
+  async lockSuggestedTrainees(requestId: number, client: PoolClient): Promise<number[]> {
+    const result = await client.query<{ traineeId: number }>(
+      `SELECT u.UserID AS "traineeId"
+       FROM Users u
+       JOIN Matches m ON m.TraineeID = u.UserID
+       WHERE m.HiringRequestID = $1 AND m.Status = 'Suggested'
+       ORDER BY u.UserID
+       FOR SHARE OF u`,
+      [requestId],
+    )
+    return result.rows.map((row) => row.traineeId)
+  },
+
+  // Their enrollments too, so nobody drops or ends them while the list is being sent
+  async lockEnrollments(traineeIds: number[], client: PoolClient): Promise<void> {
+    await client.query(
+      `SELECT EnrollmentID FROM Enrollments
+       WHERE TraineeID = ANY($1::int[])
+       ORDER BY EnrollmentID
+       FOR SHARE`,
+      [traineeIds],
+    )
+  },
+
+  // SCRUM-36: Suggested trainees who can't be matched any more (an internship since, or they
+  // left), so the list is never sent with them. Names only, for the message.
+  async findStaleSuggestions(requestId: number, client: PoolClient): Promise<string[]> {
+    const result = await client.query<{ fullName: string }>(
+      `SELECT u.FullName AS "fullName"
+       FROM Matches m
+       JOIN Users u ON u.UserID = m.TraineeID
+       LEFT JOIN (${latestEnrollment}) l ON l.TraineeID = u.UserID
+       WHERE m.HiringRequestID = $1 AND m.Status = 'Suggested'
+         AND NOT COALESCE((${matchable}), false)
+       ORDER BY u.FullName`,
+      [requestId],
+    )
+    return result.rows.map((row) => row.fullName)
+  },
+
+  // Every Suggested trainee becomes Sent now; Removed ones stay with the lead. How many were sent.
+  async sendSuggestions(requestId: number, client: PoolClient): Promise<number> {
+    const result = await client.query(
+      `UPDATE Matches SET Status = 'Sent', SentAt = CURRENT_TIMESTAMP
+       WHERE HiringRequestID = $1 AND Status = 'Suggested'`,
+      [requestId],
+    )
+    return result.rowCount ?? 0
+  },
+
+  async markSent(requestId: number, client: PoolClient): Promise<void> {
+    await client.query(`UPDATE HiringRequests SET Status = 'Sent' WHERE HiringRequestID = $1`, [
+      requestId,
+    ])
   },
 }

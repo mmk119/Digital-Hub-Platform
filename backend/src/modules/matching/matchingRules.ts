@@ -232,3 +232,51 @@ export function topSuggestions(
     .sort((a, b) => compareRows(asRow(a), asRow(b)) || a.traineeId - b.traineeId)
     .slice(0, developersNeeded + EXTRA_SUGGESTIONS)
 }
+
+// The same trainees, in any order: what the lead confirmed against what is Suggested now
+export function sameIds(a: number[], b: number[]): boolean {
+  if (a.length !== b.length) return false
+  const left = [...a].sort((x, y) => x - y)
+  const right = [...b].sort((x, y) => x - y)
+  return left.every((id, index) => id === right[index])
+}
+
+// SCRUM-102: the filters of the "All trainees" panel, on one trainee
+export interface AddableFilters {
+  search?: string
+  cohortId?: number
+  skill?: string
+  minAttendance?: number
+  neverSent?: boolean
+}
+
+export interface FilterFacts {
+  fullName: string
+  cohortId: number
+  skills: string | null
+  attendanceRate: number | null
+  group: PriorityGroup
+}
+
+// Text is matched as typed, any case, anywhere in the name or the skills (% and _ are just text)
+export function passesFilters(trainee: FilterFacts, filters: AddableFilters): boolean {
+  const has = (text: string | null, part: string) =>
+    (text ?? '').toLowerCase().includes(part.toLowerCase())
+
+  if (
+    filters.search &&
+    !has(trainee.fullName, filters.search) &&
+    !has(trainee.skills, filters.search)
+  ) {
+    return false
+  }
+  if (filters.cohortId !== undefined && trainee.cohortId !== filters.cohortId) return false
+  if (filters.skill && !has(trainee.skills, filters.skill)) return false
+  if (filters.minAttendance !== undefined) {
+    // No days yet means we can't say they reach the minimum
+    if (trainee.attendanceRate === null || trainee.attendanceRate < filters.minAttendance)
+      return false
+  }
+  if (filters.neverSent && trainee.group !== 'A') return false
+  return true
+}
