@@ -3,6 +3,7 @@ import { api, ApiError, errorMessage } from '../../api/client'
 import { Button } from '../../components/Button'
 import { SidePanel } from '../../components/SidePanel'
 import { StatusPill } from '../../components/StatusPill'
+import { formatDateRange, formatSentTime } from './absenceDates'
 import type { AbsenceRequest, AbsenceDecision } from './absenceTypes'
 
 interface Props {
@@ -37,11 +38,6 @@ export default function AbsenceDetailsPanel({ request, onClose, onReviewed }: Pr
     }
   }
 
-  const dates =
-    request.startDate === request.endDate
-      ? request.startDate
-      : `${request.startDate} to ${request.endDate}`
-
   return (
     <SidePanel
       open={true}
@@ -56,31 +52,26 @@ export default function AbsenceDetailsPanel({ request, onClose, onReviewed }: Pr
       <div className="space-y-5">
         <StatusPill status={request.status} />
 
-        <dl className="grid grid-cols-[90px_1fr] gap-4 text-sm">
+        <dl className="grid grid-cols-[90px_minmax(0,1fr)] gap-4 text-sm">
           <dt className="text-muted">Cohort</dt>
-          <dd>{request.cohortNumber !== null ? `Cohort ${request.cohortNumber}` : '—'}</dd>
+          <dd>{request.cohortNumber !== null ? `Cohort ${request.cohortNumber}` : 'No cohort'}</dd>
 
           <dt className="text-muted">Dates</dt>
-          <dd>{dates}</dd>
+          <dd>{formatDateRange(request.startDate, request.endDate)}</dd>
 
           <dt className="text-muted">Reason</dt>
           <dd className="min-w-0 wrap-anywhere whitespace-pre-wrap">{request.reason}</dd>
 
           <dt className="text-muted">Sent</dt>
-          <dd>
-            {new Date(request.createdAt).toLocaleString('en-US', {
-              timeZone: 'Asia/Beirut',
-              dateStyle: 'medium',
-              timeStyle: 'short',
-            })}
-          </dd>
+          <dd>{formatSentTime(request.createdAt)}</dd>
+
+          {request.status !== 'Pending' && request.reviewedByName && (
+            <>
+              <dt className="text-muted">Reviewed by</dt>
+              <dd className="min-w-0 wrap-anywhere">{request.reviewedByName}</dd>
+            </>
+          )}
         </dl>
-        {request.status !== 'Pending' && request.reviewedByName && (
-          <>
-            <dt className="text-muted">Reviewed by</dt>
-            <dd>{request.reviewedByName}</dd>
-          </>
-        )}
 
         {error && (
           <p role="alert" className="text-sm text-danger">

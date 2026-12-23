@@ -1,9 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import { api } from '../../api/client'
+import { api, ApiError } from '../../api/client'
 import { AuthContext } from '../../auth/AuthContext'
 import AbsenceRequestsPage from './AbsenceRequestsPage'
 import type { AbsenceRequest } from './absenceTypes'
+import { formatSentTime } from './absenceDates'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -22,7 +23,7 @@ const pending: AbsenceRequest = {
   reviewedBy: null,
   reviewedByName: null,
   reviewedAt: null,
-  createdAt: '2026-12-21T10:00:00Z',
+  createdAt: '2026-12-21 08:05:00',
 }
 
 const approved: AbsenceRequest = {
@@ -49,7 +50,10 @@ const rejected: AbsenceRequest = {
   reviewedAt: '2026-12-22T11:00:00Z',
 }
 
-function openPage(requests: AbsenceRequest[] = [pending, approved, rejected]) {
+function openPage(
+  requests: AbsenceRequest[] = [pending, approved, rejected],
+  loadError?: ApiError,
+) {
   const user = {
     userId: 3,
     fullName: 'Rim Al Mahmoud',
@@ -62,6 +66,10 @@ function openPage(requests: AbsenceRequest[] = [pending, approved, rejected]) {
     data: requests,
   })
 
+  if (loadError) {
+    get.mockRejectedValueOnce(loadError)
+  }
+
   render(
     <AuthContext.Provider value={{ user, signIn: vi.fn(), signOut: vi.fn() }}>
       <AbsenceRequestsPage />
@@ -71,54 +79,69 @@ function openPage(requests: AbsenceRequest[] = [pending, approved, rejected]) {
   return get
 }
 
+// The shared Table renders desktop rows and phone cards.
+async function openRequest(name: string) {
+  const table = await screen.findByRole('table', {
+    name: 'Absence requests',
+  })
+
+  fireEvent.click(within(table).getByRole('button', { name }))
+
+  return screen.findByRole('dialog')
+}
+
 test('shows pending requests and status counts', async () => {
   openPage()
 
-  expect(await screen.findByText('Jeneen Abou Laila')).toBeTruthy()
+  const table = await screen.findByRole('table', {
+    name: 'Absence requests',
+  })
+
+  expect(within(table).getByText('Jeneen Abou Laila')).toBeTruthy()
   expect(screen.getByText('Pending (1)')).toBeTruthy()
   expect(screen.getByText('Approved (1)')).toBeTruthy()
   expect(screen.getByText('Rejected (1)')).toBeTruthy()
-
   expect(screen.queryByText('Sara Mansour')).toBeNull()
 })
 
 test('switches between approved and rejected requests', async () => {
   openPage()
 
-  await screen.findByText('Jeneen Abou Laila')
+  await screen.findByText('Approved (1)')
 
   fireEvent.click(screen.getByText('Approved (1)'))
 
-  expect(screen.getByText('Sara Mansour')).toBeTruthy()
+  expect(screen.getAllByText('Sara Mansour').length).toBeGreaterThan(0)
 
   fireEvent.click(screen.getByText('Rejected (1)'))
 
-  expect(screen.getByText('Lina Haddad')).toBeTruthy()
+  expect(screen.getAllByText('Lina Haddad').length).toBeGreaterThan(0)
   expect(screen.queryByText('Sara Mansour')).toBeNull()
 })
 
 test('filters requests by trainee name', async () => {
   openPage()
 
-  await screen.findByText('Jeneen Abou Laila')
+  await screen.findByText('Pending (1)')
 
   fireEvent.change(screen.getByLabelText('Search'), {
     target: { value: 'unknown' },
   })
 
   expect(screen.getByText('No absence requests found.')).toBeTruthy()
+  expect(screen.getByText('Try another status or filter.')).toBeTruthy()
 
   fireEvent.change(screen.getByLabelText('Search'), {
     target: { value: 'jeneen' },
   })
 
-  expect(screen.getByText('Jeneen Abou Laila')).toBeTruthy()
+  expect(screen.getAllByText('Jeneen Abou Laila').length).toBeGreaterThan(0)
 })
 
 test('filters requests by cohort', async () => {
   openPage()
 
-  await screen.findByText('Jeneen Abou Laila')
+  await screen.findByText('Pending (1)')
 
   fireEvent.change(screen.getByRole('combobox'), {
     target: { value: '5' },
@@ -132,25 +155,22 @@ test('filters requests by cohort', async () => {
 test('opens a pending request and shows review actions', async () => {
   openPage()
 
-  fireEvent.click(await screen.findByText('Jeneen Abou Laila'))
+  const panel = await openRequest('Jeneen Abou Laila')
 
-  expect(screen.getByRole('dialog')).toBeTruthy()
-  expect(screen.getByText('Approve request')).toBeTruthy()
-  expect(screen.getByText('Reject request')).toBeTruthy()
-  expect(screen.queryByText('Reviewed by')).toBeNull()
+  expect(within(panel).getByText('Approve request')).toBeTruthy()
+  expect(within(panel).getByText('Reject request')).toBeTruthy()
+  expect(within(panel).queryByText('Reviewed by')).toBeNull()
 })
 
 test('does not show review actions for approved requests', async () => {
   openPage()
 
-  await screen.findByText('Jeneen Abou Laila')
+  fireEvent.click(await screen.findByText('Approved (1)'))
 
-  fireEvent.click(screen.getByText('Approved (1)'))
-  fireEvent.click(screen.getByText('Sara Mansour'))
+  const panel = await openRequest('Sara Mansour')
 
-  expect(screen.getByRole('dialog')).toBeTruthy()
-  expect(screen.queryByText('Approve request')).toBeNull()
-  expect(screen.queryByText('Reject request')).toBeNull()
+  expect(within(panel).queryByText('Approve request')).toBeNull()
+  expect(within(panel).queryByText('Reject request')).toBeNull()
 })
 
 test('approves a pending request and refreshes the list', async () => {
@@ -168,7 +188,7 @@ test('approves a pending request and refreshes the list', async () => {
     data: updated,
   })
 
-  fireEvent.click(await screen.findByText('Jeneen Abou Laila'))
+  await openRequest('Jeneen Abou Laila')
 
   get.mockResolvedValue({ data: [updated] })
 
@@ -199,7 +219,7 @@ test('rejects a pending request and refreshes the list', async () => {
     data: updated,
   })
 
-  fireEvent.click(await screen.findByText('Jeneen Abou Laila'))
+  await openRequest('Jeneen Abou Laila')
 
   get.mockResolvedValue({ data: [updated] })
 
@@ -219,16 +239,144 @@ test('shows an empty state when no requests exist', async () => {
   openPage([])
 
   expect(await screen.findByText('No absence requests found.')).toBeTruthy()
+
+  expect(screen.getByText('No absence requests have been submitted yet.')).toBeTruthy()
+
+  expect(screen.queryByText('Try another status or filter.')).toBeNull()
 })
 
 test('shows the reviewer name for approved requests', async () => {
   openPage()
 
-  await screen.findByText('Jeneen Abou Laila')
+  fireEvent.click(await screen.findByText('Approved (1)'))
 
-  fireEvent.click(screen.getByText('Approved (1)'))
-  fireEvent.click(screen.getByText('Sara Mansour'))
+  const panel = await openRequest('Sara Mansour')
 
-  expect(screen.getByText('Reviewed by')).toBeTruthy()
-  expect(screen.getByText('Rim Al Mahmoud')).toBeTruthy()
+  expect(within(panel).getByText('Reviewed by')).toBeTruthy()
+  expect(within(panel).getByText('Rim Al Mahmoud')).toBeTruthy()
+})
+
+// Review feedback: retry after a loading error.
+test('shows a load error and retries successfully', async () => {
+  const get = openPage([pending], new ApiError(500, 'Unable to load absence requests.'))
+
+  const alert = await screen.findByRole('alert')
+
+  expect(alert.textContent).toContain('Unable to load absence requests.')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+
+  expect(await screen.findByText('Pending (1)')).toBeTruthy()
+  expect(get).toHaveBeenCalledTimes(2)
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+// Review feedback: another staff member already reviewed the request.
+test('hides review actions and shows a message after a 409', async () => {
+  openPage([pending])
+
+  vi.spyOn(api, 'patch').mockRejectedValue(
+    new ApiError(409, 'This request has already been reviewed.'),
+  )
+
+  const panel = await openRequest('Jeneen Abou Laila')
+
+  fireEvent.click(within(panel).getByText('Approve request'))
+
+  const alert = await within(panel).findByRole('alert')
+
+  expect(alert.textContent).toContain('This request has already been reviewed.')
+
+  expect(within(panel).queryByText('Approve request')).toBeNull()
+  expect(within(panel).queryByText('Reject request')).toBeNull()
+})
+
+// Review feedback: a server error should allow another attempt.
+test('shows a server error and allows retry after a 500', async () => {
+  openPage([pending])
+
+  const patch = vi
+    .spyOn(api, 'patch')
+    .mockRejectedValue(new ApiError(500, 'Unable to review the request.'))
+
+  const panel = await openRequest('Jeneen Abou Laila')
+
+  fireEvent.click(within(panel).getByText('Approve request'))
+
+  const alert = await within(panel).findByRole('alert')
+
+  expect(alert.textContent).toContain('Unable to review the request.')
+
+  const approve = within(panel).getByRole('button', {
+    name: 'Approve request',
+  })
+
+  expect(approve.hasAttribute('disabled')).toBe(false)
+  expect(within(panel).getByText('Reject request')).toBeTruthy()
+
+  fireEvent.click(approve)
+
+  await waitFor(() => {
+    expect(patch).toHaveBeenCalledTimes(2)
+  })
+})
+
+test('keeps the total pending count when filtering', async () => {
+  openPage()
+
+  await screen.findByText('1 waiting for an answer')
+
+  fireEvent.change(screen.getByLabelText('Search'), {
+    target: { value: 'unknown' },
+  })
+
+  expect(screen.getByText('1 waiting for an answer')).toBeTruthy()
+  expect(screen.getByText('Pending (0)')).toBeTruthy()
+})
+
+test('shows No cohort when cohort information is missing', async () => {
+  openPage([
+    {
+      ...pending,
+      cohortId: null,
+      cohortNumber: null,
+    },
+  ])
+
+  const panel = await openRequest('Jeneen Abou Laila')
+
+  expect(within(panel).getByText('No cohort')).toBeTruthy()
+})
+
+test('formats absence dates in the details panel', async () => {
+  openPage([pending])
+
+  const panel = await openRequest('Jeneen Abou Laila')
+
+  expect(within(panel).getByText('Dec 22 to Dec 23')).toBeTruthy()
+})
+
+test('preserves Beirut wall clock time without an offset', () => {
+  const sent = formatSentTime('2026-12-23 08:05:00')
+
+  expect(sent).toContain('8:05 AM')
+})
+
+test('renders absence requests as phone cards', async () => {
+  openPage([pending])
+
+  const cards = await screen.findByRole('list', {
+    name: 'Absence requests',
+  })
+
+  expect(within(cards).getByText('Jeneen Abou Laila')).toBeTruthy()
+  expect(within(cards).getByText('Pending')).toBeTruthy()
+
+  fireEvent.click(
+    within(cards).getByRole('button', {
+      name: 'Jeneen Abou Laila',
+    }),
+  )
+
+  expect(await screen.findByRole('dialog')).toBeTruthy()
 })

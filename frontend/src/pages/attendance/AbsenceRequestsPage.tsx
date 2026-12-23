@@ -4,19 +4,42 @@ import { useAuth } from '../../auth/AuthContext'
 import { ErrorState } from '../../components/ErrorState'
 import { LoadingRows } from '../../components/LoadingRows'
 import { StatusPill } from '../../components/StatusPill'
+import { Table, type Column } from '../../components/Table'
 import { useApi } from '../../hooks/useApi'
 import AbsenceDetailsPanel from './AbsenceDetailsPanel'
+import { formatDateRange } from './absenceDates'
 import type { AbsenceRequest, AbsenceStatus } from './absenceTypes'
 
 const statuses: AbsenceStatus[] = ['Pending', 'Approved', 'Rejected']
 
-function formatDate(date: string) {
-  return new Date(date + 'T00:00:00Z').toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  })
-}
+const columns: Column<AbsenceRequest>[] = [
+  {
+    key: 'fullName',
+    header: 'Trainee',
+    render: (request) => <span className="wrap-anywhere">{request.fullName}</span>,
+  },
+  {
+    key: 'cohortNumber',
+    header: 'Cohort',
+    render: (request) =>
+      request.cohortNumber !== null ? `Cohort ${request.cohortNumber}` : 'No cohort',
+  },
+  {
+    key: 'dates',
+    header: 'Dates',
+    render: (request) => formatDateRange(request.startDate, request.endDate),
+  },
+  {
+    key: 'reason',
+    header: 'Reason',
+    render: (request) => <span className="block min-w-0 wrap-anywhere">{request.reason}</span>,
+  },
+  {
+    key: 'status',
+    header: 'Status',
+    render: (request) => <StatusPill status={request.status} />,
+  },
+]
 
 export default function AbsenceRequestsPage() {
   const { user } = useAuth()
@@ -27,7 +50,10 @@ export default function AbsenceRequestsPage() {
   const [selectedRequest, setSelectedRequest] = useState<AbsenceRequest | null>(null)
 
   const result = useApi(
-    (signal) => api.get<{ data: AbsenceRequest[] }>('/absence-requests', { signal }),
+    (signal) =>
+      api.get<{ data: AbsenceRequest[] }>('/absence-requests', {
+        signal,
+      }),
     [user?.userId],
   )
 
@@ -41,6 +67,9 @@ export default function AbsenceRequestsPage() {
 
   const requests = result.data?.data ?? []
 
+  // Count all pending requests independently of the filters.
+  const pendingCount = requests.filter((request) => request.status === 'Pending').length
+
   // Collect available cohorts without duplicates.
   const cohorts = new Map<number, number>()
 
@@ -50,7 +79,7 @@ export default function AbsenceRequestsPage() {
     }
   }
 
-  // Filter by trainee name and cohort.
+  // Filter requests by trainee name and cohort.
   const filteredRequests = requests.filter((request) => {
     const matchesSearch = request.fullName.toLowerCase().includes(search.trim().toLowerCase())
 
@@ -62,9 +91,7 @@ export default function AbsenceRequestsPage() {
   // Show requests belonging to the selected tab.
   const visibleRequests = filteredRequests.filter((request) => request.status === activeTab)
 
-  const pendingCount = filteredRequests.filter((request) => request.status === 'Pending').length
-
-  // Refresh requests after a decision.
+  // Refresh the list after a review decision.
   function handleReviewed() {
     setSelectedRequest(null)
     result.reload()
@@ -87,7 +114,7 @@ export default function AbsenceRequestsPage() {
               onClick={() => setActiveTab(status)}
               className={`rounded-control border px-4 py-2 text-sm font-semibold ${
                 activeTab === status
-                  ? 'border-blue-600 bg-blue-600 text-white'
+                  ? 'border-brand bg-brand text-paper'
                   : 'border-line bg-paper text-heading'
               }`}
             >
@@ -98,22 +125,22 @@ export default function AbsenceRequestsPage() {
       </div>
 
       {/* Search and cohort filters */}
-      <div className="flex flex-wrap items-end gap-4">
-        <label className="grid min-w-0 flex-1 gap-1.5 text-sm font-semibold">
+      <div className="grid min-w-0 gap-4 sm:grid-cols-[1fr_auto]">
+        <label className="grid min-w-0 gap-1.5 text-sm font-semibold">
           Search
           <input
             type="search"
-            className="input"
+            className="input w-full min-w-0"
             placeholder="Search by trainee"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
         </label>
 
-        <label className="grid gap-1.5 text-sm font-semibold">
+        <label className="grid min-w-0 gap-1.5 text-sm font-semibold">
           Cohort
           <select
-            className="input min-w-48"
+            className="input w-full min-w-0 sm:min-w-48"
             value={cohortId}
             onChange={(event) => setCohortId(event.target.value)}
           >
@@ -128,74 +155,26 @@ export default function AbsenceRequestsPage() {
         </label>
       </div>
 
-      {/* Empty state */}
-      {visibleRequests.length === 0 ? (
-        <div
-          role="status"
-          className="rounded-card border border-line bg-paper px-6 py-14 text-center"
-        >
-          <h2 className="font-bold text-heading">No absence requests found.</h2>
-
-          <p className="mt-2 text-muted">Try another status or filter.</p>
-        </div>
-      ) : (
-        <div className="overflow-x-auto rounded-card border border-line bg-paper">
-          <table aria-label="Absence requests" className="w-full text-left text-sm">
-            <thead className="bg-slate-100 text-heading">
-              <tr>
-                <th className="px-4 py-4">Trainee</th>
-                <th className="px-4 py-4">Cohort</th>
-                <th className="px-4 py-4">Dates</th>
-                <th className="px-4 py-4">Reason</th>
-                <th className="px-4 py-4">Status</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {visibleRequests.map((request) => (
-                <tr
-                  key={request.id}
-                  className="cursor-pointer border-t border-line hover:bg-slate-50"
-                  onClick={() => setSelectedRequest(request)}
-                >
-                  <td className="px-4 py-4">
-                    <button
-                      type="button"
-                      className="font-semibold text-heading hover:underline"
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        setSelectedRequest(request)
-                      }}
-                    >
-                      {request.fullName}
-                    </button>
-                  </td>
-
-                  <td className="px-4 py-4 whitespace-nowrap">
-                    {request.cohortNumber !== null ? `Cohort ${request.cohortNumber}` : '—'}
-                  </td>
-
-                  <td className="px-4 py-4">
-                    {request.startDate === request.endDate
-                      ? formatDate(request.startDate)
-                      : `${formatDate(request.startDate)} to ${formatDate(request.endDate)}`}
-                  </td>
-
-                  <td className="max-w-64 px-4 py-4 wrap-anywhere">{request.reason}</td>
-
-                  <td className="px-4 py-4">
-                    <StatusPill status={request.status} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      {/* Shared responsive table with phone cards and empty states. */}
+      <Table
+        caption="Absence requests"
+        columns={columns}
+        rows={visibleRequests}
+        rowKey={(request) => request.id}
+        onRowClick={setSelectedRequest}
+        empty={{
+          title: 'No absence requests found.',
+          message:
+            requests.length === 0
+              ? 'No absence requests have been submitted yet.'
+              : 'Try another status or filter.',
+        }}
+      />
 
       {/* Request details and review actions */}
       {selectedRequest && (
         <AbsenceDetailsPanel
+          key={selectedRequest.id}
           request={selectedRequest}
           onClose={() => setSelectedRequest(null)}
           onReviewed={handleReviewed}
