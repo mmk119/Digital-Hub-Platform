@@ -31,23 +31,33 @@ We are three trainees in the Full Stack Development course at The Digital Hub wi
 
 The server checks every rule. The frontend only hides what you can't use.
 
-## Where we are
+## What's in this release
 
-| Feature                                                        | Status      |
-| -------------------------------------------------------------- | ----------- |
-| Sign in with httpOnly cookies, roles and access checks         | Ready       |
-| Staff accounts (create, edit, turn off)                        | Ready       |
-| Trainee profiles, and the trainee's own profile with CV upload | Ready       |
-| Take daily attendance                                          | Ready       |
-| Cohorts, companies and hiring requests                         | In progress |
-| AI matching, sending the list, placements                      | Coming next |
-| Attendance register, absence requests, Excel export            | Coming next |
+| Feature                                                                       | Status      |
+| ----------------------------------------------------------------------------- | ----------- |
+| Sign in with httpOnly cookies, roles and access checks                        | Ready       |
+| Overview for the director and the admin                                       | Ready       |
+| Staff accounts (create, edit, turn off)                                       | Ready       |
+| Cohorts, their staff, and adding trainees to a cohort                         | Ready       |
+| Trainees page with attendance, absence, matching status and company           | Ready       |
+| Trainee profiles, and the trainee's own profile with CV upload                | Ready       |
+| Take daily attendance, and correct a saved day                                | Ready       |
+| Attendance register with Excel export                                         | Ready       |
+| Absence requests: staff approve or reject                                     | Ready       |
+| Companies and hiring requests, with the JD as a PDF or pasted text            | Ready       |
+| AI matching: run it, remove or add trainees, send the list                    | Ready       |
+| Company answers, the placement board with Excel export, correcting an outcome | Ready       |
+| Search from the top bar                                                       | Ready       |
+| Trainee home page                                                             | In review   |
+| My attendance for trainees, with "Request an absence"                         | In progress |
 
 ## Built with
 
 - **Backend:** Node.js, Express 5, TypeScript, PostgreSQL 17 with raw SQL (`pg`), Zod for validation, JWT in httpOnly cookies, bcrypt, Swagger docs
-- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS 4, React Router
-- **Tests:** Node's test runner with a real database for the API, Vitest and Testing Library with fake API answers (MSW) for the pages
+- **AI matching:** the OpenAI Responses API with a strict JSON schema, checked with Zod. Without a key, the matching rules make the list on their own
+- **Files:** Multer for CV and JD uploads, `pdf-parse` to read the JD text, ExcelJS for the Excel exports
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS 4, React Router, React Hook Form with Zod
+- **Tests:** Node's test runner with a real database for the API, Vitest and Testing Library with fake API answers (MSW) for the pages, and Postman collections
 - **Tools:** Docker for the database, ESLint, Prettier, GitHub, Jira
 
 ## Run it on your computer
@@ -78,6 +88,8 @@ Open `backend/.env` and fill in two things:
 - `DB_PASSWORD`: any password with letters and numbers only
 - `JWT_ACCESS_SECRET`: make your own with
   `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
+
+`OPENAI_API_KEY` is optional. With your own key, AI matching scores the trainees and writes a reason for each. Without one, the app still runs and matching uses the rules only. Check a key with `npm run ai:check --prefix backend`.
 
 Never commit `.env` and never paste its values anywhere, including in a chat.
 
@@ -118,9 +130,33 @@ Every seed account uses the password **`Password123!`**
 | Trainer            | `mohammad.dawi@digitalhub.test`    |
 | Employment officer | `mona.yehia@digitalhub.test`       |
 | Trainee            | `jeneen.aboulaila@digitalhub.test` |
+| Trainee, low rate  | `bilal.odeh@digitalhub.test`       |
 | Turned off account | `iyad.mansi@digitalhub.test`       |
 
+Rim is the lead trainer of Cohort 4, so she runs AI matching. Bilal is under the attendance minimum, so he shows up in red across the app. Iyad's account is turned off, so his sign in is refused.
+
 To try another role, sign out and sign in as someone else.
+
+## Try the main flow
+
+Start from a fresh `npm run db:reset`, then follow one trainee from the first day to a job:
+
+1. **Director (Joseph):** create a cohort, assign its staff, and add a trainee.
+2. **Trainee (Jeneen):** upload a CV and request an absence.
+3. **Lead trainer (Rim):** approve the request, take today's attendance (the trainee already shows Excused), and open the register.
+4. **Employment officer (Mona):** create a hiring request with a JD.
+5. **Lead trainer (Rim):** run AI matching, remove one trainee, add another, and send the list.
+6. **Employment officer (Mona):** accept one trainee and decline another, then check the placement board and both Excel exports.
+
+## How attendance rates work
+
+Every page uses one rule, written once in `backend/src/db/attendanceRate.ts`:
+
+- Rate = (Present + Late) ÷ the days recorded while the trainee was enrolled, with excused days left out
+- A recorded day with no mark counts as absent
+- Absence = 100 minus the rate, so the two always add up to 100
+- A trainee with only excused days, or no days yet, has no rate
+- The minimum (80% unless changed) comes from `min_attendance_rate` in the Settings table, and every page flags a rate under it
 
 ## Commands
 
@@ -163,6 +199,28 @@ Digital-Hub-Platform/
 Every backend feature follows the same five files. The **schema** checks what comes in, the **repository** holds the SQL, the **service** holds the rules, the **controller** reads the request and sends the answer, and the **routes** list the addresses and who can call them.
 
 The database diagram is in [`docs/erd`](docs/erd/).
+
+## Links
+
+| What                | Where                                                                                                     |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
+| API docs (Swagger)  | http://localhost:3000/api/docs while the backend runs                                                     |
+| Postman collections | [`backend/test`](backend/test/), one `*.postman_collection.json` per feature                              |
+| Database diagram    | [`docs/erd`](docs/erd/) as PDF, PNG and SVG                                                               |
+| Design              | [Digital-Hub Platform design](https://claude.ai/artifact/PXwDwnXG8g53hYRvqiH4DH)                          |
+| Jira board          | [SCRUM board](https://mohammad-kassem.atlassian.net/jira/software/projects/SCRUM/boards/1) (team members) |
+
+To run a Postman collection, import it into Postman, keep `baseUrl` as `http://localhost:3000/api`, and run it with the backend started on a fresh `npm run db:reset`. Each collection signs in by itself.
+
+## Left for later
+
+These five parts are designed but not in this release. Most of their tables are already in the database, so they can be built on top of what's here.
+
+- **Schedule and guest speakers:** the weekly schedule of sessions per track, taught by a staff member or an invited guest speaker
+- **Assignments, grades and comments:** assignments and projects, draft and confirmed grades, and trainer comments. Trainees see the comments, never the grades
+- **Teams and final review:** project teams and one final review per team
+- **Announcements:** the admin posts to everyone, a cohort, a track or staff only
+- **Attendance corrections with a reason:** the admin corrects a saved mark with a required reason, saved in the audit log. Today a trainer can already correct their own saved day, and changes already go to the audit log
 
 ## How we work together
 
