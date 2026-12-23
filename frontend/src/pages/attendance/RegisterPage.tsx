@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { api } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
 import { ErrorState } from '../../components/ErrorState'
+import { ExportButton } from '../../components/ExportButton'
 import { LoadingRows } from '../../components/LoadingRows'
 import { useApi } from '../../hooks/useApi'
 import { cohortName, type Cohort } from '../cohorts/cohortTypes'
@@ -61,7 +62,12 @@ function MonthlyRegister({ cohorts }: { cohorts: Choice[] }) {
             required
           />
         </label>
-        {/* Day 6: add Mohammad's ExportButton here with id and month. */}
+        <ExportButton
+          path={`/cohorts/${id}/register/export`}
+          query={{ month }}
+          fileName={`attendance-${month}.xlsx`}
+          disabled={!valid}
+        />
       </div>
       {valid ? <Results id={id} month={month} /> : <p role="status">Choose a month.</p>}
     </section>
