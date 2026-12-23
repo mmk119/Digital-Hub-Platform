@@ -31,6 +31,7 @@ after(async () => {
       cohorts,
     ])
     await pool.query('DELETE FROM Cohorts WHERE CohortID = ANY($1)', [cohorts])
+    await pool.query('DELETE FROM AbsenceRequests WHERE TraineeID = ANY($1)', [users])
     await pool.query('DELETE FROM RefreshTokens WHERE UserID = ANY($1)', [users])
     await pool.query('DELETE FROM TraineeProfiles WHERE UserID = ANY($1)', [users])
     await pool.query('DELETE FROM Users WHERE UserID = ANY($1)', [users])
@@ -318,4 +319,112 @@ test('A correction logs each changed mark and the mode, never the marks that sta
       details: { traineeId: three, from: 'Absent', to: 'Present' },
     },
   ])
+})
+
+test('An absence decision is logged, and each Absent mark an approval excuses is logged too', async () => {
+  const cohort = await pool.query<{ id: number; today: string }>(
+    `INSERT INTO Cohorts (CohortNumber, TrackID, StartDate, EndDate, Status)
+     VALUES ($1, 1, CURRENT_DATE - 30, CURRENT_DATE + 30, 'InTraining')
+     RETURNING CohortID AS id, (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Beirut')::date::text AS today`,
+    [randomInt(1_000_000, 2_000_000_000)],
+  )
+  const { id: cohortId, today } = cohort.rows[0]
+  cohorts.push(cohortId)
+  await pool.query(
+    "INSERT INTO CohortStaff (CohortID, TrackID, UserID, Position) VALUES ($1, 1, $2, 'Lead')",
+    [cohortId, TRAINER],
+  )
+  const user = await pool.query<{ id: number }>(
+    `INSERT INTO Users (FullName, Email, PasswordHash, Role)
+     VALUES ('Audit Absent Trainee', $1, 'disabled', 'Trainee') RETURNING UserID AS id`,
+    [`audit-${randomUUID()}@example.test`],
+  )
+  const trainee = user.rows[0].id
+  users.push(trainee)
+  // Left in two weeks, so matching and the placement board never see this trainee
+  await pool.query(
+    `INSERT INTO Enrollments (TraineeID, CohortID, Status, JoinedAt, LeftAt)
+     VALUES ($1, $2, 'Dropped', $3::date - 20, $3::date + 14)`,
+    [trainee, cohortId, today],
+  )
+  // Absent three days ago, Present two days ago, Absent yesterday
+  const days: number[] = []
+  for (const [offset, status] of [
+    [3, 'Absent'],
+    [2, 'Present'],
+    [1, 'Absent'],
+  ] as const) {
+    const day = await pool.query<{ id: number }>(
+      `INSERT INTO AttendanceDays (CohortID, AttendanceDate, TakenBy)
+       VALUES ($1, $2::date - $3::int, $4) RETURNING AttendanceDayID AS id`,
+      [cohortId, today, offset, TRAINER],
+    )
+    days.push(day.rows[0].id)
+    await pool.query(
+      'INSERT INTO AttendanceRecords (AttendanceDayID, TraineeID, Status) VALUES ($1, $2, $3)',
+      [day.rows[0].id, trainee, status],
+    )
+  }
+
+  const ask = async (offsetStart: number, offsetEnd: number) => {
+    const dates = await pool.query<{ start: string; end: string }>(
+      'SELECT ($1::date - $2::int)::text AS start, ($1::date - $3::int)::text AS end',
+      [today, offsetStart, offsetEnd],
+    )
+    const created = await call(
+      '/me/absence-requests',
+      'POST',
+      {
+        startDate: dates.rows[0].start,
+        endDate: dates.rows[0].end,
+        reason: 'Family emergency at home',
+      },
+      as(trainee),
+    )
+    assert.equal(created.status, 201)
+    return ((await created.json()) as { data: { id: number } }).data.id
+  }
+
+  const approved = await ask(3, 1)
+  const approval = await call(
+    `/absence-requests/${approved}`,
+    'PATCH',
+    { status: 'Approved' },
+    as(TRAINER),
+  )
+  assert.equal(approval.status, 200)
+  assert.deepEqual(await logsFor('AbsenceRequests', approved), [
+    {
+      userId: TRAINER,
+      action: 'absence.review',
+      details: { traineeId: trainee, status: 'Approved' },
+    },
+  ])
+  const excused = { traineeId: trainee, from: 'Absent', to: 'Excused', absenceRequestId: approved }
+  assert.deepEqual(await logsFor('AttendanceDays', days[0]), [
+    { userId: TRAINER, action: 'attendance.correct', details: excused },
+  ])
+  // The Present day is not changed, so it is not logged
+  assert.deepEqual(await logsFor('AttendanceDays', days[1]), [])
+  assert.deepEqual(await logsFor('AttendanceDays', days[2]), [
+    { userId: TRAINER, action: 'attendance.correct', details: excused },
+  ])
+
+  // A rejection changes no mark: only the decision is logged
+  const rejected = await ask(2, 2)
+  const rejection = await call(
+    `/absence-requests/${rejected}`,
+    'PATCH',
+    { status: 'Rejected' },
+    as(TRAINER),
+  )
+  assert.equal(rejection.status, 200)
+  assert.deepEqual(await logsFor('AbsenceRequests', rejected), [
+    {
+      userId: TRAINER,
+      action: 'absence.review',
+      details: { traineeId: trainee, status: 'Rejected' },
+    },
+  ])
+  assert.deepEqual(await logsFor('AttendanceDays', days[1]), [])
 })
