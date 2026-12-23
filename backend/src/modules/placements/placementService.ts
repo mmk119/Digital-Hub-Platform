@@ -7,6 +7,7 @@ import {
 } from './placementSchema'
 import * as placementRepository from './placementRepository'
 import { withTransaction } from '../../db/transaction'
+import { writeAudit } from '../../db/audit'
 
 // Add a count to each board column.
 function createPlacementGroup<T>(items: T[]) {
@@ -41,7 +42,7 @@ export function validatePlacementEndDate(startDate: string, endDate: string | nu
   }
 }
 
-export async function updatePlacementOutcome(rawId: unknown, input: unknown) {
+export async function updatePlacementOutcome(rawId: unknown, input: unknown, userId: number) {
   const id = parseId(rawId)
   const body = parseInput(placementOutcomeBodySchema, input)
 
@@ -79,6 +80,23 @@ export async function updatePlacementOutcome(rawId: unknown, input: unknown) {
       throw new HttpError(404, 'Placement not found.')
     }
 
+    if (placement.outcome !== updated.outcome || placement.endDate !== updated.endDate) {
+      await writeAudit(
+        {
+          userId,
+          action: 'placement.outcome',
+          entity: 'Placements',
+          entityId: id,
+          details: {
+            previousOutcome: placement.outcome,
+            outcome: updated.outcome,
+            previousEndDate: placement.endDate,
+            endDate: updated.endDate,
+          },
+        },
+        client,
+      )
+    }
     return updated
   })
 }
@@ -90,7 +108,7 @@ export async function getSentMatches(rawId: unknown) {
   return placementRepository.findSentMatches(id)
 }
 
-export async function answerMatch(rawId: unknown, input: unknown) {
+export async function answerMatch(rawId: unknown, input: unknown, userId: number) {
   const id = parseId(rawId)
   const body = parseInput(matchAnswerBodySchema, input)
 
@@ -126,6 +144,23 @@ export async function answerMatch(rawId: unknown, input: unknown) {
       await placementRepository.createAcceptedPlacement(id, body.startDate, client)
     }
     await placementRepository.closeAnsweredRequest(target.hiringRequestId, client)
-    return placementRepository.findAnsweredMatch(id, client)
+    const answered = await placementRepository.findAnsweredMatch(id, client)
+    await writeAudit(
+      {
+        userId,
+        action: 'match.answer',
+        entity: 'Matches',
+        entityId: id,
+        details: {
+          hiringRequestId: target.hiringRequestId,
+          traineeId: target.traineeId,
+          answer: answered.status,
+          placementId: answered.placementId,
+          startDate: answered.startDate,
+        },
+      },
+      client,
+    )
+    return answered
   })
 }

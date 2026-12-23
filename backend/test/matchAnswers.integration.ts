@@ -220,3 +220,42 @@ test('A finished placement uses the one internship chance', async () => {
   assert.equal((await saved(second)).status, 'Sent')
   await expectStatus(await answer(second, rejected), 200)
 })
+
+test('Records company answers and placement changes in the audit log only after successful writes', async () => {
+  const id = await hiringRequest()
+  const first = await addMatch(id, await trainee())
+  const second = await addMatch(id, await trainee())
+  const result = await expectStatus(await answer(first, accepted), 200)
+  const placementId: number = result.data.placementId
+  assert.ok(placementId)
+  await expectStatus(await answer(first, rejected), 409)
+  await expectStatus(await answer(second, rejected, 1), 200)
+  const changed = await request('/placements/' + placementId, 9, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ outcome: 'Kept' }),
+  })
+  await expectStatus(changed, 200)
+  const logs = await pool.query(
+    `SELECT UserID AS "userId", Action AS action, EntityID AS "entityId", Details AS details
+       FROM AuditLogs
+       WHERE (Entity = 'Matches' AND EntityID = ANY($1::int[]) AND Action = 'match.answer')
+          OR (Entity = 'Placements' AND EntityID = $2 AND Action = 'placement.outcome')
+       ORDER BY AuditLogID`,
+    [[first, second], placementId],
+  )
+  assert.equal(logs.rows.length, 3)
+  assert.deepEqual(
+    logs.rows.map((log) => [log.userId, log.action, log.entityId]),
+    [
+      [9, 'match.answer', first],
+      [1, 'match.answer', second],
+      [9, 'placement.outcome', placementId],
+    ],
+  )
+  assert.equal(logs.rows[0].details.answer, 'Accepted')
+  assert.equal(logs.rows[0].details.placementId, placementId)
+  assert.equal(logs.rows[1].details.answer, 'NotAccepted')
+  assert.equal(logs.rows[2].details.previousOutcome, 'InInternship')
+  assert.equal(logs.rows[2].details.outcome, 'Kept')
+})
