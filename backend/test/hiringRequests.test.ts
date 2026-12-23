@@ -234,7 +234,7 @@ test('Rejects a status supplied during hiring request creation', () => {
 })
 
 test('Rejects internal JD fields supplied by the client', () => {
-  for (const field of ['jdFilePath', 'jdText']) {
+  for (const field of ['jdFilePath']) {
     assert.throws(
       () =>
         parseInput(hiringRequestBodySchema, {
@@ -377,3 +377,27 @@ for (const { current, next, allowed } of transitions) {
     assert.equal(canChangeHiringStatus(current, next), allowed)
   })
 }
+
+test('Accepts and trims a pasted job description', () => {
+  const jdText = 'React, TypeScript and PostgreSQL developer with experience building REST APIs.'
+  const result = parseInput(hiringRequestBodySchema, {
+    ...validHiringRequest,
+    jdText: '  ' + jdText + '  ',
+  })
+  assert.equal(result.jdText, jdText)
+})
+
+test('Rejects pasted job descriptions outside the allowed length', () => {
+  for (const jdText of [' '.repeat(60), 'a'.repeat(49), 'a'.repeat(20001)]) {
+    assert.throws(
+      () => parseInput(hiringRequestBodySchema, { ...validHiringRequest, jdText }),
+      HttpError,
+    )
+  }
+  for (const jdText of ['a'.repeat(50), 'a'.repeat(20000)]) {
+    assert.equal(
+      parseInput(hiringRequestBodySchema, { ...validHiringRequest, jdText }).jdText,
+      jdText,
+    )
+  }
+})

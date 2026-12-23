@@ -17,3 +17,9 @@ placementRoutes.put(
   ...placementAccess,
   placementController.updatePlacementOutcome,
 )
+placementRoutes.get(
+  '/hiring-requests/:id/sent-matches',
+  ...placementAccess,
+  placementController.getSentMatches,
+)
+placementRoutes.patch('/matches/:id/answer', ...placementAccess, placementController.answerMatch)

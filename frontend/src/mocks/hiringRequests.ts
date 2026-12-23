@@ -4,7 +4,10 @@ import type {
   HiringRequestListItem,
   HiringRequestStatusBody,
   HiringStatus,
+  SentMatch,
+  MatchAnswerBody,
 } from '../pages/companies/types'
+import { signedInUser } from './auth'
 
 const companies = [
   { companyId: 1, companyName: 'Cedar Code Studio' },
@@ -101,14 +104,51 @@ let hiringRequests = seedRequests.map((request) => ({ ...request }))
 
 const uploadedPdfs = new Map<number, Blob>()
 
+function seedSentMatches(): SentMatch[] {
+  return seedRequests.flatMap((request) =>
+    Array.from({ length: request.sentCount }, (_, index) => {
+      const matchId = request.hiringRequestId * 100 + index + 1
+      const status: SentMatch['status'] =
+        index < request.acceptedCount
+          ? 'Accepted'
+          : request.status === 'Closed'
+            ? 'NotAccepted'
+            : 'Sent'
+      return {
+        matchId,
+        hiringRequestId: request.hiringRequestId,
+        traineeId: matchId,
+        traineeName: 'Trainee ' + (index + 1),
+        status,
+        sentAt: request.createdAt,
+        answeredAt: status === 'Sent' ? null : request.createdAt,
+        placementId: status === 'Accepted' ? matchId : null,
+        startDate: status === 'Accepted' ? '2026-12-01' : null,
+      }
+    }),
+  )
+}
+
+let sentMatches = seedSentMatches()
+
+function answerAccessError() {
+  const user = signedInUser()
+  if (!user) return HttpResponse.json({ error: 'Authentication required.' }, { status: 401 })
+  if (user.role !== 'Director' && user.role !== 'EmploymentOfficer') {
+    return HttpResponse.json({ error: "You don't have access to this." }, { status: 403 })
+  }
+  return null
+}
+
 // Restore requests and uploaded files before another test.
 export function resetHiringRequestMocks() {
   hiringRequests = seedRequests.map((request) => ({ ...request }))
   uploadedPdfs.clear()
+  sentMatches = seedSentMatches()
 }
 
 function toListItem(request: HiringRequestDetail): HiringRequestListItem {
-  const { jdUrl: _jdUrl, warning: _warning, ...item } = request
+  const { jdUrl: _jdUrl, jdText: _jdText, warning: _warning, ...item } = request
 
   return item
 }
@@ -146,6 +186,56 @@ function canChangeStatus(current: HiringStatus, next: HiringRequestStatusBody['s
 }
 
 export const hiringRequestHandlers = [
+  http.get('*/api/hiring-requests/:id/sent-matches', ({ params }) => {
+    const refused = answerAccessError()
+    if (refused) return refused
+    const item = findRequest(String(params.id))
+    if (!item) return notFound()
+    return HttpResponse.json({
+      data: sentMatches.filter((match) => match.hiringRequestId === item.hiringRequestId),
+    })
+  }),
+  http.patch('*/api/matches/:id/answer', async ({ params, request }) => {
+    const refused = answerAccessError()
+    if (refused) return refused
+    const match = sentMatches.find((row) => row.matchId === Number(params.id))
+    if (!match) return HttpResponse.json({ error: 'Match not found.' }, { status: 404 })
+    const body = (await request.json()) as MatchAnswerBody
+    if (body.answer !== 'Accepted' && body.answer !== 'NotAccepted')
+      return HttpResponse.json({ error: 'Validation failed.' }, { status: 400 })
+    if (body.answer === 'Accepted' && (!body.startDate || !isValidDate(body.startDate))) {
+      return HttpResponse.json(
+        {
+          error: 'Validation failed.',
+          details: [{ field: 'startDate', message: 'Enter the start date.' }],
+        },
+        { status: 400 },
+      )
+    }
+    if (match.status !== 'Sent')
+      return HttpResponse.json({ error: 'This trainee was already answered.' }, { status: 409 })
+    if (
+      body.answer === 'Accepted' &&
+      sentMatches.some((row) => row.traineeId === match.traineeId && row.status === 'Accepted')
+    ) {
+      return HttpResponse.json(
+        { error: 'This trainee already has an active placement.' },
+        { status: 409 },
+      )
+    }
+    const item = findRequest(String(match.hiringRequestId))
+    if (!item) return notFound()
+    match.status = body.answer
+    match.answeredAt = new Date().toISOString()
+    if (body.answer === 'Accepted') {
+      match.startDate = body.startDate
+      match.placementId = match.matchId
+    }
+    const rows = sentMatches.filter((row) => row.hiringRequestId === item.hiringRequestId)
+    item.acceptedCount = rows.filter((row) => row.status === 'Accepted').length
+    if (item.status === 'Sent' && rows.every((row) => row.status !== 'Sent')) item.status = 'Closed'
+    return HttpResponse.json({ data: match })
+  }),
   http.get('*/api/hiring-requests', ({ request }) => {
     const url = new URL(request.url)
     const status = url.searchParams.get('status')
@@ -193,6 +283,8 @@ export const hiringRequestHandlers = [
     const developersNeeded = String(form.get('developersNeeded') ?? '')
     const deadline = form.get('deadline')
     const jd = form.get('jd')
+    const textValue = form.get('jdText')
+    const jdText = typeof textValue === 'string' ? textValue.trim() : null
 
     const details: { field: string; message: string }[] = []
 
@@ -234,11 +326,30 @@ export const hiringRequestHandlers = [
       return HttpResponse.json({ error: 'Company not found.' }, { status: 404 })
     }
 
-    if (!jd || typeof jd === 'string' || jd.type !== 'application/pdf') {
+    if ((jd !== null) === (textValue !== null)) {
+      const message = jd
+        ? 'Upload the JD as a PDF or paste its text, not both.'
+        : 'Upload the JD as a PDF or paste its text.'
+      return HttpResponse.json(
+        { error: 'Validation failed.', details: [{ field: 'jd', message }] },
+        { status: 400 },
+      )
+    }
+    if (textValue !== null && (!jdText || jdText.length < 50 || jdText.length > 20000)) {
+      const message =
+        !jdText || jdText.length < 50
+          ? 'Enter at least 50 characters for the job description.'
+          : 'Job description cannot be longer than 20,000 characters.'
+      return HttpResponse.json(
+        { error: 'Validation failed.', details: [{ field: 'jdText', message }] },
+        { status: 400 },
+      )
+    }
+    if (jd !== null && (typeof jd === 'string' || jd.type !== 'application/pdf')) {
       return HttpResponse.json({ error: 'Upload a PDF file.' }, { status: 400 })
     }
 
-    if (jd.size > 5 * 1024 * 1024) {
+    if (jd && jd.size > 5 * 1024 * 1024) {
       return HttpResponse.json({ error: 'The file is bigger than 5 MB.' }, { status: 413 })
     }
 
@@ -246,7 +357,7 @@ export const hiringRequestHandlers = [
 
     // Simulate an unreadable PDF without running a PDF parser.
     const warning =
-      jd.name === 'no-text.pdf' ? "We couldn't read the text in this job description." : null
+      jd?.name === 'no-text.pdf' ? "We couldn't read the text in this job description." : null
 
     const data: HiringRequestDetail = {
       hiringRequestId,
@@ -260,12 +371,13 @@ export const hiringRequestHandlers = [
       createdAt: new Date().toISOString(),
       sentCount: 0,
       acceptedCount: 0,
-      jdUrl: `/api/hiring-requests/${hiringRequestId}/jd`,
+      jdUrl: jd ? `/api/hiring-requests/${hiringRequestId}/jd` : null,
+      jdText: jd ? null : jdText,
       warning,
     }
 
     hiringRequests.push(data)
-    uploadedPdfs.set(hiringRequestId, jd)
+    if (jd) uploadedPdfs.set(hiringRequestId, jd)
 
     return HttpResponse.json({ data }, { status: 201 })
   }),
@@ -298,6 +410,12 @@ export const hiringRequestHandlers = [
     if (!item) {
       return notFound()
     }
+
+    if (!item.jdUrl)
+      return HttpResponse.json(
+        { error: 'This request has a pasted JD, not a file.' },
+        { status: 404 },
+      )
 
     const uploaded = uploadedPdfs.get(item.hiringRequestId)
 

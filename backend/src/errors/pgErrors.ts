@@ -27,6 +27,7 @@ const checkMessages: Record<string, string> = {
   chk_absence_dates: 'The end date must be on or after the start date.',
   chk_absence_review: 'A reviewed request needs the reviewer and the review time.',
   chk_developers_needed: 'The number of developers needed must be at least 1.',
+  chk_jd_given: 'Upload the JD as a PDF or paste its text.',
   chk_ai_score: 'The AI score must be between 0 and 100.',
   chk_ai_fields: 'Only AI suggestions have a score and a reason.',
   chk_match_sent: 'A sent match needs the time it was sent.',

@@ -1,6 +1,10 @@
 import { parseId, parseInput } from '../../common/schemas'
 import { HttpError } from '../../errors/HttpError'
-import { placementOutcomeBodySchema, placementOverviewQuerySchema } from './placementSchema'
+import {
+  matchAnswerBodySchema,
+  placementOutcomeBodySchema,
+  placementOverviewQuerySchema,
+} from './placementSchema'
 import * as placementRepository from './placementRepository'
 import { withTransaction } from '../../db/transaction'
 
@@ -76,5 +80,52 @@ export async function updatePlacementOutcome(rawId: unknown, input: unknown) {
     }
 
     return updated
+  })
+}
+export async function getSentMatches(rawId: unknown) {
+  const id = parseId(rawId)
+  if (!(await placementRepository.hiringRequestExists(id))) {
+    throw new HttpError(404, 'Hiring request not found.')
+  }
+  return placementRepository.findSentMatches(id)
+}
+
+export async function answerMatch(rawId: unknown, input: unknown) {
+  const id = parseId(rawId)
+  const body = parseInput(matchAnswerBodySchema, input)
+
+  return withTransaction(async (client) => {
+    const target = await placementRepository.findAnswerTarget(id, client)
+    if (!target) throw new HttpError(404, 'Match not found.')
+
+    const requestStatus = await placementRepository.lockAnswerRequest(
+      target.hiringRequestId,
+      client,
+    )
+    if (!requestStatus) throw new HttpError(404, 'Hiring request not found.')
+
+    await placementRepository.lockAnswerTrainee(target.traineeId, client)
+    const match = await placementRepository.lockAnswerMatch(id, client)
+    if (!match) throw new HttpError(404, 'Match not found.')
+    if (match.status !== 'Sent') {
+      throw new HttpError(409, 'This trainee was already answered.')
+    }
+
+    if (body.answer === 'Accepted') {
+      if (await placementRepository.hasOtherActivePlacement(target.traineeId, null, client)) {
+        throw new HttpError(409, 'This trainee already has an active placement.')
+      }
+      // BRD v2: a finished placement also uses the trainee's one internship chance.
+      if (await placementRepository.hasPlacementHistory(target.traineeId, client)) {
+        throw new HttpError(409, 'This trainee has already had a placement.')
+      }
+    }
+
+    await placementRepository.recordMatchAnswer(id, body.answer, client)
+    if (body.answer === 'Accepted' && body.startDate) {
+      await placementRepository.createAcceptedPlacement(id, body.startDate, client)
+    }
+    await placementRepository.closeAnsweredRequest(target.hiringRequestId, client)
+    return placementRepository.findAnsweredMatch(id, client)
   })
 }

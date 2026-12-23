@@ -581,3 +581,16 @@ describe('Hiring request detail page', () => {
     ).not.toBeInTheDocument()
   })
 })
+
+it('shows a pasted JD and hides PDF actions', async () => {
+  const jdText = 'React, TypeScript and PostgreSQL developer with experience building REST APIs.'
+  server.use(
+    http.get('*/api/hiring-requests/2', () =>
+      HttpResponse.json({ data: { ...sampleRequest, jdUrl: null, jdText } }),
+    ),
+  )
+  await renderDetails()
+  expect(screen.getByText(jdText)).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: 'View PDF' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Download PDF' })).not.toBeInTheDocument()
+})

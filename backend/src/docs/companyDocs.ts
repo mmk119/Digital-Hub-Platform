@@ -151,12 +151,19 @@ export const companySchemas = {
   HiringRequestBody: {
     type: 'object',
     additionalProperties: false,
-    required: ['companyId', 'roleTitle', 'developersNeeded', 'jd'],
+    required: ['companyId', 'roleTitle', 'developersNeeded'],
+    oneOf: [{ required: ['jd'] }, { required: ['jdText'] }],
     properties: {
       ...hiringRequestBodyProperties,
       jd: {
         ...pdf,
         description: 'Job description PDF. Maximum file size: 5 MB.',
+      },
+      jdText: {
+        type: 'string',
+        minLength: 50,
+        maxLength: 20000,
+        description: 'Pasted job description, instead of a PDF.',
       },
     },
   },
@@ -199,8 +206,14 @@ export const companySchemas = {
         properties: {
           jdUrl: {
             type: 'string',
+            nullable: true,
             example: '/api/hiring-requests/1/jd',
-            description: 'Authenticated endpoint for reading the JD PDF.',
+            description: 'Authenticated PDF endpoint, or null for pasted text.',
+          },
+          jdText: {
+            type: 'string',
+            nullable: true,
+            description: 'Pasted job description, or null for a PDF request.',
           },
           warning: {
             type: 'string',
@@ -395,7 +408,7 @@ export const companyPaths = {
       tags: ['Companies'],
       summary: 'Create a hiring request',
       description:
-        'Creates an Open hiring request with one required JD PDF up to 5 MB. ' +
+        'Creates an Open hiring request with exactly one JD PDF up to 5 MB or pasted text. ' +
         'The extracted text is saved for AI matching. An unreadable PDF is saved with a warning. ' +
         'Omit the deadline if it is not needed. Available to Director and Employment Officer.',
       requestBody: hiringRequestBody,
@@ -414,7 +427,7 @@ export const companyPaths = {
       tags: ['Companies'],
       summary: 'Get hiring request details',
       description:
-        'Returns request information, trainee counts, the JD URL and any PDF extraction warning. ' +
+        'Returns request information, trainee counts, the PDF URL or pasted text, and any PDF extraction warning. ' +
         hiringRequestReadAccess,
       parameters: [{ $ref: '#/components/parameters/Id' }],
       responses: {
@@ -450,7 +463,9 @@ export const companyPaths = {
     get: {
       tags: ['Companies'],
       summary: 'Read a private JD PDF',
-      description: 'Returns the stored job description as a PDF. ' + hiringRequestReadAccess,
+      description:
+        'Returns the stored job description as a PDF; pasted JDs return 404. ' +
+        hiringRequestReadAccess,
       parameters: [{ $ref: '#/components/parameters/Id' }],
       responses: {
         200: {

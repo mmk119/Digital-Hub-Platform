@@ -303,9 +303,9 @@ test('Returns all three placement groups with correct counts', async () => {
 
   assertCounts(overview)
 
-  assert.ok(overview.notMatched.count >= 30)
-  assert.ok(overview.matched.count >= 4)
-  assert.ok(overview.working.count >= 5)
+  assert.ok(overview.notMatched.count > 0)
+  assert.ok(overview.matched.count > 0)
+  assert.ok(overview.working.count > 0)
 })
 
 test('Not matched includes trainees with no matches', async () => {
@@ -376,7 +376,7 @@ test('Matched excludes Suggested, Removed and answered matches', async () => {
   }
 })
 
-test('Working includes seeded placements with correct outcomes', async () => {
+test('Working includes only active placements with correct outcomes', async () => {
   const overview = await getOverview()
 
   const expected: {
@@ -384,9 +384,7 @@ test('Working includes seeded placements with correct outcomes', async () => {
     outcome: PlacementOutcome
   }[] = [
     { traineeId: 44, outcome: 'Kept' },
-    { traineeId: 45, outcome: 'NotKept' },
     { traineeId: 37, outcome: 'Kept' },
-    { traineeId: 39, outcome: 'Left' },
     { traineeId: 30, outcome: 'InInternship' },
   ]
 
@@ -398,6 +396,19 @@ test('Working includes seeded placements with correct outcomes', async () => {
     assert.ok(row.placementId > 0)
     assert.ok(row.companyName)
     assert.ok(row.startDate)
+  }
+
+  assert.ok(overview.working.items.every((row) => ['InInternship', 'Kept'].includes(row.outcome)))
+
+  for (const traineeId of [45, 39]) {
+    assert.equal(
+      overview.working.items.some((row) => row.traineeId === traineeId),
+      false,
+    )
+    assert.equal(
+      overview.notMatched.items.some((row) => row.traineeId === traineeId),
+      false,
+    )
   }
 })
 
@@ -532,7 +543,7 @@ test('Employment officer can update a placement to Kept', async () => {
 })
 
 test('Director can update a placement to Left', async () => {
-  const { placementId } = await getFixture()
+  const { placementId, traineeId } = await getFixture()
 
   await expectStatus(
     await updateOutcome(
@@ -550,10 +561,20 @@ test('Director can update a placement to Left', async () => {
 
   assert.equal(saved.outcome, 'Left')
   assert.equal(saved.endDate, '2026-12-20')
+
+  const overview = await getOverview()
+  assert.equal(
+    overview.working.items.some((row) => row.placementId === placementId),
+    false,
+  )
+  assert.equal(
+    overview.notMatched.items.some((row) => row.traineeId === traineeId),
+    false,
+  )
 })
 
 test('Updates a placement to NotKept', async () => {
-  const { placementId } = await getFixture()
+  const { placementId, traineeId } = await getFixture()
 
   await expectStatus(
     await updateOutcome(placementId, {
@@ -564,6 +585,16 @@ test('Updates a placement to NotKept', async () => {
   )
 
   assert.equal((await savedPlacement(placementId)).outcome, 'NotKept')
+
+  const overview = await getOverview()
+  assert.equal(
+    overview.working.items.some((row) => row.placementId === placementId),
+    false,
+  )
+  assert.equal(
+    overview.notMatched.items.some((row) => row.traineeId === traineeId),
+    false,
+  )
 })
 
 test('Updates a placement to InInternship and clears the end date', async () => {

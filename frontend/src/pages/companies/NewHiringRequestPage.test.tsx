@@ -55,6 +55,9 @@ async function fillValidForm(
   await browser.type(form.getByLabelText('Trainees needed *'), '2')
 
   await browser.upload(form.getByLabelText('Job description (PDF) *'), createPdf())
+  await waitFor(() =>
+    expect(form.getByRole('button', { name: 'Create hiring request' })).toBeEnabled(),
+  )
 }
 
 function mockCreatedRequest(deadline: string | null) {
@@ -97,7 +100,7 @@ describe('New hiring request page', () => {
       form.getByRole('button', {
         name: 'Create hiring request',
       }),
-    ).toBeEnabled()
+    ).toBeDisabled()
   })
 
   it('uses the correct default form values', async () => {
@@ -117,29 +120,16 @@ describe('New hiring request page', () => {
     expect(form.getByLabelText('Company *')).toHaveValue('2')
   })
 
-  it('shows custom validation errors for missing required fields', async () => {
+  it('prevents submission until the required fields and JD are valid', async () => {
     const { browser, form } = await renderForm()
-
     const post = vi.spyOn(api, 'post')
-
-    await browser.click(
-      form.getByRole('button', {
-        name: 'Create hiring request',
-      }),
-    )
-
-    expect(form.getByText('Choose a company.')).toBeInTheDocument()
-
-    expect(form.getByText('Enter the role title.')).toBeInTheDocument()
-
-    expect(form.getByText('Choose a job description PDF.')).toBeInTheDocument()
-
-    expect(form.getByText('Check the fields marked in red.')).toBeInTheDocument()
-
-    expect(form.getByLabelText('Company *')).toHaveAttribute('aria-invalid', 'true')
-
-    expect(form.getByLabelText('Role title *')).toHaveAttribute('aria-invalid', 'true')
-
+    const submit = form.getByRole('button', { name: 'Create hiring request' })
+    expect(submit).toBeDisabled()
+    await browser.selectOptions(form.getByLabelText('Company *'), '2')
+    await browser.type(form.getByLabelText('Role title *'), 'QA frontend developer')
+    expect(submit).toBeDisabled()
+    await browser.upload(form.getByLabelText('Job description (PDF) *'), createPdf())
+    await waitFor(() => expect(submit).toBeEnabled())
     expect(post).not.toHaveBeenCalled()
   })
 
@@ -151,13 +141,10 @@ describe('New hiring request page', () => {
     await browser.clear(input)
     await browser.type(input, '0')
 
-    await browser.click(
-      form.getByRole('button', {
-        name: 'Create hiring request',
-      }),
-    )
-
-    expect(form.getByText('Enter a whole number between 1 and 2147483647.')).toBeInTheDocument()
+    expect(
+      await form.findByText('Enter a whole number between 1 and 2147483647.'),
+    ).toBeInTheDocument()
+    expect(form.getByRole('button', { name: 'Create hiring request' })).toBeDisabled()
   })
 
   it('rejects a fractional number of trainees', async () => {
@@ -168,13 +155,10 @@ describe('New hiring request page', () => {
     await browser.clear(input)
     await browser.type(input, '1.5')
 
-    await browser.click(
-      form.getByRole('button', {
-        name: 'Create hiring request',
-      }),
-    )
-
-    expect(form.getByText('Enter a whole number between 1 and 2147483647.')).toBeInTheDocument()
+    expect(
+      await form.findByText('Enter a whole number between 1 and 2147483647.'),
+    ).toBeInTheDocument()
+    expect(form.getByRole('button', { name: 'Create hiring request' })).toBeDisabled()
   })
 
   it('displays the selected PDF file', async () => {
@@ -414,7 +398,7 @@ describe('New hiring request page', () => {
       form.getByRole('button', {
         name: 'Create hiring request',
       }),
-    ).toBeEnabled()
+    ).toBeDisabled()
   })
 
   it('prevents creation when no partner companies exist', async () => {
@@ -463,5 +447,37 @@ describe('New hiring request page', () => {
     ).not.toBeInTheDocument()
 
     expect(post).not.toHaveBeenCalled()
+  })
+})
+
+describe('Pasted JD', () => {
+  it('switches to pasted text and validates its length', async () => {
+    const { browser, form } = await renderForm()
+    await browser.click(form.getByRole('radio', { name: 'Paste the text' }))
+    expect(form.queryByLabelText('Job description (PDF) *')).not.toBeInTheDocument()
+    await browser.type(form.getByLabelText('Job description text *'), 'a'.repeat(30))
+    expect(
+      await form.findByText('Enter at least 50 characters for the job description.'),
+    ).toBeInTheDocument()
+    expect(form.getByText('30 / 20,000 characters')).toBeInTheDocument()
+    expect(form.getByRole('button', { name: 'Create hiring request' })).toBeDisabled()
+  })
+
+  it('creates a text JD without sending the previously selected PDF', async () => {
+    const { browser, form, router } = await renderForm()
+    await fillValidForm(browser, form)
+    await browser.click(form.getByRole('radio', { name: 'Paste the text' }))
+    const jd = 'React, TypeScript and PostgreSQL developer with experience building REST APIs.'
+    await browser.type(form.getByLabelText('Job description text *'), jd)
+    const post = vi.spyOn(api, 'post')
+    const submit = form.getByRole('button', { name: 'Create hiring request' })
+    await waitFor(() => expect(submit).toBeEnabled())
+    await browser.click(submit)
+    expect(await screen.findByText(jd)).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/hiring-requests/6')
+    const body = post.mock.calls[0]?.[1]
+    if (!(body instanceof FormData)) throw new Error('Expected FormData')
+    expect(body.get('jdText')).toBe(jd)
+    expect(body.has('jd')).toBe(false)
   })
 })

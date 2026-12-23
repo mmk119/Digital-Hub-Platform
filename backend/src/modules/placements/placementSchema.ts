@@ -41,3 +41,15 @@ export const placementOutcomeBodySchema = z
 export type PlacementOutcome = z.infer<typeof placementOutcomeSchema>
 export type PlacementOverviewQuery = z.infer<typeof placementOverviewQuerySchema>
 export type PlacementOutcomeBody = z.infer<typeof placementOutcomeBodySchema>
+// PATCH /api/matches/:id/answer
+export const matchAnswerBodySchema = z
+  .strictObject({
+    answer: z.enum(['Accepted', 'NotAccepted']),
+    startDate: dateSchema.nullable().optional(),
+  })
+  .refine((body) => body.answer !== 'Accepted' || body.startDate != null, {
+    path: ['startDate'],
+    message: 'Enter the start date.',
+  })
+
+export type MatchAnswerBody = z.infer<typeof matchAnswerBodySchema>

@@ -71,7 +71,8 @@ export interface HiringRequestListItem extends CompanyHiringRequest {
 }
 
 export interface HiringRequestDetail extends HiringRequestListItem {
-  jdUrl: string
+  jdUrl: string | null
+  jdText?: string | null
   warning: string | null
 }
 
@@ -80,7 +81,8 @@ export interface HiringRequestBody {
   roleTitle: string
   developersNeeded: number
   deadline?: string
-  jd: File
+  jd?: File
+  jdText?: string
 }
 
 export interface HiringRequestQuery {
@@ -91,3 +93,17 @@ export interface HiringRequestQuery {
 export interface HiringRequestStatusBody {
   status: 'Cancelled' | 'Closed'
 }
+
+export interface SentMatch {
+  matchId: number
+  hiringRequestId: number
+  traineeId: number
+  traineeName: string
+  status: 'Sent' | 'Accepted' | 'NotAccepted'
+  sentAt: string
+  answeredAt: string | null
+  placementId: number | null
+  startDate: string | null
+}
+
+export type MatchAnswerBody = { answer: 'Accepted'; startDate: string } | { answer: 'NotAccepted' }

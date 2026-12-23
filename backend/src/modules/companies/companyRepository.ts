@@ -53,7 +53,7 @@ export type HiringRequest = {
   roleTitle: string
   developersNeeded: number
   deadline: string | null
-  jdFilePath: string
+  jdFilePath: string | null
   jdText: string | null
   status: HiringStatus
   createdBy: number
@@ -75,7 +75,7 @@ export type HiringRequestListItem = {
 }
 
 export type HiringRequestDetail = HiringRequestListItem & {
-  jdFilePath: string
+  jdFilePath: string | null
   jdText: string | null
 }
 
@@ -358,7 +358,7 @@ export async function findHiringRequestById(id: number): Promise<HiringRequestDe
 // Save the request and the text extracted from its JD.
 export async function createHiringRequest(
   body: HiringRequestBody,
-  jdFilePath: string,
+  jdFilePath: string | null,
   jdText: string,
   createdBy: number,
 ): Promise<HiringRequest> {
