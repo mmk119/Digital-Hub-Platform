@@ -23,3 +23,11 @@ placementRoutes.get(
   placementController.getSentMatches,
 )
 placementRoutes.patch('/matches/:id/answer', ...placementAccess, placementController.answerMatch)
+
+// No trainee id is accepted from the URL or query string.
+placementRoutes.get(
+  '/me/home',
+  requireAuth,
+  requireRole('Trainee'),
+  placementController.getTraineeHome,
+)

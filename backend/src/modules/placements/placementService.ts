@@ -164,3 +164,9 @@ export async function answerMatch(rawId: unknown, input: unknown, userId: number
     return answered
   })
 }
+
+export async function getTraineeHome(userId: number) {
+  const home = await placementRepository.findTraineeHome(userId)
+  if (!home) throw new HttpError(404, 'Trainee not found.')
+  return home
+}

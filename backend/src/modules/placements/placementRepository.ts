@@ -417,3 +417,92 @@ export async function findAnsweredMatch(id: number, client: PoolClient): Promise
   )
   return result.rows[0]
 }
+
+export type TraineeHome = {
+  fullName: string
+  cohortName: string | null
+  today: {
+    status: 'Present' | 'Late' | 'Absent' | 'Excused'
+    mode: 'Onsite' | 'Remote'
+  } | null
+  rate: number | null
+  minRate: number
+  pendingAbsenceRequests: number
+  placement: {
+    stage: 'NotMatched' | 'Matched' | 'Working' | 'Finished'
+    companyName: string | null
+  }
+}
+
+// All parts are read in one snapshot and are scoped to the signed-in trainee.
+// Use the latest enrollment, as on the placement board. Count recorded days
+// within that enrollment (including both boundaries), like the register.
+export async function findTraineeHome(traineeId: number): Promise<TraineeHome | null> {
+  const result = await pool.query<TraineeHome>(
+    `
+    WITH latest_enrollment AS (
+      SELECT e.CohortID, e.JoinedAt, e.LeftAt
+      FROM Enrollments e
+      WHERE e.TraineeID = $1
+      ORDER BY e.JoinedAt DESC, e.EnrollmentID DESC
+      LIMIT 1
+    ),
+    current_day AS (
+      SELECT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Beirut')::date AS today
+    ),
+    days AS (
+      SELECT d.AttendanceDate, d.Mode, COALESCE(r.Status, 'Absent') AS Status
+      FROM latest_enrollment e
+      JOIN AttendanceDays d ON d.CohortID = e.CohortID
+        AND d.AttendanceDate >= e.JoinedAt
+        AND (e.LeftAt IS NULL OR d.AttendanceDate <= e.LeftAt)
+      LEFT JOIN AttendanceRecords r ON r.AttendanceDayID = d.AttendanceDayID
+        AND r.TraineeID = $1
+      WHERE d.AttendanceDate <= (SELECT today FROM current_day)
+    ),
+    placement_candidates AS (
+      SELECT c.CompanyName,
+        CASE
+          WHEN p.Outcome IN ('InInternship', 'Kept') THEN 'Working'
+          WHEN m.Status = 'Sent' AND m.AnsweredAt IS NULL THEN 'Matched'
+          ELSE 'Finished'
+        END AS stage,
+        CASE
+          WHEN p.Outcome IN ('InInternship', 'Kept') THEN 1
+          WHEN m.Status = 'Sent' AND m.AnsweredAt IS NULL THEN 2
+          ELSE 3
+        END AS priority,
+        COALESCE(p.StartDate, m.SentAt::date) AS relevant_date,
+        m.MatchID
+      FROM Matches m
+      JOIN HiringRequests hr ON hr.HiringRequestID = m.HiringRequestID
+      JOIN Companies c ON c.CompanyID = hr.CompanyID
+      LEFT JOIN Placements p ON p.MatchID = m.MatchID
+      WHERE m.TraineeID = $1
+        AND (p.PlacementID IS NOT NULL OR (m.Status = 'Sent' AND m.AnsweredAt IS NULL))
+    )
+    SELECT u.FullName AS "fullName",
+      'Cohort ' || c.CohortNumber AS "cohortName",
+      (SELECT jsonb_build_object('status', d.Status, 'mode', d.Mode)
+       FROM days d WHERE d.AttendanceDate = (SELECT today FROM current_day)) AS today,
+      (SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE Status IN ('Present', 'Late'))
+                    / NULLIF(COUNT(*), 0), 1)::float8 FROM days) AS rate,
+      COALESCE((SELECT SettingValue::float8 FROM Settings
+                WHERE SettingKey = 'min_attendance_rate'), 80) AS "minRate",
+      (SELECT COUNT(*)::int FROM AbsenceRequests a
+       WHERE a.TraineeID = $1 AND a.Status = 'Pending') AS "pendingAbsenceRequests",
+      COALESCE(
+        (SELECT jsonb_build_object('stage', stage, 'companyName', CompanyName)
+         FROM placement_candidates
+         ORDER BY priority, relevant_date DESC NULLS LAST, MatchID DESC LIMIT 1),
+        jsonb_build_object('stage', 'NotMatched', 'companyName', NULL)
+      ) AS placement
+    FROM Users u
+    LEFT JOIN latest_enrollment e ON TRUE
+    LEFT JOIN Cohorts c ON c.CohortID = e.CohortID
+    WHERE u.UserID = $1 AND u.Role = 'Trainee'
+    `,
+    [traineeId],
+  )
+  return result.rows[0] ?? null
+}
