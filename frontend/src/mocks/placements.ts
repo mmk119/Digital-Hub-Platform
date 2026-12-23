@@ -9,6 +9,7 @@ import type {
   WorkingTrainee,
 } from '../pages/placements/types'
 import { signedInUser } from './auth'
+import { getMockCompanyPlacements } from './companies'
 import { excelFile } from './excelFile'
 
 function trainee(traineeId: number, traineeName: string, cohortNumber: number): PlacementTrainee {
@@ -193,7 +194,9 @@ export const placementHandlers = [
 
     if (refused) return refused
 
-    const placement = working.find((item) => item.placementId === Number(params.id))
+    // The company profile has its own existing mock history fixtures.
+    const allPlacements = [...working, ...getMockCompanyPlacements()]
+    const placement = allPlacements.find((item) => item.placementId === Number(params.id))
 
     if (!placement) {
       return HttpResponse.json({ error: 'Placement not found.' }, { status: 404 })
@@ -237,7 +240,7 @@ export const placementHandlers = [
 
     if (
       active &&
-      working.some(
+      allPlacements.some(
         (item) =>
           item.traineeId === placement.traineeId &&
           item.placementId !== placement.placementId &&
@@ -258,7 +261,7 @@ export const placementHandlers = [
     return HttpResponse.json({
       data: {
         placementId: placement.placementId,
-        matchId: placement.matchId,
+        matchId: 'matchId' in placement ? placement.matchId : placement.placementId,
         startDate: placement.startDate,
         endDate: placement.endDate,
         outcome: placement.outcome,

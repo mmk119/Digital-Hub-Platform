@@ -13,6 +13,7 @@ import {
   type Column,
 } from '../../components'
 import { useApi } from '../../hooks/useApi'
+import PlacementOutcomeForm from '../placements/PlacementOutcomeForm'
 import { CompanyForm } from './CompanyForm'
 import type { CompanyHiringRequest, CompanyPlacement, CompanyProfile } from './types'
 
@@ -148,6 +149,27 @@ interface CompanyDetailsProps {
 
 function CompanyDetails({ company, canManage, onReload }: CompanyDetailsProps) {
   const [editing, setEditing] = useState(false)
+  const [selectedPlacement, setSelectedPlacement] = useState<CompanyPlacement | null>(null)
+
+  const historyColumns: Column<CompanyPlacement>[] = canManage
+    ? [
+        ...placementColumns,
+        {
+          key: 'actions',
+          header: 'Actions',
+          hideLabelOnCard: true,
+          render: (placement) => (
+            <Button
+              variant="quiet"
+              aria-label={`Correct outcome for ${placement.traineeName}`}
+              onClick={() => setSelectedPlacement(placement)}
+            >
+              Correct outcome
+            </Button>
+          ),
+        },
+      ]
+    : placementColumns
 
   const finishedPlacements = company.placements.filter(
     (placement) => placement.outcome !== 'InInternship',
@@ -322,7 +344,7 @@ function CompanyDetails({ company, canManage, onReload }: CompanyDetailsProps) {
 
         <Table
           caption="Company placements"
-          columns={placementColumns}
+          columns={historyColumns}
           rows={company.placements}
           rowKey={(placement) => placement.placementId}
           empty={{
@@ -331,6 +353,18 @@ function CompanyDetails({ company, canManage, onReload }: CompanyDetailsProps) {
           }}
         />
       </section>
+
+      {selectedPlacement && canManage && (
+        <PlacementOutcomeForm
+          placement={{ ...selectedPlacement, companyName: company.companyName }}
+          title="Correct outcome"
+          onClose={() => setSelectedPlacement(null)}
+          onSaved={() => {
+            setSelectedPlacement(null)
+            onReload()
+          }}
+        />
+      )}
 
       {editing && canManage && (
         <CompanyForm company={company} onClose={() => setEditing(false)} onSaved={companySaved} />

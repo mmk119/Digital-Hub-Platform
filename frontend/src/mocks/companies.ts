@@ -84,7 +84,7 @@ const hiringRequests: (CompanyHiringRequest & { companyId: number })[] = [
   },
 ]
 
-const placements: (CompanyPlacement & { companyId: number })[] = [
+const seedPlacements: (CompanyPlacement & { companyId: number })[] = [
   {
     companyId: 1,
     placementId: 1,
@@ -110,10 +110,16 @@ const placements: (CompanyPlacement & { companyId: number })[] = [
 ]
 
 let companies = seedCompanies.map((company) => ({ ...company }))
+let placements = structuredClone(seedPlacements)
+
+export function getMockCompanyPlacements() {
+  return placements
+}
 
 // Restore the original companies before running another test.
 export function resetCompanyMocks() {
   companies = seedCompanies.map((company) => ({ ...company }))
+  placements = structuredClone(seedPlacements)
 }
 
 function toListItem(company: Company): CompanyListItem {

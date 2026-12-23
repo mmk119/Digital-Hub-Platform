@@ -1,14 +1,16 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { resetCompanyMocks } from '../../mocks/companies'
+import { resetPlacementMocks } from '../../mocks/placements'
 import { server } from '../../mocks/server'
 import { renderApp } from '../../test/renderApp'
 import type { CompanyProfile } from './types'
 
 beforeEach(() => {
   resetCompanyMocks()
+  resetPlacementMocks()
 })
 
 async function openProfile(userId = 1) {
@@ -224,6 +226,98 @@ describe('Company profile page', () => {
     expect(table.getByText('Frontend developer')).toBeInTheDocument()
 
     expect(table.queryByRole('link', { name: 'Frontend developer' })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    { outcome: 'Left', label: 'Left', userId: 9 },
+    { outcome: 'NotKept', label: 'Not kept', userId: 1 },
+  ] as const)(
+    'corrects a $label placement and refreshes the track record',
+    async ({ outcome, label, userId }) => {
+      const browser = userEvent.setup()
+      await openProfile(userId)
+
+      const placementRow = () =>
+        within(screen.getByRole('table', { name: 'Company placements' })).getByRole('row', {
+          name: /Mohammad Kassem/,
+        })
+      const openCorrection = async () => {
+        await browser.click(
+          within(placementRow()).getByRole('button', {
+            name: 'Correct outcome for Mohammad Kassem',
+          }),
+        )
+        return within(await screen.findByRole('dialog', { name: 'Correct outcome' }))
+      }
+
+      let dialog = await openCorrection()
+      expect(dialog.getByLabelText('Outcome')).toHaveValue('Kept')
+      expect(dialog.getByLabelText('End date')).toHaveValue('2026-12-10')
+      await browser.selectOptions(dialog.getByLabelText('Outcome'), outcome)
+      await browser.click(dialog.getByRole('button', { name: 'Save outcome' }))
+      await waitFor(() => expect(placementRow()).toHaveTextContent(label))
+      expect(screen.getByText('Kept trainees').parentElement).toHaveTextContent('0')
+      expect(screen.getByText('Retention rate').parentElement).toHaveTextContent('0%')
+
+      dialog = await openCorrection()
+      expect(dialog.getByLabelText('Outcome')).toHaveValue(outcome)
+      await browser.selectOptions(dialog.getByLabelText('Outcome'), 'Kept')
+      await browser.click(dialog.getByRole('button', { name: 'Save outcome' }))
+      await waitFor(() => expect(placementRow()).toHaveTextContent('Kept'))
+      expect(screen.getByText('Kept trainees').parentElement).toHaveTextContent('1')
+      expect(screen.getByText('Retention rate').parentElement).toHaveTextContent('100%')
+    },
+  )
+
+  it('does not offer outcome correction to the admin', async () => {
+    await openProfile(2)
+    expect(screen.queryByRole('button', { name: /Correct outcome for/ })).not.toBeInTheDocument()
+  })
+
+  it('validates the end date and allows cancelling without saving', async () => {
+    const browser = userEvent.setup()
+    await openProfile(9)
+    const row = within(screen.getByRole('table', { name: 'Company placements' })).getByRole('row', {
+      name: /Mohammad Kassem/,
+    })
+    await browser.click(
+      within(row).getByRole('button', { name: 'Correct outcome for Mohammad Kassem' }),
+    )
+    const dialog = within(await screen.findByRole('dialog', { name: 'Correct outcome' }))
+    await browser.selectOptions(dialog.getByLabelText('Outcome'), 'Left')
+    fireEvent.change(dialog.getByLabelText('End date'), { target: { value: '' } })
+    await browser.click(dialog.getByRole('button', { name: 'Save outcome' }))
+    expect(dialog.getByText('An end date is required for this outcome.')).toBeInTheDocument()
+    await browser.click(dialog.getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('dialog', { name: 'Correct outcome' })).not.toBeInTheDocument()
+    expect(row).toHaveTextContent('Kept')
+  })
+
+  it('keeps the correction form open when the server refuses another active placement', async () => {
+    const browser = userEvent.setup()
+    server.use(
+      http.put('*/api/placements/:id', () =>
+        HttpResponse.json(
+          { error: 'This trainee already has an active placement.' },
+          { status: 409 },
+        ),
+      ),
+    )
+    await openProfile(9)
+    const row = within(screen.getByRole('table', { name: 'Company placements' })).getByRole('row', {
+      name: /Mohammad Kassem/,
+    })
+    await browser.click(
+      within(row).getByRole('button', { name: 'Correct outcome for Mohammad Kassem' }),
+    )
+    const dialog = within(await screen.findByRole('dialog', { name: 'Correct outcome' }))
+    await browser.selectOptions(dialog.getByLabelText('Outcome'), 'InInternship')
+    await browser.click(dialog.getByRole('button', { name: 'Save outcome' }))
+    expect(await dialog.findByRole('alert')).toHaveTextContent(
+      'This trainee already has an active placement.',
+    )
+    expect(screen.getByRole('dialog', { name: 'Correct outcome' })).toBeInTheDocument()
+    expect(row).toHaveTextContent('Kept')
   })
 
   it('opens the edit form with the existing company information', async () => {

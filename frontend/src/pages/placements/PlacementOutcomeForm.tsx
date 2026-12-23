@@ -12,13 +12,24 @@ import type {
 const outcomes: PlacementOutcome[] = ['InInternship', 'Kept', 'NotKept', 'Left']
 
 interface PlacementOutcomeFormProps {
-  placement: WorkingTrainee
+  placement: Pick<
+    WorkingTrainee,
+    | 'placementId'
+    | 'traineeName'
+    | 'companyName'
+    | 'roleTitle'
+    | 'startDate'
+    | 'endDate'
+    | 'outcome'
+  >
+  title?: string
   onClose: () => void
   onSaved: () => void
 }
 
 export default function PlacementOutcomeForm({
   placement,
+  title = 'Update outcome',
   onClose,
   onSaved,
 }: PlacementOutcomeFormProps) {
@@ -97,7 +108,7 @@ export default function PlacementOutcomeForm({
   return (
     <SidePanel
       open
-      title="Update outcome"
+      title={title}
       onClose={close}
       footer={
         <>
