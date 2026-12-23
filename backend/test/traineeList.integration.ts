@@ -282,13 +282,21 @@ test('Rates: a missing mark counts as absent, the absence rate leaves excused ou
     // Only excused days: nothing counts for the absence rate
     assert.deepEqual(rates(excusedOnly), [0, null, true])
 
-    // The minimum comes from Settings
+    // The minimum comes from Settings, and the page gets the same number the flags use
+    assert.equal(await trainees.findMinRate(db), 80)
     await db.query(
       "UPDATE Settings SET SettingValue = '30' WHERE SettingKey = 'min_attendance_rate'",
     )
+    assert.equal(await trainees.findMinRate(db), 30)
     const lower = new Map((await s.list()).map((row) => [row.userId, row]))
     assert.equal(lower.get(mixed)!.belowMinimum, false)
     assert.equal(lower.get(excusedOnly)!.belowMinimum, true)
+
+    // Without the setting, the minimum is 80
+    await db.query("DELETE FROM Settings WHERE SettingKey = 'min_attendance_rate'")
+    assert.equal(await trainees.findMinRate(db), 80)
+    const fallback = new Map((await s.list()).map((row) => [row.userId, row]))
+    assert.equal(fallback.get(mixed)!.belowMinimum, true)
   })
 })
 
@@ -332,10 +340,14 @@ function get(path: string, userId?: number) {
   })
 }
 
-async function rowsOf(path: string, userId: number) {
+async function bodyOf(path: string, userId: number) {
   const response = await get(path, userId)
   assert.equal(response.status, 200, path)
-  return ((await response.json()) as { data: Record<string, unknown>[] }).data
+  return (await response.json()) as { data: Record<string, unknown>[]; minRate: number }
+}
+
+async function rowsOf(path: string, userId: number) {
+  return (await bodyOf(path, userId)).data
 }
 
 test('The list: nobody signed in 401, the officer and a trainee 403, the trainer their cohorts', async () => {
@@ -363,11 +375,13 @@ test('As Joseph: Working and under 80% keep only those trainees', async () => {
     assert.equal(typeof row.company, 'string')
   }
 
-  const low = await rowsOf('?underMinimum=true', JOSEPH)
+  // The list says which minimum its flags use: the one in Settings
+  const { data: low, minRate } = await bodyOf('?underMinimum=true', JOSEPH)
+  assert.equal(minRate, 80)
   assert.ok(low.some((row) => row.fullName === 'Bilal Odeh'))
   for (const row of low) {
     assert.equal(row.belowMinimum, true)
-    assert.ok((row.attendanceRate as number) < 80)
+    assert.ok((row.attendanceRate as number) < minRate)
   }
 
   const waiting = await rowsOf('?matchingStatus=Waiting&cohortId=3', JOSEPH)
@@ -403,6 +417,7 @@ test('The profile has the summary: both rates, the minimum flag, the status and 
   assert.equal(data.fullName, 'Bilal Odeh')
   assert.equal(typeof data.absenceRate, 'number')
   assert.equal(data.belowMinimum, true)
+  assert.equal(data.minRate, 80)
   assert.ok(typeof data.matchingStatus === 'string')
   assert.ok('company' in data)
   const history = data.enrollmentHistory as Record<string, unknown>[]

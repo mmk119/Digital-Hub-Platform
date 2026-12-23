@@ -19,7 +19,8 @@ function Item({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export function TraineeSummary({ trainee }: { trainee: TraineeProfile }) {
-  const { attendanceRate, absenceRate, belowMinimum, matchingStatus, company, githubUrl } = trainee
+  const { attendanceRate, absenceRate, belowMinimum, minRate, matchingStatus, company, githubUrl } =
+    trainee
   const work = companyLine(matchingStatus, company)
   const github = githubUrl && GITHUB.test(githubUrl) ? githubUrl : null
 
@@ -38,7 +39,7 @@ export function TraineeSummary({ trainee }: { trainee: TraineeProfile }) {
           ) : (
             <span className={belowMinimum ? 'text-danger' : ''}>
               {percent(attendanceRate)}
-              {belowMinimum && <span className="font-normal"> (under the minimum)</span>}
+              {belowMinimum && <span className="font-normal"> (under the {minRate}% minimum)</span>}
             </span>
           )}
         </Item>

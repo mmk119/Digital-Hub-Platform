@@ -115,6 +115,7 @@ describe('trainee profile summary', () => {
             attendanceRate: 72.5,
             absenceRate: 27.5,
             belowMinimum: true,
+            minRate: 75,
             matchingStatus: 'Working',
             company: 'Olive Cloud',
             enrollmentHistory: [
@@ -137,7 +138,8 @@ describe('trainee profile summary', () => {
     renderApp('/trainees/30', DIRECTOR)
     const summary = await screen.findByRole('region', { name: 'Summary' })
     expect(within(summary).getByText('72.5%').closest('span')).toHaveClass('text-danger')
-    expect(within(summary).getByText(/under the minimum/)).toBeInTheDocument()
+    // The minimum the API sent, not a fixed 80
+    expect(within(summary).getByText(/under the 75% minimum/)).toBeInTheDocument()
     expect(within(summary).getByText('Works at Olive Cloud')).toBeInTheDocument()
     expect(within(summary).getByText('Working')).toBeInTheDocument()
     expect(within(summary).queryByRole('link', { name: 'GitHub' })).not.toBeInTheDocument()

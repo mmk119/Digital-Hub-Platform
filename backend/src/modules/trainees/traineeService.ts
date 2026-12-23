@@ -22,7 +22,12 @@ function trainerScope(user: AuthUser): number | null {
 export const traineeService = {
   async listTrainees(query: unknown, user: AuthUser) {
     const trainerId = trainerScope(user)
-    return traineeRepository.findTrainees(parseInput(listTraineesSchema, query), trainerId)
+    const filters = parseInput(listTraineesSchema, query)
+    const [trainees, minRate] = await Promise.all([
+      traineeRepository.findTrainees(filters, trainerId),
+      traineeRepository.findMinRate(),
+    ])
+    return { trainees, minRate }
   },
 
   async getTrainee(value: unknown, user: AuthUser) {
@@ -43,6 +48,7 @@ export const traineeService = {
       attendanceRate: latest?.attendanceRate ?? null,
       absenceRate: latest?.absenceRate ?? null,
       belowMinimum: latest?.belowMinimum ?? false,
+      minRate: await traineeRepository.findMinRate(),
     }
   },
 

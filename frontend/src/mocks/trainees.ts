@@ -16,6 +16,7 @@ const seedProfiles: TraineeProfile[] = [
     attendanceRate: 95,
     absenceRate: 5,
     belowMinimum: false,
+    minRate: 80,
     matchingStatus: 'NeverSent',
     company: null,
     enrollmentHistory: [
@@ -56,6 +57,7 @@ const seedProfiles: TraineeProfile[] = [
     attendanceRate: null,
     absenceRate: null,
     belowMinimum: false,
+    minRate: 80,
     matchingStatus: 'NeverSent',
     company: null,
     enrollmentHistory: [
@@ -141,6 +143,7 @@ export const traineeHandlers = [
     const under = params.get('underMinimum')
 
     return HttpResponse.json({
+      minRate: 80,
       data: traineeList.filter(
         (trainee) =>
           (!scope || scope.includes(trainee.cohortNumber)) &&

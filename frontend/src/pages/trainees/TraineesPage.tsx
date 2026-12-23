@@ -7,7 +7,7 @@ import { Link } from 'react-router'
 import { api } from '../../api/client'
 import { StatusPill, statusLabel, Table, type Column } from '../../components'
 import { useApi } from '../../hooks/useApi'
-import { ATTENDANCE_MINIMUM, percent, type Cohort } from '../cohorts/cohortTypes'
+import { percent, type Cohort } from '../cohorts/cohortTypes'
 import { MATCHING_STATUSES, type MatchingStatus, type TraineeListItem } from './types'
 
 // The status select also has "Not working", which is every status but Working
@@ -94,7 +94,7 @@ export default function TraineesPage() {
 
   const trainees = useApi(
     (signal) =>
-      api.get<{ data: TraineeListItem[] }>('/trainees', {
+      api.get<{ data: TraineeListItem[]; minRate: number }>('/trainees', {
         signal,
         query: {
           search: searchText || undefined,
@@ -110,6 +110,10 @@ export default function TraineesPage() {
   const cohorts = useApi((signal) => api.get<{ data: Cohort[] }>('/cohorts', { signal }), [])
 
   const rows = trainees.data?.data
+  // The minimum in Settings, sent with the list, so the words match the red flags
+  const minRate = trainees.data?.minRate
+  const underLabel =
+    minRate === undefined ? 'Under the attendance minimum' : `Under ${minRate}% attendance`
   const filtered = Boolean(searchText || cohortId || status || underMinimum)
   const below = rows?.filter((trainee) => trainee.belowMinimum).length ?? 0
   const working = rows?.filter((trainee) => trainee.matchingStatus === 'Working').length ?? 0
@@ -126,7 +130,7 @@ export default function TraineesPage() {
       {/* The top bar already says "Trainees", so the page starts with the count */}
       <p className="text-[17px] font-semibold text-heading" aria-live="polite">
         {rows
-          ? `${rows.length} ${rows.length === 1 ? 'trainee' : 'trainees'}, ${working} working, ${below} under ${ATTENDANCE_MINIMUM}%`
+          ? `${rows.length} ${rows.length === 1 ? 'trainee' : 'trainees'}, ${working} working, ${below} under ${minRate}%`
           : ' '}
       </p>
 
@@ -189,7 +193,7 @@ export default function TraineesPage() {
             checked={underMinimum}
             onChange={(event) => setUnderMinimum(event.target.checked)}
           />
-          Under {ATTENDANCE_MINIMUM}% attendance
+          {underLabel}
         </label>
       </div>
 

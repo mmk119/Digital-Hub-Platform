@@ -130,8 +130,42 @@ describe('trainees page', () => {
     expect(await screen.findByText('9 trainees, 1 working, 2 under 80%')).toBeInTheDocument()
   })
 
+  it('labels the filter and the count with the minimum the API sends', async () => {
+    server.use(
+      http.get('*/api/trainees', () =>
+        HttpResponse.json({
+          minRate: 90,
+          data: [
+            {
+              userId: 10,
+              fullName: 'Mohammad Kassem',
+              email: 'mohammad.kassem@digitalhub.test',
+              trackName: 'Full stack',
+              enrollmentId: 10,
+              cohortId: 4,
+              cohortNumber: 4,
+              joinedAt: '2026-10-15',
+              leftAt: null,
+              status: 'InTraining',
+              attendanceRate: 85,
+              absenceRate: 15,
+              belowMinimum: true,
+              matchingStatus: 'NeverSent',
+              company: null,
+            },
+          ],
+        }),
+      ),
+    )
+    renderApp('/trainees', DIRECTOR)
+
+    expect(await screen.findByText('1 trainee, 0 working, 1 under 90%')).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: 'Under 90% attendance' })).toBeInTheDocument()
+    expect(within(rowOf('Mohammad Kassem')).getByText('85%').className).toContain('text-danger')
+  })
+
   it('says when there are no trainees at all', async () => {
-    server.use(http.get('*/api/trainees', () => HttpResponse.json({ data: [] })))
+    server.use(http.get('*/api/trainees', () => HttpResponse.json({ data: [], minRate: 80 })))
     renderApp('/trainees', DIRECTOR)
     expect(await screen.findByText('No trainees yet')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Clear the filters' })).not.toBeInTheDocument()

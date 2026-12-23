@@ -254,6 +254,12 @@ export const traineeRepository = {
     return result.rows
   },
 
+  // The center's attendance minimum, so the page shows the same number the flags use
+  async findMinRate(db: Database = pool): Promise<number> {
+    const result = await db.query<{ minRate: number }>(`SELECT ${minRateSql}::float8 AS "minRate"`)
+    return result.rows[0].minRate
+  },
+
   async findTrainees(
     query: ListTraineesQuery,
     trainerId: number | null,

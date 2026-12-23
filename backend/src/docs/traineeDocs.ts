@@ -50,6 +50,7 @@ const profile = {
   attendanceRate: rate,
   absenceRate: rate,
   belowMinimum: { type: 'boolean' },
+  minRate: { type: 'number', example: 80, description: 'min_attendance_rate in Settings' },
   ...matching,
 }
 const listItem = {
@@ -113,10 +114,25 @@ export const traineePaths = {
         },
       ],
       responses: {
-        200: success('Matching enrollments', {
-          type: 'array',
-          items: { type: 'object', properties: listItem },
-        }),
+        200: {
+          description: 'One row per trainee, and the attendance minimum the flags use',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['data', 'minRate'],
+                properties: {
+                  data: { type: 'array', items: { type: 'object', properties: listItem } },
+                  minRate: {
+                    type: 'number',
+                    example: 80,
+                    description: 'min_attendance_rate in Settings, 80 when it is missing',
+                  },
+                },
+              },
+            },
+          },
+        },
         ...errors,
       },
     },

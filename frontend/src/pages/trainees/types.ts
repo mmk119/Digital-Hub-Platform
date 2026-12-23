@@ -53,6 +53,8 @@ export interface TraineeProfile {
   // The summary at the top of the profile: the current enrollment, or the last one
   absenceRate: number | null
   belowMinimum: boolean
+  // The center's attendance minimum (Settings), the one belowMinimum uses
+  minRate: number
   matchingStatus: MatchingStatus
   company: string | null
 }
