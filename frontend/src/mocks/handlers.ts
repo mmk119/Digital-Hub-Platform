@@ -11,7 +11,10 @@ import { searchHandlers } from './search'
 import { staffHandlers } from './staff'
 import { traineeHandlers } from './trainees'
 
+import { traineeHomeHandlers } from './traineeHome'
+
 export const handlers = [
+  ...traineeHomeHandlers,
   ...authHandlers,
   ...attendanceHandlers,
   ...cohortHandlers,

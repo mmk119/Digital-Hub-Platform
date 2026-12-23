@@ -2,6 +2,9 @@ import type { Request, Response } from 'express'
 import * as placementService from './placementService'
 
 export const placementController = {
+  async getTraineeHome(req: Request, res: Response): Promise<void> {
+    res.json({ data: await placementService.getTraineeHome(req.user!.id) })
+  },
   async getSentMatches(req: Request, res: Response): Promise<void> {
     res.json({ data: await placementService.getSentMatches(req.params.id) })
   },

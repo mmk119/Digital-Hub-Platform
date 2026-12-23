@@ -14,6 +14,7 @@ export const MOCK_USERS: AuthUser[] = [
   person(9, 'Mona Yehia', 'EmploymentOfficer'),
   person(10, 'Mohammad Kassem', 'Trainee'),
   person(12, 'Jeneen Abou Laila', 'Trainee'),
+  person(24, 'Bilal Odeh', 'Trainee'),
 ]
 
 const TURNED_OFF_EMAIL = 'iyad.mansi@digitalhub.test'
