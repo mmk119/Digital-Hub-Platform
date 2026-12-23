@@ -354,6 +354,8 @@ test('Creates a hiring request for Phoenician Pay and extracts JD text', async (
   assert.equal(row.createdBy, officer)
   assert.match(row.roleTitle, /^Hiring Test /)
   assert.match(row.path, /^jds\/[a-f0-9-]{36}\.pdf$/)
+  assert.equal(body.data.jdUrl, '/api/hiring-requests/' + body.data.hiringRequestId + '/jd')
+  assert.equal(body.data.jdText, null)
   assert.match(row.text, /React, Node\.js, Express, PostgreSQL/)
 
   await access(resolveStoredFile(row.path))
@@ -388,10 +390,18 @@ test('Creates a hiring request without a deadline', async () => {
   assert.equal((await saved(result.data.hiringRequestId)).deadline, null)
 })
 
-test('Rejects a missing JD PDF', async () => {
+test('Rejects a request with neither PDF nor pasted JD', async () => {
   const previousCount = await countTestRequests()
 
-  await expectStatus(await upload({}, null), 400)
+  const response = await upload({}, null)
+  const body = await response.json()
+  assert.equal(response.status, 400)
+  assert.ok(
+    body.details.some(
+      (detail: { field: string; message: string }) =>
+        detail.field === 'jd' && detail.message === 'Upload the JD as a PDF or paste its text.',
+    ),
+  )
 
   assert.equal(await countTestRequests(), previousCount)
 })
@@ -589,4 +599,67 @@ test('Returns 404 when the stored JD file is missing', async () => {
   await unlink(resolveStoredFile(row.path))
 
   await expectStatus(await request(`/hiring-requests/${id}/jd`, officer), 404)
+})
+
+const pastedJd = 'React, TypeScript, Node.js and PostgreSQL developer with REST API experience.'
+
+test('Creates a text-only hiring request and returns its pasted JD', async () => {
+  const response = await upload({ jdText: '  ' + pastedJd + '  ' }, null)
+  const body = await response.json()
+  assert.equal(response.status, 201, JSON.stringify(body))
+  assert.equal(body.data.jdUrl, null)
+  assert.equal(body.data.jdText, pastedJd)
+  assert.equal(body.data.warning, null)
+  assert.equal('jdFilePath' in body.data, false)
+  const id = body.data.hiringRequestId
+  const row = await saved(id)
+  assert.equal(row.path, null)
+  assert.equal(row.text, pastedJd)
+  const detail = await request('/hiring-requests/' + id, officer)
+  assert.equal(detail.status, 200)
+  const detailBody = await detail.json()
+  assert.equal(detailBody.data.jdText, pastedJd)
+  assert.equal(detailBody.data.jdUrl, null)
+  const download = await request('/hiring-requests/' + id + '/jd', officer)
+  assert.equal(download.status, 404)
+  assert.equal((await download.json()).error, 'This request has a pasted JD, not a file.')
+})
+
+test('Rejects a PDF and pasted JD together', async () => {
+  const previousCount = await countTestRequests()
+  const response = await upload({ jdText: pastedJd })
+  const body = await response.json()
+  assert.equal(response.status, 400)
+  assert.ok(
+    body.details.some(
+      (detail: { field: string; message: string }) =>
+        detail.field === 'jd' &&
+        detail.message === 'Upload the JD as a PDF or paste its text, not both.',
+    ),
+  )
+  assert.equal(await countTestRequests(), previousCount)
+})
+
+test('Rejects too short or too long pasted JDs', async () => {
+  const previousCount = await countTestRequests()
+  for (const jdText of ['a'.repeat(30), 'a'.repeat(20001)]) {
+    const response = await upload({ jdText }, null)
+    const body = await response.json()
+    assert.equal(response.status, 400)
+    assert.ok(body.details.some((detail: { field: string }) => detail.field === 'jdText'))
+  }
+  assert.equal(await countTestRequests(), previousCount)
+})
+
+test('Database refuses a request with no JD file or nonblank text', async () => {
+  for (const text of [null, '   ']) {
+    await assert.rejects(
+      pool.query(
+        `INSERT INTO HiringRequests (CompanyID, RoleTitle, DevelopersNeeded, JdFilePath, JdText, CreatedBy)
+       VALUES (3, $1, 1, NULL, $2, $3)`,
+        [prefix + ' missing JD', text, officer],
+      ),
+      { code: '23514', constraint: 'chk_jd_given' },
+    )
+  }
 })

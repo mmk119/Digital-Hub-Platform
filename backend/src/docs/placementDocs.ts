@@ -72,6 +72,29 @@ function placementGroup(schemaName: string) {
 }
 
 export const placementSchemas = {
+  MatchAnswerBody: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['answer'],
+    properties: {
+      answer: { type: 'string', enum: ['Accepted', 'NotAccepted'] },
+      startDate: { ...date, nullable: true, description: 'Required for Accepted.' },
+    },
+  },
+  SentMatch: {
+    type: 'object',
+    properties: {
+      matchId: id,
+      hiringRequestId: id,
+      traineeId: id,
+      traineeName: { type: 'string' },
+      status: { type: 'string', enum: ['Sent', 'Accepted', 'NotAccepted'] },
+      sentAt: { type: 'string' },
+      answeredAt: { type: 'string', nullable: true },
+      placementId: { ...id, nullable: true },
+      startDate: { ...date, nullable: true },
+    },
+  },
   PlacementOutcome: outcome,
 
   NotMatchedTrainee: {
@@ -168,6 +191,44 @@ const commonErrors = {
 }
 
 export const placementPaths = {
+  '/hiring-requests/{id}/sent-matches': {
+    get: {
+      tags: ['Placements'],
+      summary: 'List sent trainees and their answers',
+      description:
+        'Only Sent, Accepted and NotAccepted matches. Director and Employment Officer only.',
+      parameters: [{ $ref: '#/components/parameters/Id' }],
+      responses: {
+        200: dataResponse('Sent matches', {
+          type: 'array',
+          items: { $ref: '#/components/schemas/SentMatch' },
+        }),
+        ...commonErrors,
+        404: { $ref: '#/components/responses/NotFound' },
+      },
+    },
+  },
+  '/matches/{id}/answer': {
+    patch: {
+      tags: ['Placements'],
+      summary: 'Record a company answer',
+      description:
+        'Answer once. Acceptance creates a placement. The last answer closes the request. Director and Employment Officer only.',
+      parameters: [{ $ref: '#/components/parameters/Id' }],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': { schema: { $ref: '#/components/schemas/MatchAnswerBody' } },
+        },
+      },
+      responses: {
+        200: dataResponse('Company answer recorded', { $ref: '#/components/schemas/SentMatch' }),
+        ...commonErrors,
+        404: { $ref: '#/components/responses/NotFound' },
+        409: { $ref: '#/components/responses/Conflict' },
+      },
+    },
+  },
   '/placements/overview': {
     get: {
       tags: ['Placements'],
@@ -176,7 +237,7 @@ export const placementPaths = {
         'Returns three columns with their items and counts. ' +
         'Not matched includes trainees in training or graduated without a Sent or Accepted match and without a placement. ' +
         'Matched includes unanswered Sent matches. ' +
-        'Working includes all placement records and their outcomes. ' +
+        'Working includes only placements with InInternship or Kept outcomes. Historical placements are preserved. ' +
         'Available to Director and Employment Officer.',
       parameters: [
         {

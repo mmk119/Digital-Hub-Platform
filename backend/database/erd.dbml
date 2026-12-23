@@ -359,8 +359,8 @@ Table HiringRequests {
   RoleTitle varchar(150) [not null]
   DevelopersNeeded int [note: 'CHECK above 0']
   Deadline date
-  JdFilePath varchar(255) [not null]
-  JdText text [note: 'read from the JD']
+  JdFilePath varchar(255) [note: 'optional when JD text is provided']
+  JdText text [note: 'extracted or pasted; CHECK file path or nonblank text']
   Status hiring_status [default: 'Open']
   CreatedBy int [not null, ref: > Users.UserID]
   CreatedAt timestamp [default: `now()`]

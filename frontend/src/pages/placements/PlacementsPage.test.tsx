@@ -388,10 +388,12 @@ describe('Placement outcome form', () => {
     )
 
     await waitFor(() => {
-      expect(workingCard('Fadi Issa').getByText('Left')).toBeInTheDocument()
+      expect(workingColumn().getByLabelText('1 cards')).toBeInTheDocument()
+      expect(workingColumn().queryByRole('heading', { name: 'Fadi Issa' })).not.toBeInTheDocument()
     })
 
-    expect(workingCard('Fadi Issa').getByText('Ended Dec 20, 2026')).toBeInTheDocument()
+    expect(notMatchedColumn().queryByRole('heading', { name: 'Fadi Issa' })).not.toBeInTheDocument()
+    expect(workingColumn().getByRole('heading', { name: 'Karim Aoun' })).toBeInTheDocument()
   })
 
   it('requires an end date for Left', async () => {
@@ -462,8 +464,11 @@ describe('Placement outcome form', () => {
     )
 
     await waitFor(() => {
-      expect(workingCard('Fadi Issa').getByText('Not kept')).toBeInTheDocument()
+      expect(workingColumn().getByLabelText('1 cards')).toBeInTheDocument()
+      expect(workingColumn().queryByRole('heading', { name: 'Fadi Issa' })).not.toBeInTheDocument()
     })
+
+    expect(notMatchedColumn().queryByRole('heading', { name: 'Fadi Issa' })).not.toBeInTheDocument()
   })
 })
 

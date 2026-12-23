@@ -1,3 +1,4 @@
+import type { PoolClient } from 'pg'
 import { pool } from '../../db/database'
 import { escapeLike, likePattern } from '../../utils/like'
 import type {
@@ -54,7 +55,7 @@ export type HiringRequest = {
   roleTitle: string
   developersNeeded: number
   deadline: string | null
-  jdFilePath: string
+  jdFilePath: string | null
   jdText: string | null
   status: HiringStatus
   createdBy: number
@@ -76,7 +77,7 @@ export type HiringRequestListItem = {
 }
 
 export type HiringRequestDetail = HiringRequestListItem & {
-  jdFilePath: string
+  jdFilePath: string | null
   jdText: string | null
 }
 
@@ -359,7 +360,7 @@ export async function findHiringRequestById(id: number): Promise<HiringRequestDe
 // Save the request and the text extracted from its JD.
 export async function createHiringRequest(
   body: HiringRequestBody,
-  jdFilePath: string,
+  jdFilePath: string | null,
   jdText: string,
   createdBy: number,
 ): Promise<HiringRequest> {
@@ -401,13 +402,34 @@ export async function createHiringRequest(
   return result.rows[0]
 }
 
+// Share the request row lock with match answers and matching changes.
+export async function lockHiringRequestStatus(
+  id: number,
+  client: PoolClient,
+): Promise<HiringStatus | null> {
+  const result = await client.query<{ status: HiringStatus }>(
+    'SELECT Status AS "status" FROM HiringRequests WHERE HiringRequestID = $1 FOR UPDATE',
+    [id],
+  )
+  return result.rows[0]?.status ?? null
+}
+
+export async function hasUnansweredSentMatches(id: number, client: PoolClient): Promise<boolean> {
+  const result = await client.query<{ exists: boolean }>(
+    `SELECT EXISTS (SELECT 1 FROM Matches WHERE HiringRequestID = $1 AND Status = 'Sent') AS "exists"`,
+    [id],
+  )
+  return result.rows[0].exists
+}
+
 // Update only if the status has not changed since it was checked.
 export async function updateHiringRequestStatus(
   id: number,
   status: HiringRequestStatus['status'],
   expectedStatus: HiringStatus,
+  client: PoolClient,
 ): Promise<HiringRequest | null> {
-  const result = await pool.query<HiringRequest>(
+  const result = await client.query<HiringRequest>(
     `
     UPDATE HiringRequests
     SET Status = $1

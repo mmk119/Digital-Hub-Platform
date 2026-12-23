@@ -163,7 +163,11 @@ export const placementHandlers = [
     const data: PlacementOverview = {
       notMatched: group(notMatched.filter(visible)),
       matched: group(matched.filter(visible)),
-      working: group(working.filter(visible)),
+      working: group(
+        working.filter(
+          (item) => visible(item) && (item.outcome === 'InInternship' || item.outcome === 'Kept'),
+        ),
+      ),
     }
 
     return HttpResponse.json({ data })

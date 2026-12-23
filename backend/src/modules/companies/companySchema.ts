@@ -39,7 +39,7 @@ const positiveIntegerSchema = z
 
 export const hiringStatusSchema = z.enum(['Open', 'Matching', 'Sent', 'Closed', 'Cancelled'])
 
-// Validate the fields sent with the JD file.
+// Validate fields sent with a PDF or pasted JD.
 export const hiringRequestBodySchema = z.strictObject({
   companyId: positiveIntegerSchema,
   roleTitle: z
@@ -49,6 +49,12 @@ export const hiringRequestBodySchema = z.strictObject({
     .max(150, 'Role title cannot be longer than 150 characters.'),
   developersNeeded: positiveIntegerSchema,
   deadline: dateSchema.optional(),
+  jdText: z
+    .string()
+    .trim()
+    .min(50, 'Enter at least 50 characters for the job description.')
+    .max(20000, 'Job description cannot be longer than 20,000 characters.')
+    .optional(),
 })
 
 // Optional filters for the hiring requests list.

@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { parseInput } from '../src/common/schemas'
 import { HttpError } from '../src/errors/HttpError'
 import {
+  matchAnswerBodySchema,
   placementOutcomeBodySchema,
   placementOverviewQuerySchema,
 } from '../src/modules/placements/placementSchema'
@@ -298,4 +299,26 @@ test('Rejects an end date before the placement start date', () => {
       return true
     },
   )
+})
+test('Accepts a company answer with a valid start date', () => {
+  const body = { answer: 'Accepted', startDate: '2026-12-24' }
+  assert.deepEqual(parseInput(matchAnswerBodySchema, body), body)
+})
+
+test('Allows NotAccepted without a start date', () => {
+  assert.deepEqual(parseInput(matchAnswerBodySchema, { answer: 'NotAccepted' }), {
+    answer: 'NotAccepted',
+  })
+})
+
+test('Rejects invalid company answers and missing acceptance dates', () => {
+  for (const body of [
+    { answer: 'Accepted' },
+    { answer: 'Accepted', startDate: null },
+    { answer: 'Accepted', startDate: '2026-02-30' },
+    { answer: 'Suggested' },
+    { answer: 'NotAccepted', traineeId: 1 },
+  ]) {
+    assert.throws(() => parseInput(matchAnswerBodySchema, body), HttpError)
+  }
 })

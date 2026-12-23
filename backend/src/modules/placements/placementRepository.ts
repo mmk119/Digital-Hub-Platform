@@ -174,6 +174,7 @@ export async function findPlacementOverview(
         ON hr.HiringRequestID = m.HiringRequestID
       INNER JOIN Companies c
         ON c.CompanyID = hr.CompanyID
+      WHERE p.Outcome IN ('InInternship', 'Kept')
     )
 
     SELECT
@@ -234,7 +235,7 @@ export async function lockPlacementTrainee(id: number, client: PoolClient): Prom
 
 export async function hasOtherActivePlacement(
   traineeId: number,
-  placementId: number,
+  placementId: number | null,
   client: PoolClient,
 ): Promise<boolean> {
   const result = await client.query<{ exists: boolean }>(
@@ -244,7 +245,7 @@ export async function hasOtherActivePlacement(
       FROM Placements p
       JOIN Matches m ON m.MatchID = p.MatchID
       WHERE m.TraineeID = $1
-        AND p.PlacementID <> $2
+        AND ($2::int IS NULL OR p.PlacementID <> $2)
         AND p.Outcome IN ('InInternship', 'Kept')
     ) AS "exists"
     `,
@@ -290,4 +291,129 @@ export async function updatePlacementOutcome(
   )
 
   return result.rows[0] ?? null
+}
+export type SentMatch = {
+  matchId: number
+  hiringRequestId: number
+  traineeId: number
+  traineeName: string
+  status: 'Sent' | 'Accepted' | 'NotAccepted'
+  sentAt: string
+  answeredAt: string | null
+  placementId: number | null
+  startDate: string | null
+}
+
+const sentMatchColumns = `
+  m.MatchID AS "matchId",
+  m.HiringRequestID AS "hiringRequestId",
+  m.TraineeID AS "traineeId",
+  u.FullName AS "traineeName",
+  m.Status AS "status",
+  m.SentAt::text AS "sentAt",
+  m.AnsweredAt::text AS "answeredAt",
+  p.PlacementID AS "placementId",
+  p.StartDate::text AS "startDate"
+`
+
+export async function hiringRequestExists(id: number): Promise<boolean> {
+  const result = await pool.query('SELECT 1 FROM HiringRequests WHERE HiringRequestID = $1', [id])
+  return result.rowCount !== 0
+}
+
+export async function findSentMatches(id: number): Promise<SentMatch[]> {
+  const result = await pool.query<SentMatch>(
+    `SELECT ${sentMatchColumns}
+     FROM Matches m
+     JOIN Users u ON u.UserID = m.TraineeID
+     LEFT JOIN Placements p ON p.MatchID = m.MatchID
+     WHERE m.HiringRequestID = $1 AND m.Status IN ('Sent', 'Accepted', 'NotAccepted')
+     ORDER BY u.FullName, m.MatchID`,
+    [id],
+  )
+  return result.rows
+}
+
+export async function findAnswerTarget(id: number, client: PoolClient) {
+  const result = await client.query<{ hiringRequestId: number; traineeId: number }>(
+    'SELECT HiringRequestID AS "hiringRequestId", TraineeID AS "traineeId" FROM Matches WHERE MatchID = $1',
+    [id],
+  )
+  return result.rows[0] ?? null
+}
+
+// Keep the same request-first lock order as matching edits; lock the trainee before checking placements.
+export async function lockAnswerRequest(id: number, client: PoolClient) {
+  const result = await client.query<{
+    status: 'Open' | 'Matching' | 'Sent' | 'Closed' | 'Cancelled'
+  }>('SELECT Status AS "status" FROM HiringRequests WHERE HiringRequestID = $1 FOR UPDATE', [id])
+  return result.rows[0]?.status ?? null
+}
+
+export async function lockAnswerTrainee(id: number, client: PoolClient): Promise<void> {
+  await client.query('SELECT UserID FROM Users WHERE UserID = $1 FOR UPDATE', [id])
+}
+
+export async function lockAnswerMatch(id: number, client: PoolClient) {
+  const result = await client.query<{ status: string }>(
+    'SELECT Status AS "status" FROM Matches WHERE MatchID = $1 FOR UPDATE',
+    [id],
+  )
+  return result.rows[0] ?? null
+}
+
+export async function hasPlacementHistory(traineeId: number, client: PoolClient): Promise<boolean> {
+  const result = await client.query<{ exists: boolean }>(
+    `SELECT EXISTS (
+       SELECT 1 FROM Placements p JOIN Matches m ON m.MatchID = p.MatchID
+       WHERE m.TraineeID = $1
+     ) AS "exists"`,
+    [traineeId],
+  )
+  return result.rows[0].exists
+}
+
+export async function recordMatchAnswer(
+  id: number,
+  answer: 'Accepted' | 'NotAccepted',
+  client: PoolClient,
+) {
+  await client.query(
+    'UPDATE Matches SET Status = $2, AnsweredAt = CURRENT_TIMESTAMP WHERE MatchID = $1',
+    [id, answer],
+  )
+}
+
+export async function createAcceptedPlacement(
+  matchId: number,
+  startDate: string,
+  client: PoolClient,
+) {
+  const result = await client.query<PlacementRecord>(
+    `INSERT INTO Placements (MatchID, StartDate, Outcome)
+     VALUES ($1, $2, 'InInternship')
+     RETURNING ${placementColumns}`,
+    [matchId, startDate],
+  )
+  return result.rows[0]
+}
+
+export async function closeAnsweredRequest(id: number, client: PoolClient): Promise<void> {
+  await client.query(
+    `UPDATE HiringRequests hr SET Status = 'Closed'
+     WHERE hr.HiringRequestID = $1 AND hr.Status = 'Sent'
+       AND NOT EXISTS (SELECT 1 FROM Matches m WHERE m.HiringRequestID = hr.HiringRequestID AND m.Status = 'Sent')`,
+    [id],
+  )
+}
+
+export async function findAnsweredMatch(id: number, client: PoolClient): Promise<SentMatch> {
+  const result = await client.query<SentMatch>(
+    `SELECT ${sentMatchColumns}
+     FROM Matches m JOIN Users u ON u.UserID = m.TraineeID
+     LEFT JOIN Placements p ON p.MatchID = m.MatchID
+     WHERE m.MatchID = $1`,
+    [id],
+  )
+  return result.rows[0]
 }

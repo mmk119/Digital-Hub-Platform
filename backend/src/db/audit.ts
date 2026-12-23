@@ -14,6 +14,8 @@ export type AuditAction =
   | 'trainee.enrollment'
   | 'attendance.correct'
   | 'absence.review'
+  | 'match.answer'
+  | 'placement.outcome'
 
 export interface AuditEntry {
   userId: number | null

@@ -1,8 +1,13 @@
 import { parseId, parseInput } from '../../common/schemas'
 import { HttpError } from '../../errors/HttpError'
-import { placementOutcomeBodySchema, placementOverviewQuerySchema } from './placementSchema'
+import {
+  matchAnswerBodySchema,
+  placementOutcomeBodySchema,
+  placementOverviewQuerySchema,
+} from './placementSchema'
 import * as placementRepository from './placementRepository'
 import { withTransaction } from '../../db/transaction'
+import { writeAudit } from '../../db/audit'
 
 // Add a count to each board column.
 function createPlacementGroup<T>(items: T[]) {
@@ -37,7 +42,7 @@ export function validatePlacementEndDate(startDate: string, endDate: string | nu
   }
 }
 
-export async function updatePlacementOutcome(rawId: unknown, input: unknown) {
+export async function updatePlacementOutcome(rawId: unknown, input: unknown, userId: number) {
   const id = parseId(rawId)
   const body = parseInput(placementOutcomeBodySchema, input)
 
@@ -75,6 +80,87 @@ export async function updatePlacementOutcome(rawId: unknown, input: unknown) {
       throw new HttpError(404, 'Placement not found.')
     }
 
+    if (placement.outcome !== updated.outcome || placement.endDate !== updated.endDate) {
+      await writeAudit(
+        {
+          userId,
+          action: 'placement.outcome',
+          entity: 'Placements',
+          entityId: id,
+          details: {
+            previousOutcome: placement.outcome,
+            outcome: updated.outcome,
+            previousEndDate: placement.endDate,
+            endDate: updated.endDate,
+          },
+        },
+        client,
+      )
+    }
     return updated
+  })
+}
+export async function getSentMatches(rawId: unknown) {
+  const id = parseId(rawId)
+  if (!(await placementRepository.hiringRequestExists(id))) {
+    throw new HttpError(404, 'Hiring request not found.')
+  }
+  return placementRepository.findSentMatches(id)
+}
+
+export async function answerMatch(rawId: unknown, input: unknown, userId: number) {
+  const id = parseId(rawId)
+  const body = parseInput(matchAnswerBodySchema, input)
+
+  return withTransaction(async (client) => {
+    const target = await placementRepository.findAnswerTarget(id, client)
+    if (!target) throw new HttpError(404, 'Match not found.')
+
+    const requestStatus = await placementRepository.lockAnswerRequest(
+      target.hiringRequestId,
+      client,
+    )
+    if (!requestStatus) throw new HttpError(404, 'Hiring request not found.')
+
+    await placementRepository.lockAnswerTrainee(target.traineeId, client)
+    const match = await placementRepository.lockAnswerMatch(id, client)
+    if (!match) throw new HttpError(404, 'Match not found.')
+    if (match.status !== 'Sent') {
+      throw new HttpError(409, 'This trainee was already answered.')
+    }
+
+    if (body.answer === 'Accepted') {
+      if (await placementRepository.hasOtherActivePlacement(target.traineeId, null, client)) {
+        throw new HttpError(409, 'This trainee already has an active placement.')
+      }
+      // BRD v2: a finished placement also uses the trainee's one internship chance.
+      if (await placementRepository.hasPlacementHistory(target.traineeId, client)) {
+        throw new HttpError(409, 'This trainee has already had a placement.')
+      }
+    }
+
+    await placementRepository.recordMatchAnswer(id, body.answer, client)
+    if (body.answer === 'Accepted' && body.startDate) {
+      await placementRepository.createAcceptedPlacement(id, body.startDate, client)
+    }
+    await placementRepository.closeAnsweredRequest(target.hiringRequestId, client)
+    const answered = await placementRepository.findAnsweredMatch(id, client)
+    await writeAudit(
+      {
+        userId,
+        action: 'match.answer',
+        entity: 'Matches',
+        entityId: id,
+        details: {
+          hiringRequestId: target.hiringRequestId,
+          traineeId: target.traineeId,
+          answer: answered.status,
+          placementId: answered.placementId,
+          startDate: answered.startDate,
+        },
+      },
+      client,
+    )
+    return answered
   })
 }

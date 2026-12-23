@@ -11,6 +11,7 @@ import {
   StatusPill,
 } from '../../components'
 import { useApi } from '../../hooks/useApi'
+import { SentTraineesSection } from './SentTraineesSection'
 import type { HiringRequestDetail, HiringRequestStatusBody } from './types'
 
 type StatusAction = HiringRequestStatusBody['status']
@@ -303,28 +304,36 @@ function HiringRequestDetails({ request, canManage, onUpdated }: HiringRequestDe
       <section className="space-y-4 rounded-card border border-line bg-paper p-5">
         <h3 className="text-lg font-bold text-heading">Job description</h3>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-control border border-line bg-paper-2 p-4">
-          <div>
-            <p className="font-semibold">Job description (PDF)</p>
+        {request.jdUrl ? (
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-control border border-line bg-paper-2 p-4">
+            <div>
+              <p className="font-semibold">Job description (PDF)</p>
 
-            <p className="mt-1 text-sm text-muted">The job description is used for AI matching.</p>
+              <p className="mt-1 text-sm text-muted">
+                The job description is used for AI matching.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={jdUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm font-semibold text-brand hover:underline"
+              >
+                View PDF
+              </a>
+
+              <Button variant="secondary" loading={downloading} onClick={downloadJd}>
+                Download PDF
+              </Button>
+            </div>
           </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <a
-              href={jdUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm font-semibold text-brand hover:underline"
-            >
-              View PDF
-            </a>
-
-            <Button variant="secondary" loading={downloading} onClick={downloadJd}>
-              Download PDF
-            </Button>
+        ) : (
+          <div className="whitespace-pre-wrap rounded-control border border-line bg-paper-2 p-4 text-sm [overflow-wrap:anywhere]">
+            {request.jdText ?? 'No job description text available.'}
           </div>
-        </div>
+        )}
 
         {request.warning && (
           <p
@@ -341,6 +350,11 @@ function HiringRequestDetails({ request, canManage, onUpdated }: HiringRequestDe
           </p>
         )}
       </section>
+
+      {canManage &&
+        (request.sentCount > 0 || request.status === 'Sent' || request.status === 'Closed') && (
+          <SentTraineesSection requestId={request.hiringRequestId} onUpdated={onUpdated} />
+        )}
 
       <ConfirmDialog
         open={action !== null}
@@ -359,7 +373,10 @@ function HiringRequestDetails({ request, canManage, onUpdated }: HiringRequestDe
             process. This action cannot be undone.
           </p>
         ) : (
-          <p>This hiring request will be closed. This action cannot be undone.</p>
+          <p>
+            Every sent trainee must have a company answer before closing. This action cannot be
+            undone.
+          </p>
         )}
       </ConfirmDialog>
     </section>
