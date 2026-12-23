@@ -91,7 +91,14 @@ export const traineeService = {
         },
         client,
       )
-      return { userId, cohortId, status: 'Enrolled' as const }
+      // A returning trainee keeps their old name and password, so the page says so
+      return {
+        userId,
+        fullName: existing?.fullName ?? fullName,
+        cohortId,
+        status: 'Enrolled' as const,
+        rejoined: Boolean(existing),
+      }
     })
   },
 

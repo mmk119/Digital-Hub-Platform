@@ -12,7 +12,7 @@ const fullNameSchema = z.string().trim().min(1, 'Full name is required.').max(10
 const passwordSchema = z
   .string()
   .min(8, 'Use at least 8 characters.')
-  .refine((value) => value.trim().length > 0, 'The password cannot be only spaces.')
+  .refine((value) => value === '' || value.trim().length > 0, 'The password cannot be only spaces.')
   .refine((value) => Buffer.byteLength(value) <= 72, 'Use at most 72 characters.')
 
 // GET /api/staff?role=Trainer&active=true&search=rim
