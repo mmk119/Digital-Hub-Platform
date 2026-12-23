@@ -4,7 +4,10 @@ import { env } from '../src/config/env'
 import { checkAnswer, matchingAi, outputText } from '../src/modules/matching/matchingAi'
 import {
   anonymize,
+  compareCandidates,
   compareRows,
+  passesFilters,
+  sameIds,
   MAX_CANDIDATES,
   pickCandidates,
   rulesScore,
@@ -14,6 +17,13 @@ import {
   type Candidate,
   type RankedRow,
 } from '../src/modules/matching/matchingRules'
+import { joinNames } from '../src/modules/matching/matchingService'
+import {
+  addableQuerySchema,
+  addMatchSchema,
+  matchStatusSchema,
+  sendListSchema,
+} from '../src/modules/matching/matchingSchema'
 
 const realFetch = globalThis.fetch
 const realKey = env.openai.apiKey
@@ -262,4 +272,125 @@ test('topSuggestions keeps the best (needed + 2) in the order the lead sees', ()
     [1, 2, 3],
   )
   assert.equal(topSuggestions(scored, picked, 10).length, 5)
+})
+
+test('compareCandidates ranks the add search like the AI picks: group, JD skills, attendance, grade', () => {
+  const jd = 'React and Node.js developer'
+  const facts = (traineeId: number, changes: Partial<Candidate> = {}) =>
+    candidate(traineeId, changes)
+  const rows = [
+    facts(1, { group: 'B', skills: 'React, Node.js' }),
+    facts(2, { group: 'A', skills: 'Python', attendanceRate: 99 }),
+    facts(3, { group: 'A', skills: 'React', attendanceRate: 70 }),
+    facts(4, { group: 'A', skills: 'React', attendanceRate: 90 }),
+    facts(5, { group: 'C', skills: 'React, Node.js', attendanceRate: 100 }),
+  ]
+
+  const order = [...rows].sort((a, b) => compareCandidates(a, b, jd)).map((row) => row.traineeId)
+  assert.deepEqual(order, [4, 3, 2, 1, 5])
+})
+
+test('The edit schemas: only Removed or Suggested, a whole trainee id, and a short search', () => {
+  assert.equal(matchStatusSchema.safeParse({ status: 'Removed' }).success, true)
+  assert.equal(matchStatusSchema.safeParse({ status: 'Suggested' }).success, true)
+  for (const status of ['Sent', 'Accepted', 'removed', '', 1]) {
+    assert.equal(matchStatusSchema.safeParse({ status }).success, false, String(status))
+  }
+  assert.equal(matchStatusSchema.safeParse({ status: 'Removed', reason: 'x' }).success, false)
+
+  assert.equal(addMatchSchema.safeParse({ traineeId: 12 }).success, true)
+  for (const traineeId of ['12', 0, -3, 1.5, 2147483648, null]) {
+    const result = addMatchSchema.safeParse({ traineeId })
+    assert.equal(result.success, false, String(traineeId))
+    assert.equal(result.error?.issues[0].message, 'Choose a trainee to add.')
+  }
+
+  assert.deepEqual(addableQuerySchema.parse({ search: '  react  ' }), { search: 'react' })
+  assert.deepEqual(addableQuerySchema.parse({}), {})
+  assert.equal(addableQuerySchema.safeParse({ search: 'a'.repeat(101) }).success, false)
+  assert.equal(addableQuerySchema.safeParse({ cohort: '4' }).success, false)
+})
+
+test('joinNames writes names the way a sentence does', () => {
+  assert.equal(joinNames([]), '')
+  assert.equal(joinNames(['Bilal Odeh']), 'Bilal Odeh')
+  assert.equal(joinNames(['Bilal Odeh', 'Lina Haddad']), 'Bilal Odeh and Lina Haddad')
+  assert.equal(joinNames(['A', 'B', 'C']), 'A, B and C')
+})
+
+test('sameIds: the same trainees in any order, nothing more or less', () => {
+  assert.equal(sameIds([3, 1, 2], [1, 2, 3]), true)
+  assert.equal(sameIds([1, 2], [1, 2, 3]), false)
+  assert.equal(sameIds([1, 2, 3], [1, 2]), false)
+  assert.equal(sameIds([1, 2], [1, 3]), false)
+  assert.equal(sameIds([], []), true)
+})
+
+test('sendListSchema: at least one whole trainee id, each once, no upper limit, nothing else', () => {
+  assert.deepEqual(sendListSchema.parse({ traineeIds: [16, 17] }), { traineeIds: [16, 17] })
+  // The BRD sets no limit on matches per request
+  const many = Array.from({ length: 150 }, (_, index) => index + 1)
+  assert.equal(sendListSchema.safeParse({ traineeIds: many }).success, true)
+  const refused = [
+    {},
+    { traineeIds: [] },
+    { traineeIds: [16, 16] },
+    { traineeIds: [-1] },
+    { traineeIds: ['16'] },
+    { traineeIds: [16], extra: true },
+  ]
+  for (const body of refused) {
+    assert.equal(sendListSchema.safeParse(body).success, false, JSON.stringify(body).slice(0, 40))
+  }
+})
+
+test('passesFilters: search, cohort, skill, attendance and never sent, as typed and any case', () => {
+  const bilal = {
+    fullName: 'Bilal Odeh',
+    cohortId: 4,
+    skills: 'React, Node.js',
+    attendanceRate: 40,
+    group: 'A' as const,
+  }
+  assert.equal(passesFilters(bilal, {}), true)
+  assert.equal(passesFilters(bilal, { search: 'bil' }), true)
+  assert.equal(passesFilters(bilal, { search: 'NODE' }), true)
+  assert.equal(passesFilters(bilal, { search: 'python' }), false)
+  assert.equal(passesFilters(bilal, { cohortId: 4 }), true)
+  assert.equal(passesFilters(bilal, { cohortId: 3 }), false)
+  assert.equal(passesFilters(bilal, { skill: 'react' }), true)
+  assert.equal(passesFilters(bilal, { skill: 'odeh' }), false)
+  assert.equal(passesFilters(bilal, { minAttendance: 40 }), true)
+  assert.equal(passesFilters(bilal, { minAttendance: 80 }), false)
+  assert.equal(passesFilters({ ...bilal, attendanceRate: null }, { minAttendance: 0 }), false)
+  assert.equal(passesFilters(bilal, { neverSent: true }), true)
+  assert.equal(passesFilters({ ...bilal, group: 'B' }, { neverSent: true }), false)
+  assert.equal(passesFilters({ ...bilal, group: 'B' }, { neverSent: false }), true)
+  assert.equal(passesFilters({ ...bilal, skills: null }, { skill: 'react' }), false)
+  assert.equal(passesFilters(bilal, { search: '%' }), false)
+})
+
+test('addableQuerySchema: the panel filters as query strings', () => {
+  assert.deepEqual(
+    addableQuerySchema.parse({
+      cohortId: '4',
+      minAttendance: '80',
+      neverSent: 'true',
+      limit: '200',
+    }),
+    { cohortId: 4, minAttendance: 80, neverSent: 'true', limit: 200 },
+  )
+  for (const query of [
+    { cohortId: '0' },
+    { cohortId: 'x' },
+    { minAttendance: '101' },
+    { minAttendance: '8.5' },
+    { neverSent: 'yes' },
+    { limit: '201' },
+    { limit: '0' },
+    { skill: 'a'.repeat(51) },
+    { cohortId: ['1', '2'] },
+  ]) {
+    assert.equal(addableQuerySchema.safeParse(query).success, false, JSON.stringify(query))
+  }
 })

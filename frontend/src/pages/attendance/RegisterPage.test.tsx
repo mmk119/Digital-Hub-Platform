@@ -1,5 +1,5 @@
 // Register page: verify filters, remote days and the configured threshold.
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { api } from '../../api/client'
 import { AuthContext } from '../../auth/AuthContext'
@@ -69,4 +69,29 @@ test('changing month or cohort requests the selected register and removes previo
     '/cohorts/5/register',
     expect.objectContaining({ query: { month: '2001-01' } }),
   )
+})
+test('exports the cohort and month on screen, and waits for a full month', async () => {
+  openRegister()
+  await screen.findByText('Bilal Odeh')
+  const download = vi
+    .spyOn(api, 'download')
+    .mockResolvedValue({ blob: new Blob(['xlsx']), fileName: 'Cohort-4-attendance-2026-12.xlsx' })
+  URL.createObjectURL = vi.fn(() => 'blob:file')
+  URL.revokeObjectURL = vi.fn()
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+
+  fireEvent.change(screen.getByLabelText('Month'), { target: { value: '2026-12' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Export to Excel' }))
+
+  await waitFor(() => expect(click).toHaveBeenCalledOnce())
+  expect(download).toHaveBeenCalledWith('/cohorts/4/register/export', 'attendance-2026-12.xlsx', {
+    query: { month: '2026-12' },
+  })
+  expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe(
+    'Cohort-4-attendance-2026-12.xlsx',
+  )
+
+  // A half typed month can't make a file
+  fireEvent.change(screen.getByLabelText('Month'), { target: { value: '' } })
+  expect(screen.getByRole('button', { name: 'Export to Excel' })).toBeDisabled()
 })

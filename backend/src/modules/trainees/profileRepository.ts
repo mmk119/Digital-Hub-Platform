@@ -3,6 +3,12 @@ import type { PoolClient } from 'pg'
 import { pool } from '../../db/database'
 import type { ProfileInput } from './profileSchema'
 
+// trainerId: only trainees of that trainer's cohorts; sentOnly: only trainees sent to a company
+export interface CvScope {
+  trainerId: number | null
+  sentOnly: boolean
+}
+
 interface Profile extends ProfileInput {
   userId: number
   fullName: string
@@ -33,7 +39,7 @@ export const profileRepository = {
     )
   },
 
-  async findCvPath(id: number, trainerId: number | null, client?: PoolClient) {
+  async findCvPath(id: number, scope: CvScope, client?: PoolClient) {
     const db = client ?? pool
     const result = await db.query<{ path: string | null }>(
       `SELECT p.CvFilePath AS "path" FROM TraineeProfiles p
@@ -42,8 +48,11 @@ export const profileRepository = {
          AND ($2::int IS NULL OR EXISTS (
            SELECT 1 FROM Enrollments e JOIN CohortStaff s ON s.CohortID = e.CohortID
            WHERE e.TraineeID = p.UserID AND s.UserID = $2
+         ))
+         AND (NOT $3::boolean OR EXISTS (
+           SELECT 1 FROM Matches m WHERE m.TraineeID = p.UserID AND m.SentAt IS NOT NULL
          )) ${client ? 'FOR UPDATE OF p' : ''}`,
-      [id, trainerId],
+      [id, scope.trainerId, scope.sentOnly],
     )
     return result.rows[0]
   },

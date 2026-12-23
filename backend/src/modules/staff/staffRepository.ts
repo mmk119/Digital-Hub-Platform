@@ -2,6 +2,7 @@
 
 import type { PoolClient } from 'pg'
 import { pool } from '../../db/database'
+import { likePattern } from '../../utils/like'
 import type { ListStaffQuery, StaffRole } from './staffSchema'
 
 export interface StaffMember {
@@ -51,7 +52,7 @@ export const staffRepository = {
     }
 
     if (query.search) {
-      params.push(`%${query.search}%`)
+      params.push(likePattern(query.search))
       conditions.push(`(u.FullName ILIKE $${params.length} OR u.Email ILIKE $${params.length})`)
     }
 

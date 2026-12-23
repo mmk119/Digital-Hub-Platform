@@ -2,7 +2,7 @@
 // role): the key facts first, the skills the JD asks for
 // that our trainees have, then the JD itself with those skills marked. A long JD is folded.
 
-import { Fragment, useId, useState, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { StatusPill } from '../../components'
 import {
   deadlineNote,
@@ -11,6 +11,7 @@ import {
   type Match,
   type MatchingRequest,
 } from './matchingTypes'
+import { markSkills } from './markSkills'
 
 // About 8 lines of the panel; a longer JD shows this much until it is opened
 const FOLDED_LENGTH = 420
@@ -135,27 +136,5 @@ function Fact({
       <dt className="text-sm text-muted">{label}</dt>
       <dd className="mt-0.5 font-semibold">{children}</dd>
     </div>
-  )
-}
-
-function escapeRegex(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
-
-// Marks each skill as a whole word, the same rule as the server: "Java" isn't marked in "JavaScript"
-function markSkills(text: string, skills: string[]): ReactNode {
-  if (skills.length === 0) return text
-  const words = [...skills].sort((a, b) => b.length - a.length).map(escapeRegex)
-  const pattern = new RegExp(`(?<![a-z0-9])(${words.join('|')})(?![a-z0-9])`, 'gi')
-  const parts = text.split(pattern)
-  return parts.map((part, index) =>
-    // split() puts the matched words at the odd places
-    index % 2 === 1 ? (
-      <mark key={index} className="rounded bg-brand-tint px-0.5 font-semibold text-brand-dark">
-        {part}
-      </mark>
-    ) : (
-      <Fragment key={index}>{part}</Fragment>
-    ),
   )
 }

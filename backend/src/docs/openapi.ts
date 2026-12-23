@@ -6,6 +6,7 @@ import { authPaths, authSchemas, authSecuritySchemes } from './authDocs'
 import { securitySchemes, sharedParameters, sharedResponses, sharedSchemas } from './components'
 import { cohortPaths, cohortSchemas, trackPaths, trackSchemas } from './cohortDocs'
 import { companyPaths, companySchemas } from './companyDocs'
+import { exportPaths } from './exportDocs'
 import { matchingPaths, matchingSchemas } from './matchingDocs'
 import { profilePaths } from './profileDocs'
 import { staffPaths, staffSchemas } from './staffDocs'
@@ -39,10 +40,11 @@ export const openApiDocument = {
     {
       name: 'AI matching',
       description:
-        'The lead trainer runs AI matching on a hiring request and reads the ranked list',
+        'The lead trainer runs AI matching on a hiring request, edits the ranked list and reads each CV',
     },
     { name: 'Placements', description: 'Placement overview and outcome management' },
     { name: 'Search', description: 'The top bar search, scoped to what each role can open' },
+    { name: 'Exports', description: 'The register and the placement overview as Excel files' },
   ],
   // Either the sign in cookie or, in development, the dev header
   security: [{ cookieAuth: [] }, { devUser: [] }],
@@ -79,6 +81,7 @@ export const openApiDocument = {
     ...matchingPaths,
     ...placementPaths,
     ...searchPaths,
+    ...exportPaths,
   },
   components: {
     securitySchemes: { ...authSecuritySchemes, ...securitySchemes },

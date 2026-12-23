@@ -1,0 +1,251 @@
+{
+  "info": {
+    "name": "SCRUM-102 All trainees panel",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run in order, without X-Dev-User-Id: each Login sets the cookies the next requests use. Needs npm run db:reset first, because it adds a trainee to request 5."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "cohortId",
+      "value": ""
+    },
+    {
+      "key": "traineeId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Login as Rim (lead trainer)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"rim.almahmoud@digitalhub.test\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["{", "  pm.test('Expected 200', () => pm.response.to.have.status(200))", "}"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "All trainees for request 5",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/hiring-requests/5/trainees?limit=200"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "  const data = pm.response.json().data",
+              "  pm.test('Everyone comes back', () => pm.expect(data.trainees.length).to.eql(data.total))",
+              "  pm.test('Has cohort choices', () => pm.expect(data.cohorts.length).to.be.above(0))",
+              "  const four = data.cohorts.find((c) => c.cohortNumber === 4)",
+              "  pm.collectionVariables.set('cohortId', four.cohortId)",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cohort 4, React, 80% or more",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/hiring-requests/5/trainees?limit=200&cohortId={{cohortId}}&skill=react&minAttendance=80"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "  const list = pm.response.json().data.trainees",
+              "  pm.test('Has someone', () => pm.expect(list.length).to.be.above(0))",
+              "  pm.test('All pass the filters', () => list.forEach((t) => { pm.expect(t.cohortNumber).to.eql(4); pm.expect(t.attendanceRate).to.be.at.least(80); pm.expect(t.skills.join(' ').toLowerCase()).to.include('react') }))",
+              "  pm.collectionVariables.set('traineeId', list[0].traineeId)",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Never sent to a company only",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/hiring-requests/5/trainees?limit=200&neverSent=true"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "  pm.test('All never sent', () => pm.response.json().data.trainees.forEach((t) => pm.expect(t.group).to.eql('A')))",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A bad attendance filter gives 400",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/hiring-requests/5/trainees?minAttendance=120"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test('Expected 400', () => pm.response.to.have.status(400))",
+              "  pm.test('On minAttendance', () => pm.expect(pm.response.json().details[0].field).to.eql('minAttendance'))",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Add the first one from the panel",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/hiring-requests/5/matches",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"traineeId\": {{traineeId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test('Expected 201', () => pm.response.to.have.status(201))",
+              "  const id = Number(pm.collectionVariables.get('traineeId'))",
+              "  pm.test('Added by lead', () => pm.expect(pm.response.json().data.matches.find((m) => m.traineeId === id).source).to.eql('Lead'))",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "They left the panel",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/hiring-requests/5/trainees?limit=200&cohortId={{cohortId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "  const id = Number(pm.collectionVariables.get('traineeId'))",
+              "  pm.test('Not listed any more', () => pm.expect(pm.response.json().data.trainees.some((t) => t.traineeId === id)).to.eql(false))",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login as Mohammad Dawi (not lead)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"mohammad.dawi@digitalhub.test\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["{", "  pm.test('Expected 200', () => pm.response.to.have.status(200))", "}"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A trainer who isn't lead gets 403",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/hiring-requests/5/trainees?limit=200"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["{", "  pm.test('Expected 403', () => pm.response.to.have.status(403))", "}"]
+          }
+        }
+      ]
+    }
+  ]
+}

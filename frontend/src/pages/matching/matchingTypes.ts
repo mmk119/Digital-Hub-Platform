@@ -54,13 +54,175 @@ export interface MatchingList {
   matches: Match[]
 }
 
+// A trainee the lead can add from the search box (GET /hiring-requests/:id/trainees)
+export interface AddableTrainee {
+  traineeId: number
+  fullName: string
+  cohortId: number
+  cohortNumber: number | null
+  trackName: string | null
+  group: PriorityGroup
+  waitingFor: string | null
+  attendanceRate: number | null
+  averageGrade: number | null
+  skills: string[]
+  jdSkills: string[]
+}
+
+// A cohort the All trainees panel can filter by, with how many of its trainees can be added
+export interface AddableCohort {
+  cohortId: number
+  cohortNumber: number | null
+  trackName: string | null
+  trainees: number
+}
+
+export interface AddableList {
+  // Best first, at most the limit asked for (20 when none)
+  trainees: AddableTrainee[]
+  // How many pass the search and filters in all
+  total: number
+  // How many could be added before any filter
+  matchable: number
+  // Where those come from, newest first; filters don't change it, so the choices stay put
+  cohorts: AddableCohort[]
+}
+
+// The filters of the All trainees panel (SCRUM-102)
+export interface TraineeFilters {
+  search: string
+  cohortId: string
+  skill: string
+  goodAttendance: boolean
+  neverSent: boolean
+}
+
+export const NO_FILTERS: TraineeFilters = {
+  search: '',
+  cohortId: '',
+  skill: '',
+  goodAttendance: false,
+  neverSent: false,
+}
+
+export function hasFilters(filters: TraineeFilters): boolean {
+  return (
+    filters.search.trim() !== '' ||
+    filters.cohortId !== '' ||
+    filters.skill.trim() !== '' ||
+    filters.goodAttendance ||
+    filters.neverSent
+  )
+}
+
+// The query the API takes; blank filters are left out by the client
+export function filterQuery(filters: TraineeFilters, limit: number) {
+  return {
+    search: filters.search.trim(),
+    cohortId: filters.cohortId,
+    skill: filters.skill.trim(),
+    minAttendance: filters.goodAttendance ? ATTENDANCE_MINIMUM : undefined,
+    neverSent: filters.neverSent ? 'true' : undefined,
+    limit,
+  }
+}
+
+// "Cohort 4, Full stack (14)"
+export function cohortLabel(cohort: AddableCohort): string {
+  const name = `Cohort ${cohort.cohortNumber ?? '?'}${cohort.trackName ? `, ${cohort.trackName}` : ''}`
+  return `${name} (${cohort.trainees})`
+}
+
+// One trainee's profile and CV, for the panel next to the list
+export interface TraineeProfile {
+  traineeId: number
+  fullName: string
+  email: string
+  phone: string | null
+  githubUrl: string | null
+  bio: string | null
+  // The text read from the CV when it was uploaded
+  cvText: string | null
+  // The PDF, or null when no file was uploaded
+  cvUrl: string | null
+  cohortNumber: number | null
+  trackName: string | null
+  skills: string[]
+  jdSkills: string[]
+}
+
+// POST /hiring-requests/:id/matching/send: the sent list and how many went
+export interface SentList extends MatchingList {
+  sent: number
+}
+
 export interface MatchingRun extends MatchingList {
   // candidates: how many the AI scored; suggested: how many were saved (the trainees needed plus 2)
   run: { usedAi: boolean; candidates: number; suggested: number; message: string | null }
 }
 
+// The last thing the lead did, shown in the bottom bar (and in the CV panel when it's open)
+export interface Notice {
+  // A new id each time, so the same words twice still show and hide again
+  id: number
+  tone: 'ok' | 'info' | 'error'
+  text: string
+  // Only after a removal: puts the trainee back
+  undo?: () => void
+}
+
+// The lead can only take out or put back trainees who weren't sent yet
+export function canChange(match: Match): boolean {
+  return match.status === 'Suggested' || match.status === 'Removed'
+}
+
+// The id of a card's Remove / Put back button: the page puts the focus back on it after a
+// change moves the card to another group
+export const toggleButtonId = (matchId: number) => `match-${matchId}-toggle`
+
+// The line in the bottom bar under "4 selected, 3 needed"
+export function selectionNote(
+  selected: number,
+  needed: number,
+): { text: string; tone: 'ok' | 'warn' | 'info' } {
+  if (selected < needed) {
+    const missing = needed - selected
+    return {
+      text: `Add ${missing} more to fill every place.`,
+      tone: 'warn',
+    }
+  }
+  if (selected === needed) {
+    return { text: 'Every place has a trainee.', tone: 'ok' }
+  }
+  const spare = selected - needed
+  return {
+    text: `${spare} ${spare === 1 ? 'backup' : 'backups'} in case one isn't accepted.`,
+    tone: 'info',
+  }
+}
+
+// "2 trainees", "1 trainee"
+export function trainees(count: number): string {
+  return `${count} ${count === 1 ? 'trainee' : 'trainees'}`
+}
+
+// What the send dialog says about the number sent against the places the company has
+export function sendNote(sending: number, needed: number): string {
+  if (sending < needed) {
+    return `The company asked for ${needed}. You're sending ${sending}.`
+  }
+  if (sending === needed) {
+    return needed === 1 ? 'One trainee for the one place.' : `One for each of the ${needed} places.`
+  }
+  const spare = sending - needed
+  return `${needed} ${needed === 1 ? 'place' : 'places'}, so ${spare} ${spare === 1 ? 'is a backup' : 'are backups'}. The company picks.`
+}
+
 // The first line under a trainee's name: why they are where they are in the list
-export function priorityLine(match: Match): string {
+export function priorityLine(
+  match: Pick<Match, 'group' | 'waitingFor'> & { sentAt?: string | null },
+): string {
   // Once sent on this request, that is the news, not the priority it was ranked by
   if (match.sentAt) {
     return `Sent on ${formatDate(match.sentAt)}`
@@ -114,6 +276,17 @@ export function deadlineNote(deadline: string, today = new Date()): string {
   if (days === 0) return 'today'
   if (days > 0) return `in ${days} ${days === 1 ? 'day' : 'days'}`
   return `passed ${-days} ${days === -1 ? 'day' : 'days'} ago`
+}
+
+// "Bilal" for Bilal Odeh, for short messages
+export function firstName(fullName: string): string {
+  return fullName.trim().split(/\s+/)[0] ?? fullName
+}
+
+// The trainee's skills with the JD ones first, so the reason to pick them shows first
+export function skillsJdFirst(skills: string[], jdSkills: string[]): string[] {
+  const inJd = new Set(jdSkills.map((skill) => skill.toLowerCase()))
+  return [...jdSkills, ...skills.filter((skill) => !inJd.has(skill.toLowerCase()))]
 }
 
 // "MK" for Mohammad Kassem

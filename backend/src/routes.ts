@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { attendanceRoutes } from './modules/attendance/attendanceRoutes'
 import { authRoutes } from './modules/auth/authRoutes'
 import { cohortRoutes } from './modules/cohorts/cohortRoutes'
+import { exportRoutes } from './modules/exports/exportRoutes'
 import { companyRoutes } from './modules/companies/companyRoutes'
 import { matchingRoutes } from './modules/matching/matchingRoutes'
 import { staffRoutes } from './modules/staff/staffRoutes'
@@ -20,3 +21,4 @@ routes.use(companyRoutes)
 routes.use(matchingRoutes)
 routes.use(placementRoutes)
 routes.use(searchRoutes)
+routes.use(exportRoutes)
