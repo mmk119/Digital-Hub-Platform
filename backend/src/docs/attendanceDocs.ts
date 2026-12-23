@@ -135,7 +135,7 @@ export const attendancePaths = {
       tags,
       summary: 'Submit an absence request',
       description:
-        'Trainees can request an absence starting today, in the future or up to 7 days ago using Beirut time. The end date must be on or after the start date. Requests cannot be edited or cancelled.',
+        'Trainees can request an absence starting today, in the future or up to 7 days ago using Beirut time. Both dates must fall within the same enrollment period. The end date must be on or after the start date. Requests cannot be edited or cancelled.',
       requestBody: {
         required: true,
         content: {
@@ -160,8 +160,10 @@ export const attendancePaths = {
       },
       responses: {
         201: { description: 'Absence request created with Pending status.' },
-        400: { description: 'Invalid dates, reason or start date older than 7 days.' },
-        401: errors[401],
+        400: {
+          description:
+            'Invalid dates, invalid reason, start date older than 7 days or dates outside the enrollment period.',
+        },
         403: { description: 'Only trainees can submit absence requests.' },
       },
     },
@@ -232,7 +234,10 @@ export const attendancePaths = {
         },
       },
       responses: {
-        200: { description: 'Absence request reviewed successfully.' },
+        200: {
+          description:
+            'Request reviewed successfully. Returns the decision, reviewer ID, reviewer name and review time.',
+        },
         400: { description: 'Invalid request ID or decision.' },
         401: errors[401],
         403: { description: 'Only directors, admins and trainers can review requests.' },

@@ -30,11 +30,18 @@ export const registerQuery = z.strictObject({
   month: z.string().regex(/^(?!0000)\d{4}-(0[1-9]|1[0-2])$/, 'Use YYYY-MM.'),
 })
 
+const reasonMessage = 'Write a reason of 10 to 500 characters.'
+const cohortMessage = 'Choose a cohort from the list.'
+
 export const absenceBody = z
   .strictObject({
     startDate: dateSchema,
     endDate: dateSchema,
-    reason: z.string().trim().min(10).max(500),
+    reason: z
+      .string({ error: reasonMessage })
+      .trim()
+      .min(10, reasonMessage)
+      .max(500, reasonMessage),
   })
   .refine((v) => v.endDate >= v.startDate, {
     path: ['endDate'],
@@ -42,18 +49,21 @@ export const absenceBody = z
   })
 
 export const decisionBody = z.strictObject({
-  status: z.enum(['Approved', 'Rejected']),
+  status: z.enum(['Approved', 'Rejected'], {
+    error: 'Choose Approved or Rejected.',
+  }),
 })
 
 export const absenceFilters = z.strictObject({
   status: z.enum(['Pending', 'Approved', 'Rejected']).optional(),
   cohortId: z
-    .string()
-    .regex(/^[1-9]\d*$/)
+    .string({ error: cohortMessage })
+    .regex(/^[1-9]\d*$/, cohortMessage)
     .transform(Number)
-    .pipe(z.int().positive().max(2147483647))
+    .pipe(z.int({ error: cohortMessage }).positive(cohortMessage).max(2147483647, cohortMessage))
     .optional(),
 })
+
 export type AbsenceInput = z.infer<typeof absenceBody>
 export type AbsenceFilters = z.infer<typeof absenceFilters>
 export type Decision = z.infer<typeof decisionBody>['status']

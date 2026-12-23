@@ -83,6 +83,13 @@ export function requestAbsence(userId: number, input: AbsenceInput) {
       throw new HttpError(400, message, [{ field: 'startDate', message }])
     }
 
+    const valid = await repo.absenceWithinEnrollment(client, userId, input)
+
+    if (!valid) {
+      const message = 'Choose dates within your enrollment period.'
+      throw new HttpError(400, message, [{ field: 'startDate', message }])
+    }
+
     const id = await repo.insertAbsence(client, userId, input)
 
     const [request] = await repo.absences(client, { traineeId: userId }, {}, id)
