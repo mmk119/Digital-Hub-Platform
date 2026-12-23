@@ -13,6 +13,7 @@ export type AuditAction =
   | 'trainee.create'
   | 'trainee.enrollment'
   | 'attendance.correct'
+  | 'absence.review'
   | 'match.answer'
   | 'placement.outcome'
 

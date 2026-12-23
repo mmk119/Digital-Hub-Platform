@@ -225,7 +225,12 @@ test('The week counts everyone enrolled on each day, a missing mark as absent, a
     await fx.day(cohort.id, `${monday} - 3`, [[a, 'Present']])
 
     const found = (await overview.findTrainingCohorts(db)).find((row) => row.cohortId === cohort.id)
-    const dates = await Promise.all([0, 1, 2, 3, 4].map((n) => dateOf(db, `${monday} + ${n}`)))
+    // One query for the five dates: a client runs one query at a time
+    const dates = (
+      await db.query<{ d: string }>(
+        `SELECT (${monday} + n)::text AS d FROM generate_series(0, 4) AS n ORDER BY n`,
+      )
+    ).rows.map((row) => row.d)
     assert.deepEqual(found, {
       cohortId: cohort.id,
       cohortNumber: cohort.number,

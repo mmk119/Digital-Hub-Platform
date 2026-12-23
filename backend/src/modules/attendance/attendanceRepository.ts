@@ -263,7 +263,7 @@ export async function decideAbsence(
   status: Decision,
   userId: number,
   cohortId: number | null,
-) {
+): Promise<number[] | null> {
   const result = await client.query(
     `UPDATE AbsenceRequests
      SET Status = $2,
@@ -274,10 +274,12 @@ export async function decideAbsence(
     [id, status, userId],
   )
 
-  if (result.rowCount === 0) return false
+  if (result.rowCount === 0) return null
 
+  // The attendance days whose Absent mark became Excused, so the service can log each one
+  let excusedDays: number[] = []
   if (status === 'Approved') {
-    await client.query(
+    const excused = await client.query<{ dayId: number }>(
       `UPDATE AttendanceRecords r
        SET Status = 'Excused',
            UpdatedBy = $2,
@@ -292,10 +294,12 @@ export async function decideAbsence(
          AND e.CohortID = d.CohortID
          AND d.CohortID = $3
          AND d.AttendanceDate >= e.JoinedAt
-         AND (e.LeftAt IS NULL OR d.AttendanceDate <= e.LeftAt)`,
+         AND (e.LeftAt IS NULL OR d.AttendanceDate <= e.LeftAt)
+       RETURNING r.AttendanceDayID AS "dayId"`,
       [id, userId, cohortId],
     )
+    excusedDays = excused.rows.map((row) => row.dayId).sort((x, y) => x - y)
   }
 
-  return true
+  return excusedDays
 }

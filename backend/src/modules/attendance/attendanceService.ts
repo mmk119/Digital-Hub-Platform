@@ -165,10 +165,39 @@ export function reviewAbsence(user: AuthUser, id: number, status: Decision) {
       throw new HttpError(409, 'This request has already been reviewed.')
     }
 
-    const updated = await repo.decideAbsence(client, id, status, user.id, request.cohortId)
+    const excusedDays = await repo.decideAbsence(client, id, status, user.id, request.cohortId)
 
-    if (!updated) {
+    if (!excusedDays) {
       throw new HttpError(409, 'This request has already been reviewed.')
+    }
+
+    // The decision, then each Absent mark it turned into Excused, like a correction
+    await writeAudit(
+      {
+        userId: user.id,
+        action: 'absence.review',
+        entity: 'AbsenceRequests',
+        entityId: id,
+        details: { traineeId: request.traineeId, status },
+      },
+      client,
+    )
+    for (const dayId of excusedDays) {
+      await writeAudit(
+        {
+          userId: user.id,
+          action: 'attendance.correct',
+          entity: 'AttendanceDays',
+          entityId: dayId,
+          details: {
+            traineeId: request.traineeId,
+            from: 'Absent',
+            to: 'Excused',
+            absenceRequestId: id,
+          },
+        },
+        client,
+      )
     }
 
     const [reviewed] = await repo.absences(client, scope, {}, id)
