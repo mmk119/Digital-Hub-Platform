@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { addToMockListElsewhere, sendMockList } from '../../mocks/matching'
 import { server } from '../../mocks/server'
+import { setMockMinRate } from '../../mocks/settings'
 import { renderApp } from '../../test/renderApp'
 import { cohortLabel, filterQuery, hasFilters, NO_FILTERS } from './matchingTypes'
 
@@ -67,6 +68,20 @@ describe('All trainees panel', () => {
     expect(within(card).getByText('Added by lead')).toBeInTheDocument()
     // The focus goes back to the button that opened the panel
     expect(screen.getByRole('button', { name: 'Browse all trainees' })).toHaveFocus()
+  })
+
+  it('uses the minimum from Settings for the attendance filter', async () => {
+    setMockMinRate(90)
+    const { user, panel } = await openPanel()
+
+    const box = within(panel).getByRole('checkbox', { name: '90% attendance or more' })
+    expect(rowNames(panel)).toContain('Karim Nassar')
+    // 88% passes 80 but is flagged under 90
+    expect(within(panel).getByText('88% attendance')).toHaveClass('text-danger')
+    await user.click(box)
+    // 88% passes 80 but not 90
+    await waitFor(() => expect(rowNames(panel)).not.toContain('Karim Nassar'))
+    expect(rowNames(panel)).toContain('Hiba Mansour')
   })
 
   it('keeps 80% attendance or more, and only those never sent, then clears the filters', async () => {
@@ -201,7 +216,7 @@ describe('All trainees panel', () => {
 })
 
 describe('All trainees filters', () => {
-  it('sends only the filters that are set, with the attendance line at 80', () => {
+  it('sends only the filters that are set, with the attendance line at the minimum the list sent', () => {
     expect(hasFilters(NO_FILTERS)).toBe(false)
     expect(hasFilters({ ...NO_FILTERS, search: '  ' })).toBe(false)
     expect(hasFilters({ ...NO_FILTERS, neverSent: true })).toBe(true)
@@ -215,6 +230,7 @@ describe('All trainees filters', () => {
           neverSent: true,
         },
         200,
+        80,
       ),
     ).toEqual({
       search: 'Bilal',
@@ -224,9 +240,16 @@ describe('All trainees filters', () => {
       neverSent: 'true',
       limit: 200,
     })
-    expect(filterQuery(NO_FILTERS, 200)).toMatchObject({
+    expect(filterQuery(NO_FILTERS, 200, 80)).toMatchObject({
       minAttendance: undefined,
       neverSent: undefined,
+    })
+    // Another minimum in Settings moves the line, decimals included, never rounded up
+    expect(filterQuery({ ...NO_FILTERS, goodAttendance: true }, 200, 90)).toMatchObject({
+      minAttendance: 90,
+    })
+    expect(filterQuery({ ...NO_FILTERS, goodAttendance: true }, 200, 80.5)).toMatchObject({
+      minAttendance: 80.5,
     })
     expect(cohortLabel({ cohortId: 9, cohortNumber: null, trackName: null, trainees: 1 })).toBe(
       'Cohort ? (1)',

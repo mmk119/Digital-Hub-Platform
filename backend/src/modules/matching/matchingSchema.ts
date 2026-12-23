@@ -31,8 +31,14 @@ export const addableQuerySchema = z.strictObject({
   cohortId: wholeNumber(1, 2147483647, 'Choose a cohort from the list.').optional(),
   // Part of a skill, ex: react
   skill: z.string('Use text.').trim().max(50, 'Use at most 50 characters.').optional(),
-  // Only trainees with at least this attendance rate (those with no days yet are left out)
-  minAttendance: wholeNumber(0, 100, 'Use a whole number from 0 to 100.').optional(),
+  // Only trainees with at least this attendance rate (those with no days yet are left out). It can
+  // have decimals, so a minimum like 80.5 in Settings is used as it is
+  minAttendance: z
+    .string('Use a number from 0 to 100.')
+    .regex(/^\d{1,3}(\.\d{1,4})?$/, 'Use a number from 0 to 100.')
+    .transform(Number)
+    .refine((value) => value <= 100, 'Use a number from 0 to 100.')
+    .optional(),
   // true: only trainees never sent to a company. false: no filter.
   neverSent: z.enum(['true', 'false'], 'Use true or false.').optional(),
   // How many come back: the add box shows a few, the panel shows everyone

@@ -5,6 +5,7 @@ import { mockSignIn } from '../mocks/auth'
 import { resetMockCohorts } from '../mocks/cohorts'
 import { resetMockMatching } from '../mocks/matching'
 import { server } from '../mocks/server'
+import { resetMockSettings } from '../mocks/settings'
 import { resetMockStaff } from '../mocks/staff'
 import { resetMockTrainees } from '../mocks/trainees'
 
@@ -18,6 +19,7 @@ afterEach(() => {
   resetMockCohorts()
   resetMockMatching()
   resetMockTrainees()
+  resetMockSettings()
   window.localStorage.clear()
 })
 afterAll(() => server.close())

@@ -79,7 +79,12 @@ export const matchingSchemas = {
         example: 'A',
       },
       waitingFor: { type: 'string', nullable: true, example: null },
-      attendanceRate: { type: 'integer', nullable: true, example: 96 },
+      attendanceRate: {
+        type: 'number',
+        nullable: true,
+        example: 96.4,
+        description: 'The shared rule: excused days left out, one decimal',
+      },
       averageGrade: { type: 'integer', nullable: true, example: 83 },
       skills: {
         type: 'array',
@@ -108,7 +113,12 @@ export const matchingSchemas = {
       trackName: { type: 'string', nullable: true, example: 'Full stack' },
       group: { type: 'string', enum: groups, example: 'A' },
       waitingFor: { type: 'string', nullable: true, example: null },
-      attendanceRate: { type: 'integer', nullable: true, example: 96 },
+      attendanceRate: {
+        type: 'number',
+        nullable: true,
+        example: 96.4,
+        description: 'The shared rule: excused days left out, one decimal',
+      },
       averageGrade: { type: 'integer', nullable: true, example: 83 },
       ...skillsLists,
     },
@@ -142,12 +152,18 @@ export const matchingSchemas = {
     type: 'object',
     properties: {
       request: { $ref: '#/components/schemas/MatchingRequest' },
+      minRate: {
+        type: 'number',
+        example: 80,
+        description:
+          'min_attendance_rate in Settings: under it a trainee ranks lower and is flagged',
+      },
       matches: {
         type: 'array',
         description:
           'In the order the lead sees: strong fits never sent first, then strong fits sent before, ' +
           'weaker fits, trainees waiting for another company, trainees the lead added, then removed. ' +
-          'Inside each band, attendance under 80% goes lower.',
+          'Inside each band, attendance under the minimum (minRate) goes lower.',
         items: { $ref: '#/components/schemas/Match' },
       },
     },
@@ -313,8 +329,8 @@ export const matchingPaths = {
         query('skill', { type: 'string', maxLength: 50 }, 'Part of a skill, ex: react'),
         query(
           'minAttendance',
-          { type: 'integer', minimum: 0, maximum: 100 },
-          'Only trainees with at least this attendance rate. Those with no days yet are left out.',
+          { type: 'number', minimum: 0, maximum: 100 },
+          'Only trainees with at least this attendance rate, up to 4 decimals (the minimum from Settings is sent as it is). Those with no days yet are left out.',
         ),
         query(
           'neverSent',
@@ -336,6 +352,11 @@ export const matchingPaths = {
               trainees: { type: 'array', items: { $ref: '#/components/schemas/AddableTrainee' } },
               total: { type: 'integer', example: 12 },
               matchable: { type: 'integer', example: 31 },
+              minRate: {
+                type: 'number',
+                example: 80,
+                description: 'min_attendance_rate in Settings',
+              },
               cohorts: {
                 type: 'array',
                 items: {

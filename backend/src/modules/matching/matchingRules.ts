@@ -4,7 +4,8 @@
 // A: never sent to any company. B: sent before, not accepted. C: waiting for another company now.
 export type PriorityGroup = 'A' | 'B' | 'C'
 
-// Below this attendance rate a trainee ranks lower inside their band (the center's rule)
+// Below the center's minimum (min_attendance_rate in Settings) a trainee ranks lower inside their
+// band; this is the minimum when Settings has none
 export const MIN_ATTENDANCE = 80
 
 // A never sent or sent before trainee goes first only with at least this fit
@@ -194,9 +195,9 @@ export function band(row: RankedRow): number {
 }
 
 // The order the lead sees. It is worked out on every read, so it follows the live data.
-export function compareRows(a: RankedRow, b: RankedRow): number {
+export function compareRows(a: RankedRow, b: RankedRow, minRate = MIN_ATTENDANCE): number {
   const lowAttendance = (row: RankedRow) =>
-    row.attendanceRate !== null && row.attendanceRate < MIN_ATTENDANCE ? 1 : 0
+    row.attendanceRate !== null && row.attendanceRate < minRate ? 1 : 0
 
   return (
     band(a) - band(b) ||
@@ -213,6 +214,7 @@ export function topSuggestions(
   scored: ScoredCandidate[],
   picked: Candidate[],
   developersNeeded: number,
+  minRate = MIN_ATTENDANCE,
 ): ScoredCandidate[] {
   const facts = new Map(picked.map((candidate) => [candidate.traineeId, candidate]))
   const asRow = (item: ScoredCandidate): RankedRow => {
@@ -229,7 +231,7 @@ export function topSuggestions(
   }
 
   return [...scored]
-    .sort((a, b) => compareRows(asRow(a), asRow(b)) || a.traineeId - b.traineeId)
+    .sort((a, b) => compareRows(asRow(a), asRow(b), minRate) || a.traineeId - b.traineeId)
     .slice(0, developersNeeded + EXTRA_SUGGESTIONS)
 }
 

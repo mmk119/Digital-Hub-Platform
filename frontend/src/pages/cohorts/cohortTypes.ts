@@ -15,9 +15,6 @@ export const ENROLLMENT_STATUSES: EnrollmentStatus[] = [
   'Dropped',
 ]
 
-// Below this, a trainee is flagged (the center's rule)
-export const ATTENDANCE_MINIMUM = 80
-
 export interface Track {
   trackId: number
   trackName: string
@@ -62,6 +59,8 @@ export interface CohortTrainee {
 export interface CohortDetail extends Cohort {
   staff: CohortStaffMember[]
   trainees: CohortTrainee[]
+  // The center's attendance minimum (Settings): a trainee under it is flagged
+  minRate: number
 }
 
 export const POSITION_LABELS: Record<StaffPosition, string> = {

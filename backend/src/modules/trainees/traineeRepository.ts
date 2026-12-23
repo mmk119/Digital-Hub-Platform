@@ -1,3 +1,4 @@
+import { enrollmentAbsence, enrollmentRate, minRateSql, readMinRate } from '../../db/attendanceRate'
 import { pool } from '../../db/database'
 import { likePattern } from '../../utils/like'
 import type { PoolClient } from 'pg'
@@ -55,32 +56,12 @@ const enrollmentColumns = `
   c.CohortNumber AS "cohortNumber", e.Status AS "status",
   e.JoinedAt::text AS "joinedAt", e.LeftAt::text AS "leftAt"`
 
-const rateSql = `(
-  SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE r.Status IN ('Present', 'Late'))
-               / NULLIF(COUNT(*), 0), 2)::float8
-  FROM AttendanceDays d
-  LEFT JOIN AttendanceRecords r
-    ON r.AttendanceDayID = d.AttendanceDayID AND r.TraineeID = e.TraineeID
-  WHERE d.CohortID = e.CohortID AND d.AttendanceDate >= e.JoinedAt
-    AND (e.LeftAt IS NULL OR d.AttendanceDate <= e.LeftAt)
-)`
-
-// Absent days out of the days that count: a missing mark counts as absent, excused days are left out
-const absenceSql = `(
-  SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE r.Status = 'Absent' OR r.Status IS NULL)
-               / NULLIF(COUNT(*) FILTER (WHERE r.Status IS DISTINCT FROM 'Excused'), 0), 2)::float8
-  FROM AttendanceDays d
-  LEFT JOIN AttendanceRecords r
-    ON r.AttendanceDayID = d.AttendanceDayID AND r.TraineeID = e.TraineeID
-  WHERE d.CohortID = e.CohortID AND d.AttendanceDate >= e.JoinedAt
-    AND (e.LeftAt IS NULL OR d.AttendanceDate <= e.LeftAt)
-)`
+// The shared rule (db/attendanceRate.ts): excused days left out, absence is the rest
+const rateSql = enrollmentRate('e')
+const absenceSql = enrollmentAbsence('e')
 
 // The tests pass a client inside a transaction they roll back
 type Database = typeof pool | PoolClient
-
-const minRateSql = `COALESCE((SELECT SettingValue::numeric FROM Settings
-  WHERE SettingKey = 'min_attendance_rate'), 80)`
 
 // One status per trainee (u), most important first: the placement, then a list waiting for the
 // company, then a list still being made, then a refusal. One internship each, so one placement.
@@ -238,8 +219,9 @@ export const traineeRepository = {
   async findEnrollmentHistory(
     traineeId: number,
     trainerId: number | null,
+    db: Database = pool,
   ): Promise<EnrollmentHistory[]> {
-    const result = await pool.query<EnrollmentHistory>(
+    const result = await db.query<EnrollmentHistory>(
       `SELECT *, COALESCE("attendanceRate" < ${minRateSql}, false) AS "belowMinimum"
        FROM (
          SELECT ${enrollmentColumns}, ${rateSql} AS "attendanceRate", ${absenceSql} AS "absenceRate"
@@ -256,8 +238,7 @@ export const traineeRepository = {
 
   // The center's attendance minimum, so the page shows the same number the flags use
   async findMinRate(db: Database = pool): Promise<number> {
-    const result = await db.query<{ minRate: number }>(`SELECT ${minRateSql}::float8 AS "minRate"`)
-    return result.rows[0].minRate
+    return readMinRate(db)
   },
 
   async findTrainees(

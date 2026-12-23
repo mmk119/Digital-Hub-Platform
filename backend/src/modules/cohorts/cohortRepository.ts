@@ -2,6 +2,7 @@
 // Values always go in as $1, $2... never glued into the SQL text.
 
 import type { PoolClient } from 'pg'
+import { cohortRate, enrollmentRate } from '../../db/attendanceRate'
 import { pool } from '../../db/database'
 import { likePattern } from '../../utils/like'
 import type {
@@ -76,21 +77,10 @@ const cohortColumns = `
   (SELECT u.FullName FROM CohortStaff cs JOIN Users u ON u.UserID = cs.UserID
    WHERE cs.CohortID = c.CohortID AND cs.TrackID = c.TrackID AND cs.Position = 'Lead'
    LIMIT 1) AS "leadTrainer",
-  (SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE r.Status IN ('Present', 'Late'))
-                / NULLIF(COUNT(*), 0), 0)::int
-   FROM AttendanceDays d JOIN AttendanceRecords r ON r.AttendanceDayID = d.AttendanceDayID
-   WHERE d.CohortID = c.CohortID) AS "averageAttendance"`
+  ${cohortRate('c')} AS "averageAttendance"`
 
-// The same rate as the trainee profile: days since joining, a day with no record counts as absent
-const traineeRateSql = `(
-  SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE r.Status IN ('Present', 'Late'))
-               / NULLIF(COUNT(*), 0), 0)::int
-  FROM AttendanceDays d
-  LEFT JOIN AttendanceRecords r
-    ON r.AttendanceDayID = d.AttendanceDayID AND r.TraineeID = e.TraineeID
-  WHERE d.CohortID = e.CohortID AND d.AttendanceDate >= e.JoinedAt
-    AND (e.LeftAt IS NULL OR d.AttendanceDate <= e.LeftAt)
-)`
+// The shared rule (db/attendanceRate.ts), the same rate as the trainee profile
+const traineeRateSql = enrollmentRate('e')
 
 export const cohortRepository = {
   // A filter that isn't used is null, and "$1 IS NULL OR ..." makes it always true
@@ -126,8 +116,8 @@ export const cohortRepository = {
     return result.rows
   },
 
-  async findCohortById(id: number): Promise<Cohort | null> {
-    const result = await pool.query<Cohort>(
+  async findCohortById(id: number, db: Database = pool): Promise<Cohort | null> {
+    const result = await db.query<Cohort>(
       `SELECT ${cohortColumns} FROM Cohorts c WHERE c.CohortID = $1`,
       [id],
     )
@@ -172,8 +162,8 @@ export const cohortRepository = {
     return result.rows
   },
 
-  async findCohortTrainees(cohortId: number): Promise<CohortTrainee[]> {
-    const result = await pool.query<CohortTrainee>(
+  async findCohortTrainees(cohortId: number, db: Database = pool): Promise<CohortTrainee[]> {
+    const result = await db.query<CohortTrainee>(
       `SELECT e.EnrollmentID AS "enrollmentId", u.UserID AS "userId", u.FullName AS "fullName",
               u.Email AS "email", e.Status AS "status", e.JoinedAt::text AS "joinedAt",
               ${traineeRateSql} AS "attendanceRate"

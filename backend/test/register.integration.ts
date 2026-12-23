@@ -57,7 +57,9 @@ test('Monthly register counts Present and Late over enrolled days and checks sta
   assert.deepEqual(data.days[1], { date: '2026-12-02', mode: 'Remote' })
   assert.equal(data.days[4].date, '2026-12-31')
   assert.equal(data.trainees.length, 1)
-  assert.equal(data.trainees[0].rate, 40)
+  // Present and Late are 2 of the 4 days that count: the excused day is left out, and the 31st
+  // has no mark, so it counts as absent (SCRUM-104)
+  assert.equal(data.trainees[0].rate, 50)
   assert.deepEqual(data.trainees[0].marks, {
     '2026-12-01': 'Present',
     '2026-12-02': 'Late',

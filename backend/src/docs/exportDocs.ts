@@ -36,7 +36,7 @@ export const exportPaths = {
       description:
         'The same rows as GET /cohorts/{id}/register: one row per trainee, one column per ' +
         'recorded day (remote days say Remote), the attendance rate and whether it is below the ' +
-        'minimum from Settings (80%). A month with no attendance gives a file that says so. ' +
+        'minimum from Settings (80% by default), worked out like the page: excused days are left out. A month with no attendance gives a file that says so. ' +
         'A trainer who does not teach the cohort gets 404, like the page.',
       parameters: [
         { $ref: '#/components/parameters/Id' },

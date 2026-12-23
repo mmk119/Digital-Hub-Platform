@@ -2,6 +2,7 @@
 // Values always go in as $1, $2... never glued into the SQL text.
 
 import type { PoolClient } from 'pg'
+import { enrollmentRate } from '../../db/attendanceRate'
 import { pool } from '../../db/database'
 import type { Candidate, PriorityGroup, ScoredCandidate } from './matchingRules'
 
@@ -99,13 +100,7 @@ const traineeFacts = `
     ELSE 'A'
   END AS "group",
   waiting.CompanyName AS "waitingFor",
-  (SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE r.Status IN ('Present', 'Late'))
-                / NULLIF(COUNT(*), 0), 0)::int
-   FROM AttendanceDays d
-   LEFT JOIN AttendanceRecords r
-     ON r.AttendanceDayID = d.AttendanceDayID AND r.TraineeID = u.UserID
-   WHERE d.CohortID = l.CohortID AND d.AttendanceDate >= l.JoinedAt
-     AND (l.LeftAt IS NULL OR d.AttendanceDate <= l.LeftAt)) AS "attendanceRate",
+  ${enrollmentRate('l')} AS "attendanceRate",
   (SELECT ROUND(AVG(100.0 * ar.Grade / a.MaxGrade), 0)::int
    FROM AssignmentResults ar JOIN Assignments a ON a.AssignmentID = ar.AssignmentID
    WHERE ar.TraineeID = u.UserID AND ar.Grade IS NOT NULL) AS "averageGrade"`

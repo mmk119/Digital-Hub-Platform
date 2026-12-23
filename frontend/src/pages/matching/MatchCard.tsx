@@ -7,7 +7,6 @@ import { useId, useState } from 'react'
 import { Button, StatusPill, type Tone } from '../../components'
 import { FileIcon } from '../../components/icons'
 import {
-  ATTENDANCE_MINIMUM,
   fitBand,
   initials,
   priorityLine,
@@ -36,15 +35,18 @@ export function MatchCard({
   rank,
   actions,
   highlighted = false,
+  minRate,
 }: {
   match: Match
   rank: number
+  // The center's minimum, sent with the list
+  minRate: number
   actions?: MatchCardActions
   // Just added or put back: a short ring shows where it went
   highlighted?: boolean
 }) {
   const removed = match.status === 'Removed'
-  const lowAttendance = match.attendanceRate !== null && match.attendanceRate < ATTENDANCE_MINIMUM
+  const lowAttendance = match.attendanceRate !== null && match.attendanceRate < minRate
   const by = scoredBy(match)
   const reason = reasonText(match)
 
@@ -134,7 +136,7 @@ export function MatchCard({
               <dt className="text-muted">Attendance</dt>
               <dd className={lowAttendance ? 'font-bold text-danger' : 'font-semibold'}>
                 {match.attendanceRate === null ? 'No days yet' : `${match.attendanceRate}%`}
-                {lowAttendance && `, under the ${ATTENDANCE_MINIMUM}% minimum`}
+                {lowAttendance && `, under the ${minRate}% minimum`}
               </dd>
             </div>
             <div className="flex gap-1.5">

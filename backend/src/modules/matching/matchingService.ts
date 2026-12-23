@@ -3,6 +3,7 @@
 // who goes first, and the lead has the final say.
 
 import { parseId, parseInput } from '../../common/schemas'
+import { readMinRate } from '../../db/attendanceRate'
 import { withTransaction } from '../../db/transaction'
 import { HttpError } from '../../errors/HttpError'
 import type { AuthUser } from '../../middleware/auth'
@@ -62,6 +63,8 @@ export type MatchView = Omit<MatchRow, 'skillsText'> & { skills: string[]; jdSki
 
 export interface MatchingList {
   request: MatchingRequestSummary
+  // min_attendance_rate in Settings: under it, a trainee ranks lower and the card says so
+  minRate: number
   // In the order the lead sees: worked out on every read, so it follows the live data
   matches: MatchView[]
 }
@@ -88,6 +91,8 @@ export interface AddableList {
   matchable: number
   // The cohorts those come from, newest first
   cohorts: AddableCohort[]
+  // min_attendance_rate in Settings, for the attendance filter and the low flags
+  minRate: number
 }
 
 export type TraineeProfile = Omit<TraineeProfileRow, 'skillsText' | 'hasCvFile'> & {
@@ -128,15 +133,22 @@ async function findRequestOr404(requestId: number): Promise<MatchingRequest> {
 }
 
 async function list(request: MatchingRequest): Promise<MatchingList> {
-  const matches = await matchingRepository.findMatches(request.hiringRequestId)
+  const [matches, minRate] = await Promise.all([
+    matchingRepository.findMatches(request.hiringRequestId),
+    readMinRate(),
+  ])
   const jd = request.jdText ?? ''
   return {
     request: summary(request),
-    matches: [...matches].sort(compareRows).map(({ skillsText, ...row }) => ({
-      ...row,
-      skills: splitSkills(skillsText),
-      jdSkills: skillsInJd(skillsText, jd),
-    })),
+    // The center's minimum, so the cards and the ranking use the same number
+    minRate,
+    matches: [...matches]
+      .sort((a, b) => compareRows(a, b, minRate))
+      .map(({ skillsText, ...row }) => ({
+        ...row,
+        skills: splitSkills(skillsText),
+        jdSkills: skillsInJd(skillsText, jd),
+      })),
   }
 }
 
@@ -211,7 +223,12 @@ export const matchingService = {
     }
 
     // The AI reads up to 20; only the best (needed + 2) are saved
-    const suggestions = topSuggestions(scored, picked, request.developersNeeded)
+    const suggestions = topSuggestions(
+      scored,
+      picked,
+      request.developersNeeded,
+      await readMinRate(),
+    )
 
     // The AI call happens before this, so the request is only locked for the quick writes
     await withTransaction(async (client) => {
@@ -327,7 +344,10 @@ export const matchingService = {
       minAttendance: input.minAttendance,
       neverSent: input.neverSent === 'true',
     }
-    const rows = await matchingRepository.findAddable(request.hiringRequestId)
+    const [rows, minRate] = await Promise.all([
+      matchingRepository.findAddable(request.hiringRequestId),
+      readMinRate(),
+    ])
 
     // Ranked with the role title too, like a run; the marked skills follow the JD, like the cards
     const jdForRules = `${request.roleTitle}. ${request.jdText ?? ''}`
@@ -351,6 +371,7 @@ export const matchingService = {
     return {
       total: matching.length,
       matchable: rows.length,
+      minRate,
       cohorts: [...cohorts.values()].sort((a, b) => (b.cohortNumber ?? 0) - (a.cohortNumber ?? 0)),
       trainees: matching
         .slice(0, input.limit ?? ADDABLE_LIMIT)

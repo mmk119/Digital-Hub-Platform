@@ -130,10 +130,11 @@ export const cohortSchemas = {
         example: 'Rim Al Mahmoud',
       },
       averageAttendance: {
-        type: 'integer',
+        type: 'number',
         nullable: true,
-        description: 'Present or late out of every record taken. Null before the first day.',
-        example: 89,
+        description:
+          "Every trainee's counted days added together: (Present + Late) out of the days recorded while enrolled, excused left out, one decimal. Null before the first day.",
+        example: 89.5,
       },
     },
   },
@@ -161,7 +162,13 @@ export const cohortSchemas = {
         example: 'InTraining',
       },
       joinedAt: { type: 'string', format: 'date', example: '2026-10-15' },
-      attendanceRate: { type: 'integer', nullable: true, example: 95 },
+      attendanceRate: {
+        type: 'number',
+        nullable: true,
+        description:
+          '(Present + Late) out of the days recorded while enrolled, excused days left out, one decimal (db/attendanceRate.ts). Null before the first day.',
+        example: 89.5,
+      },
     },
   },
   CohortDetail: {
@@ -172,6 +179,7 @@ export const cohortSchemas = {
         properties: {
           staff: { type: 'array', items: { $ref: '#/components/schemas/CohortStaffMember' } },
           trainees: { type: 'array', items: { $ref: '#/components/schemas/CohortTrainee' } },
+          minRate: { type: 'number', example: 80, description: 'min_attendance_rate in Settings' },
         },
       },
     ],

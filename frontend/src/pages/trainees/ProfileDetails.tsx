@@ -6,8 +6,10 @@ const card = 'min-w-0 space-y-2 rounded-2xl border border-line p-5'
 const label = 'text-sm font-semibold text-muted'
 
 function Overview({ trainee }: { trainee: TraineeProfile }) {
-  const { attendanceRate, placementStatus, email, phone, bio, githubUrl } = trainee
-  const lowAttendance = attendanceRate !== null && attendanceRate < 80
+  const { attendanceRate, belowMinimum, minRate, placementStatus, email, phone, bio, githubUrl } =
+    trainee
+  // The API decides, with the center's minimum, so this matches the summary and the list
+  const lowAttendance = belowMinimum
   const github = githubUrl && /^https:\/\/github\.com\/[\w-]+\/?$/i.test(githubUrl)
   return (
     <div className="space-y-5">
@@ -27,7 +29,7 @@ function Overview({ trainee }: { trainee: TraineeProfile }) {
                   style={{ width: `${attendanceRate}%` }}
                 />
               </div>
-              {lowAttendance && <p className="text-sm text-danger">Below 80%</p>}
+              {lowAttendance && <p className="text-sm text-danger">Below {minRate}%</p>}
             </>
           )}
         </section>

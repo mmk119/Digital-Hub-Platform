@@ -237,7 +237,7 @@
               "  pm.test('Expected 200', () => pm.response.to.have.status(200))",
               "  const data = pm.response.json().data",
               "  const bilal = data.find((row) => row.fullName === 'Bilal Odeh')",
-              "  pm.test('Bilal Odeh at 40%', () => pm.expect(bilal.attendanceRate).to.eql(40))",
+              "  pm.test('Bilal Odeh at 44.4% (his excused day left out)', () => pm.expect(bilal.attendanceRate).to.eql(44.4))",
               "  pm.test('The minimum from Settings comes with the list', () => pm.expect(pm.response.json().minRate).to.eql(80))",
               "  pm.test('Everyone is under the minimum', () => data.forEach((row) => pm.expect(row.attendanceRate).to.be.below(80)))",
               "}"
@@ -308,7 +308,7 @@
               "  pm.test('Expected 200', () => pm.response.to.have.status(200))",
               "  const data = pm.response.json().data",
               "  pm.test('Rates, the minimum flag and the status', () => {",
-              "    pm.expect(data.attendanceRate).to.eql(40)",
+              "    pm.expect(data.attendanceRate).to.eql(44.4)",
               "    pm.expect(data.absenceRate).to.be.a('number')",
               "    pm.expect(data.belowMinimum).to.eql(true)",
               "    pm.expect(data.minRate).to.eql(80)",

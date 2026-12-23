@@ -1,6 +1,8 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { setMockTraineeRate } from '../../mocks/cohorts'
+import { setMockMinRate } from '../../mocks/settings'
 import { renderApp } from '../../test/renderApp'
 
 const DIRECTOR = 1
@@ -29,6 +31,46 @@ describe('cohort detail page', () => {
     expect(
       screen.getByText(
         'Average attendance is 89%. 1 trainee is below the 80% minimum: Bilal Odeh at 40%.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('flags trainees with the minimum from Settings, not a fixed 80', async () => {
+    setMockMinRate(92)
+    renderApp('/cohorts/4', DIRECTOR)
+
+    const rows = await rowsOf('Cohort 4 trainees')
+    const jeneen = rows.find((row) => row.textContent?.includes('Jeneen Abou Laila'))!
+    const mohammad = rows.find((row) => row.textContent?.includes('Mohammad Kassem'))!
+    // 91% passes 80 but not 92
+    expect(within(jeneen).getByText('91%')).toHaveClass('text-danger')
+    expect(within(mohammad).getByText('95%')).not.toHaveClass('text-danger')
+    expect(
+      screen.getByText(
+        'Average attendance is 89%. 2 trainees are below the 92% minimum: Jeneen Abou Laila at 91%, Bilal Odeh at 40%.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('names a trainee with no rate instead of saying everyone meets the minimum', async () => {
+    // Bilal has only excused days, so he has no rate
+    setMockTraineeRate(4, 16, null)
+    renderApp('/cohorts/4', DIRECTOR)
+
+    expect(
+      await screen.findByText(
+        'Average attendance is 89%. Every trainee with a rate is at or above the 80% minimum. 1 trainee has no rate yet: Bilal Odeh.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('says who is below the minimum and who has no rate, together', async () => {
+    setMockTraineeRate(4, 12, null)
+    renderApp('/cohorts/4', DIRECTOR)
+
+    expect(
+      await screen.findByText(
+        'Average attendance is 89%. 1 trainee is below the 80% minimum: Bilal Odeh at 40%. 1 trainee has no rate yet: Jeneen Abou Laila.',
       ),
     ).toBeInTheDocument()
   })
