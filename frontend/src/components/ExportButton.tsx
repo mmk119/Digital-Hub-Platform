@@ -1,6 +1,7 @@
 // "Export to Excel" for the register and the placement overview (SCRUM-38).
 // Pass the export URL with the same filters as the page, ex:
 // <ExportButton path={`/cohorts/${cohortId}/register/export`} query={{ month }} fileName="attendance.xlsx" />
+// The file downloads under the name the server gives (Content-Disposition), else fileName.
 
 import { useState } from 'react'
 import { api, errorMessage } from '../api/client'
@@ -12,13 +13,19 @@ interface ExportButtonProps {
   // Used only if the server doesn't name the file
   fileName: string
   label?: string
+  // While the page's filters can't make a file yet, ex: no month picked
+  disabled?: boolean
 }
+
+// Firefox and Safari can cancel a download whose file is freed in the same moment
+const FREE_FILE_AFTER_MS = 10_000
 
 export function ExportButton({
   path,
   query,
   fileName,
   label = 'Export to Excel',
+  disabled = false,
 }: ExportButtonProps) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -36,7 +43,7 @@ export function ExportButton({
       document.body.append(link)
       link.click()
       link.remove()
-      URL.revokeObjectURL(url)
+      window.setTimeout(() => URL.revokeObjectURL(url), FREE_FILE_AFTER_MS)
     } catch (caught) {
       setError(errorMessage(caught))
     } finally {
@@ -46,7 +53,7 @@ export function ExportButton({
 
   return (
     <div className="flex flex-col items-start gap-1">
-      <Button variant="secondary" onClick={onExport} loading={loading}>
+      <Button variant="secondary" onClick={onExport} loading={loading} disabled={disabled}>
         {loading ? 'Preparing the file' : label}
       </Button>
       {error && (

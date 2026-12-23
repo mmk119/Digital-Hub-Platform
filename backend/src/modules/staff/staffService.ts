@@ -1,11 +1,12 @@
 // Staff module service: the rules for staff accounts. It never uses req or res.
 // Accounts are turned off, never deleted, so attendance and matches keep their history.
 
-import bcrypt from 'bcryptjs'
 import { parseId, parseInput } from '../../common/schemas'
+import { writeAudit } from '../../db/audit'
 import { withTransaction } from '../../db/transaction'
 import { HttpError } from '../../errors/HttpError'
 import type { AuthUser } from '../../middleware/auth'
+import { hashPassword } from '../../utils/password'
 import { staffRepository, type StaffMember } from './staffRepository'
 import {
   createStaffSchema,
@@ -48,8 +49,21 @@ export const staffService = {
     checkDirectorRule(user, input.role)
 
     // A duplicate email fails on the UNIQUE index: 409 "This email is already used."
-    const passwordHash = await bcrypt.hash(input.temporaryPassword, 10)
-    const userId = await staffRepository.create({ ...input, passwordHash })
+    const passwordHash = await hashPassword(input.temporaryPassword)
+    const userId = await withTransaction(async (client) => {
+      const id = await staffRepository.create({ ...input, passwordHash }, client)
+      await writeAudit(
+        {
+          userId: user.id,
+          action: 'staff.create',
+          entity: 'Users',
+          entityId: id,
+          details: { role: input.role },
+        },
+        client,
+      )
+      return id
+    })
 
     return findOrFail(userId)
   },
@@ -83,6 +97,16 @@ export const staffService = {
       }
 
       await staffRepository.update(userId, input, client)
+      await writeAudit(
+        {
+          userId: user.id,
+          action: 'staff.update',
+          entity: 'Users',
+          entityId: userId,
+          details: { previousRole: current.role, role: input.role },
+        },
+        client,
+      )
     })
 
     return findOrFail(userId)
@@ -110,6 +134,16 @@ export const staffService = {
       if (!isActive) {
         await staffRepository.revokeRefreshTokens(userId, client)
       }
+      await writeAudit(
+        {
+          userId: user.id,
+          action: 'staff.status',
+          entity: 'Users',
+          entityId: userId,
+          details: { isActive },
+        },
+        client,
+      )
     })
 
     return findOrFail(userId)

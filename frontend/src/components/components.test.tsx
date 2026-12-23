@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { useState } from 'react'
@@ -286,6 +286,36 @@ describe('ExportButton', () => {
       'Cohort-4-attendance-2026-12.xlsx',
     )
     click.mockRestore()
+  })
+
+  it('waits before freeing the file, and stays off while the page has no file to make', async () => {
+    const user = userEvent.setup()
+    server.use(http.get('*/api/placements/overview/export', () => new HttpResponse('xlsx')))
+    URL.createObjectURL = vi.fn(() => 'blob:file')
+    const revoke = vi.fn()
+    URL.revokeObjectURL = revoke
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    const later = vi.spyOn(window, 'setTimeout')
+
+    const { rerender } = render(
+      <ExportButton path="/placements/overview/export" fileName="placements.xlsx" disabled />,
+    )
+    expect(screen.getByRole('button', { name: 'Export to Excel' })).toBeDisabled()
+
+    rerender(<ExportButton path="/placements/overview/export" fileName="placements.xlsx" />)
+    await user.click(screen.getByRole('button', { name: 'Export to Excel' }))
+    await waitFor(() => expect(click).toHaveBeenCalledOnce())
+
+    // No name from the server: the fallback name
+    expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe('placements.xlsx')
+    // Freed later, not in the same moment as the click (Firefox and Safari would cancel it)
+    expect(revoke).not.toHaveBeenCalled()
+    const [free, wait] = later.mock.calls.find(([, ms]) => ms === 10_000)!
+    expect(wait).toBe(10_000)
+    ;(free as () => void)()
+    expect(revoke).toHaveBeenCalledWith('blob:file')
+    click.mockRestore()
+    later.mockRestore()
   })
 
   it('shows the error when the export fails', async () => {

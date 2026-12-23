@@ -24,6 +24,8 @@ app.use(
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     // The dev user header is only accepted when .env allows it
     allowedHeaders: env.allowDevUserHeader ? ['Content-Type', DEV_USER_HEADER] : ['Content-Type'],
+    // So the page can read the name of a downloaded file, ex: the Excel exports
+    exposedHeaders: ['Content-Disposition'],
   }),
 )
 app.use(express.json({ limit: '50kb' }))

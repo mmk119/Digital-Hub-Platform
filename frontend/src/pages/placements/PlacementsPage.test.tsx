@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetPlacementMocks } from '../../mocks/placements'
 import { server } from '../../mocks/server'
 import { renderApp } from '../../test/renderApp'
@@ -179,14 +179,33 @@ describe('Placement board', () => {
     expect(card.getByText('Kept')).toBeInTheDocument()
   })
 
-  it('leaves Excel export disabled until the export API is ready', async () => {
-    await renderPlacements()
-
-    expect(
-      screen.getByRole('button', {
-        name: 'Export to Excel',
+  it('exports the board to Excel with the filters it shows', async () => {
+    let seen = ''
+    server.use(
+      http.get('*/api/placements/overview/export', ({ request }) => {
+        seen = new URL(request.url).search
+        return new HttpResponse('xlsx', {
+          headers: {
+            'Content-Disposition': 'attachment; filename="Placements-Cohort-2-2026-12-23.xlsx"',
+          },
+        })
       }),
-    ).toBeDisabled()
+    )
+    URL.createObjectURL = vi.fn(() => 'blob:file')
+    URL.revokeObjectURL = vi.fn()
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    const browser = await renderPlacements()
+
+    await browser.selectOptions(screen.getByLabelText('Cohort'), '2')
+    await browser.click(screen.getByRole('button', { name: 'Export to Excel' }))
+
+    await waitFor(() => expect(click).toHaveBeenCalledOnce())
+    expect(seen).toBe('?cohortId=2')
+    expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe(
+      'Placements-Cohort-2-2026-12-23.xlsx',
+    )
+    expect(screen.getByRole('button', { name: 'Export to Excel' })).toBeEnabled()
+    click.mockRestore()
   })
 
   it('filters the board by cohort', async () => {

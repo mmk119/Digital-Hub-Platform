@@ -98,20 +98,31 @@ export function anonymize(text: string | null, fullName: string): string {
   return clean.replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT)
 }
 
-// Never sent first, then the most JD skills, then attendance, then grades: the 20 the AI reads
-export function pickCandidates(candidates: Candidate[], jdText: string): Candidate[] {
-  const groupOrder: Record<PriorityGroup, number> = { A: 0, B: 1, C: 2 }
+// What ordering trainees before any score needs
+export interface PickFacts {
+  traineeId: number
+  group: PriorityGroup
+  skills: string | null
+  attendanceRate: number | null
+  averageGrade: number | null
+}
 
-  return [...candidates]
-    .sort(
-      (a, b) =>
-        groupOrder[a.group] - groupOrder[b.group] ||
-        skillsInJd(b.skills, jdText).length - skillsInJd(a.skills, jdText).length ||
-        (b.attendanceRate ?? -1) - (a.attendanceRate ?? -1) ||
-        (b.averageGrade ?? -1) - (a.averageGrade ?? -1) ||
-        a.traineeId - b.traineeId,
-    )
-    .slice(0, MAX_CANDIDATES)
+const groupOrder: Record<PriorityGroup, number> = { A: 0, B: 1, C: 2 }
+
+// Never sent first, then the most JD skills, then attendance, then grades
+export function compareCandidates(a: PickFacts, b: PickFacts, jdText: string): number {
+  return (
+    groupOrder[a.group] - groupOrder[b.group] ||
+    skillsInJd(b.skills, jdText).length - skillsInJd(a.skills, jdText).length ||
+    (b.attendanceRate ?? -1) - (a.attendanceRate ?? -1) ||
+    (b.averageGrade ?? -1) - (a.averageGrade ?? -1) ||
+    a.traineeId - b.traineeId
+  )
+}
+
+// The 20 the AI reads, in that order
+export function pickCandidates(candidates: Candidate[], jdText: string): Candidate[] {
+  return [...candidates].sort((a, b) => compareCandidates(a, b, jdText)).slice(0, MAX_CANDIDATES)
 }
 
 // T1, T2... in the order picked; the map turns them back into trainee ids
@@ -220,4 +231,52 @@ export function topSuggestions(
   return [...scored]
     .sort((a, b) => compareRows(asRow(a), asRow(b)) || a.traineeId - b.traineeId)
     .slice(0, developersNeeded + EXTRA_SUGGESTIONS)
+}
+
+// The same trainees, in any order: what the lead confirmed against what is Suggested now
+export function sameIds(a: number[], b: number[]): boolean {
+  if (a.length !== b.length) return false
+  const left = [...a].sort((x, y) => x - y)
+  const right = [...b].sort((x, y) => x - y)
+  return left.every((id, index) => id === right[index])
+}
+
+// SCRUM-102: the filters of the "All trainees" panel, on one trainee
+export interface AddableFilters {
+  search?: string
+  cohortId?: number
+  skill?: string
+  minAttendance?: number
+  neverSent?: boolean
+}
+
+export interface FilterFacts {
+  fullName: string
+  cohortId: number
+  skills: string | null
+  attendanceRate: number | null
+  group: PriorityGroup
+}
+
+// Text is matched as typed, any case, anywhere in the name or the skills (% and _ are just text)
+export function passesFilters(trainee: FilterFacts, filters: AddableFilters): boolean {
+  const has = (text: string | null, part: string) =>
+    (text ?? '').toLowerCase().includes(part.toLowerCase())
+
+  if (
+    filters.search &&
+    !has(trainee.fullName, filters.search) &&
+    !has(trainee.skills, filters.search)
+  ) {
+    return false
+  }
+  if (filters.cohortId !== undefined && trainee.cohortId !== filters.cohortId) return false
+  if (filters.skill && !has(trainee.skills, filters.skill)) return false
+  if (filters.minAttendance !== undefined) {
+    // No days yet means we can't say they reach the minimum
+    if (trainee.attendanceRate === null || trainee.attendanceRate < filters.minAttendance)
+      return false
+  }
+  if (filters.neverSent && trainee.group !== 'A') return false
+  return true
 }

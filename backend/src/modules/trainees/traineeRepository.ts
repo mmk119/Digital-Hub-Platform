@@ -1,4 +1,5 @@
 import { pool } from '../../db/database'
+import { likePattern } from '../../utils/like'
 import type { PoolClient } from 'pg'
 import type { UserRole } from '../../middleware/auth'
 import type { ListTraineesQuery, UpdateEnrollmentBody } from './traineeSchema'
@@ -192,8 +193,7 @@ export const traineeRepository = {
          JOIN Cohorts c ON c.CohortID = e.CohortID
          WHERE u.Role = 'Trainee'
            AND ($1::int IS NULL OR e.CohortID = $1)
-           AND ($2::text IS NULL OR u.FullName ILIKE '%' || $2 || '%'
-                OR u.Email ILIKE '%' || $2 || '%')
+           AND ($2::text IS NULL OR u.FullName ILIKE $2 OR u.Email ILIKE $2)
            AND ($3::int IS NULL OR EXISTS (
              SELECT 1 FROM CohortStaff s WHERE s.CohortID = e.CohortID AND s.UserID = $3
            ))
@@ -202,7 +202,7 @@ export const traineeRepository = {
                   e.JoinedAt DESC, e.EnrollmentID DESC
        ) trainees
        ORDER BY "fullName"`,
-      [query.cohortId ?? null, query.search ?? null, trainerId],
+      [query.cohortId ?? null, query.search ? likePattern(query.search) : null, trainerId],
     )
     return result.rows
   },

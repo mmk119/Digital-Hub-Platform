@@ -86,15 +86,18 @@ describe('AI matching page', () => {
       'Git',
       'Tailwind',
     ])
-    // Omar has 8 skills: 6 show, the rest are counted
-    expect(within(items[4]).getByText('+2 more')).toBeInTheDocument()
+    // Omar has 8 skills: the top 5 for this role show, the rest are counted
+    expect(within(items[4]).getByText('+3 more')).toBeInTheDocument()
     expect(within(items[4]).getByText('Weak fit')).toBeInTheDocument()
 
     expect(within(items[2]).getByText('40%, under the 80% minimum')).toBeInTheDocument()
     expect(within(items[3]).getByText('Sent to a company before, not accepted')).toBeInTheDocument()
     expect(within(items[5]).getByText("Waiting for Tyre Tech Labs's answer")).toBeInTheDocument()
 
-    expect(screen.getByText('6 suggested, 4 needed')).toBeInTheDocument()
+    // The bottom bar counts the selected trainees against the places
+    expect(screen.getByText('6 selected')).toBeInTheDocument()
+    expect(screen.getByText(', 4 needed')).toBeInTheDocument()
+    expect(screen.getByText("2 backups in case one isn't accepted.")).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Run AI matching again' })).toBeInTheDocument()
 
     // The 4 places first, then the 2 spares, with the ranks going on
@@ -164,7 +167,9 @@ describe('AI matching page', () => {
     renderApp('/matching/3', RIM)
 
     expect(
-      await screen.findByText("This list was sent to Tyre Tech Labs, so it can't change."),
+      await screen.findByText(
+        "This list was sent to the employment officer for Tyre Tech Labs, so it can't change.",
+      ),
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Run AI matching/ })).not.toBeInTheDocument()
     expect(screen.getByText('2 sent, 3 needed')).toBeInTheDocument()

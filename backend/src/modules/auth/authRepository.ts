@@ -79,6 +79,28 @@ export const authRepository = {
     return result.rows[0]?.userId ?? null
   },
 
+  // A token used again more than 30 seconds after it was revoked was probably stolen, so every
+  // token of its owner is revoked and the owner is given back. Within 30 seconds it is two tabs
+  // refreshing at the same moment, so nothing happens.
+  async revokeAllAfterReuse(tokenHash: string, db: Database = pool): Promise<number | null> {
+    const result = await db.query<{ userId: number }>(
+      `WITH reused AS (
+         SELECT UserID FROM RefreshTokens
+         WHERE TokenHash = $1 AND RevokedAt < CURRENT_TIMESTAMP - INTERVAL '30 seconds'
+       ), revoked AS (
+         UPDATE RefreshTokens SET RevokedAt = CURRENT_TIMESTAMP
+         WHERE UserID IN (SELECT UserID FROM reused) AND RevokedAt IS NULL
+       )
+       SELECT UserID AS "userId" FROM reused`,
+      [tokenHash],
+    )
+    return result.rows[0]?.userId ?? null
+  },
+
+  async updatePasswordHash(userId: number, passwordHash: string): Promise<void> {
+    await pool.query('UPDATE Users SET PasswordHash = $2 WHERE UserID = $1', [userId, passwordHash])
+  },
+
   async revokeRefreshToken(tokenHash: string): Promise<void> {
     await pool.query(
       `UPDATE RefreshTokens SET RevokedAt = CURRENT_TIMESTAMP

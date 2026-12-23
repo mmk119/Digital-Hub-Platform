@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { api } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
-import { Button, ErrorState, LoadingRows, StatusPill } from '../../components'
+import { Button, ErrorState, ExportButton, LoadingRows, StatusPill } from '../../components'
 import { useApi } from '../../hooks/useApi'
 import PlacementOutcomeForm from './PlacementOutcomeForm'
 import { formatDate } from './formatDate'
@@ -216,10 +216,11 @@ export default function PlacementsPage() {
           <p className="mt-1 text-sm text-muted">Where every trainee stands</p>
         </div>
 
-        {/* SCRUM-38: replace with ExportButton when the export API is ready. */}
-        <Button variant="secondary" disabled title="Excel export will be available soon.">
-          Export to Excel
-        </Button>
+        <ExportButton
+          path="/placements/overview/export"
+          query={{ cohortId: cohortId || undefined, trackId: trackId || undefined }}
+          fileName="placements.xlsx"
+        />
       </header>
 
       <div className="flex flex-wrap items-end gap-3">
