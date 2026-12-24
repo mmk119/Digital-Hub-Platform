@@ -1,12 +1,13 @@
 // Owner: Mohammad. SCRUM-26, design screen 5: staff accounts for the director and the admin.
-// The table with search and filters, and a side panel to create, edit or turn off an account.
+// The table with search and filters; creating, editing or turning off an account opens its own page.
 
 import { useDeferredValue, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { api } from '../../api/client'
 import { ROLE_LABELS } from '../../auth/roles'
 import { Button, StatusPill, Table, type Column } from '../../components'
 import { useApi } from '../../hooks/useApi'
-import { StaffFormPanel } from './StaffFormPanel'
+import { useNotice } from '../../hooks/useNotice'
 import {
   STAFF_ROLES,
   cohortsLabel,
@@ -35,15 +36,12 @@ const columns: Column<StaffMember>[] = [
   },
 ]
 
-// null: the panel is closed. { member: null }: creating a new account
-type PanelState = { member: StaffMember | null } | null
-
 export default function StaffPage() {
   const [search, setSearch] = useState('')
   const [role, setRole] = useState<StaffRole | ''>('')
   const [active, setActive] = useState<'' | 'true' | 'false'>('')
-  const [panel, setPanel] = useState<PanelState>(null)
-  const [notice, setNotice] = useState<string | null>(null)
+  const navigate = useNavigate()
+  const [notice] = useNotice()
 
   // Typing stays smooth: the list catches up with the search box a moment later
   const searchText = useDeferredValue(search.trim())
@@ -65,12 +63,6 @@ export default function StaffPage() {
   const activeCount = rows?.filter((member) => member.isActive).length ?? 0
   const filtered = Boolean(searchText || role || active)
 
-  function saved(message: string) {
-    setPanel(null)
-    setNotice(message)
-    staff.reload()
-  }
-
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -80,14 +72,7 @@ export default function StaffPage() {
             ? `${rows.length} ${rows.length === 1 ? 'account' : 'accounts'}, ${activeCount} active`
             : ' '}
         </p>
-        <Button
-          onClick={() => {
-            setNotice(null)
-            setPanel({ member: null })
-          }}
-        >
-          Create staff account
-        </Button>
+        <Button onClick={() => navigate('/staff/new')}>Create staff account</Button>
       </div>
 
       {notice && (
@@ -157,25 +142,13 @@ export default function StaffPage() {
         loading={staff.loading && !rows}
         error={staff.error}
         onRetry={staff.reload}
-        onRowClick={(member) => {
-          setNotice(null)
-          setPanel({ member })
-        }}
+        onRowClick={(member) => navigate(`/staff/${member.userId}/edit`)}
         empty={
           filtered
             ? { title: 'No staff match these filters', message: 'Try another name or role.' }
             : { title: 'No staff accounts yet' }
         }
       />
-
-      {panel && (
-        <StaffFormPanel
-          key={panel.member?.userId ?? 'new'}
-          member={panel.member}
-          onClose={() => setPanel(null)}
-          onSaved={saved}
-        />
-      )}
     </div>
   )
 }

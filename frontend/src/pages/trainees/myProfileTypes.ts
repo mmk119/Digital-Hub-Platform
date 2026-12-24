@@ -1,6 +1,8 @@
 export interface ProfileFields {
   phone: string | null
   githubUrl: string | null
+  linkedinUrl: string | null
+  portfolioUrl: string | null
   bio: string | null
   skills: string | null
 }

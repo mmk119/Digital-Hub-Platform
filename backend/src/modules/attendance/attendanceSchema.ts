@@ -67,3 +67,26 @@ export const absenceFilters = z.strictObject({
 export type AbsenceInput = z.infer<typeof absenceBody>
 export type AbsenceFilters = z.infer<typeof absenceFilters>
 export type Decision = z.infer<typeof decisionBody>['status']
+
+// SCRUM-99: the same limits and messages as the "Add a holiday" form
+const holidayDate = z.iso.date({ error: 'Choose a date.' })
+const nameMessage = 'Write the name of the holiday.'
+
+export const holidayBody = z.strictObject({
+  date: holidayDate,
+  name: z
+    .string({ error: nameMessage })
+    .trim()
+    .min(1, nameMessage)
+    .max(100, 'Keep the name to 100 characters or fewer.'),
+})
+
+export const holidayRange = z
+  .strictObject({ from: holidayDate.optional(), to: holidayDate.optional() })
+  .refine(({ from, to }) => !from || !to || from <= to, {
+    path: ['to'],
+    message: 'The end date must be on or after the start date.',
+  })
+
+export type HolidayInput = z.infer<typeof holidayBody>
+export type HolidayRange = z.infer<typeof holidayRange>

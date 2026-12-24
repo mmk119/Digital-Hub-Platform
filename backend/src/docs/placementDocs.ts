@@ -72,6 +72,40 @@ function placementGroup(schemaName: string) {
 }
 
 export const placementSchemas = {
+  TraineeHome: {
+    type: 'object',
+    required: [
+      'fullName',
+      'cohortName',
+      'today',
+      'rate',
+      'minRate',
+      'pendingAbsenceRequests',
+      'placement',
+    ],
+    properties: {
+      fullName: { type: 'string' },
+      cohortName: { type: 'string', nullable: true, example: 'Cohort 4' },
+      today: {
+        type: 'object',
+        nullable: true,
+        properties: {
+          status: { type: 'string', enum: ['Present', 'Late', 'Absent', 'Excused'] },
+          mode: { type: 'string', enum: ['Onsite', 'Remote'] },
+        },
+      },
+      rate: { type: 'number', nullable: true, minimum: 0, maximum: 100 },
+      minRate: { type: 'number', minimum: 0, maximum: 100 },
+      pendingAbsenceRequests: { type: 'integer', minimum: 0 },
+      placement: {
+        type: 'object',
+        properties: {
+          stage: { type: 'string', enum: ['NotMatched', 'Matched', 'Working', 'Finished'] },
+          companyName: { type: 'string', nullable: true },
+        },
+      },
+    },
+  },
   MatchAnswerBody: {
     type: 'object',
     additionalProperties: false,
@@ -191,6 +225,21 @@ const commonErrors = {
 }
 
 export const placementPaths = {
+  '/me/home': {
+    get: {
+      tags: ['Placements'],
+      summary: 'Read the signed-in trainee home',
+      description:
+        "Trainee only. Returns the signed-in trainee's own latest cohort, today in Beirut, " +
+        'attendance rate, pending requests and placement stage. Finished indicates a historical placement. ' +
+        'No trainee id is used from the request.',
+      responses: {
+        200: dataResponse('Trainee home', { $ref: '#/components/schemas/TraineeHome' }),
+        ...commonErrors,
+        404: { $ref: '#/components/responses/NotFound' },
+      },
+    },
+  },
   '/hiring-requests/{id}/sent-matches': {
     get: {
       tags: ['Placements'],

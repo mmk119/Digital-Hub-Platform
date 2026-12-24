@@ -57,7 +57,7 @@ function WorkingCard({ trainee, onUpdate }: { trainee: WorkingTrainee; onUpdate:
 
       <p className="text-sm text-muted">{trainee.roleTitle}</p>
 
-      <p className="text-sm">Started {formatDate(trainee.startDate)}</p>
+      <p className="text-sm">Start date: {formatDate(trainee.startDate)}</p>
 
       {trainee.endDate && <p className="text-sm text-muted">Ended {formatDate(trainee.endDate)}</p>}
 

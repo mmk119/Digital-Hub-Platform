@@ -62,7 +62,9 @@ describe('cohorts page', () => {
     await tableRows()
 
     await user.click(screen.getByRole('button', { name: 'Create cohort' }))
-    const panel = await screen.findByRole('dialog', { name: 'Create cohort' })
+    // The form opens on its own page (SCRUM-107), with the next number filled in
+    const panel = await screen.findByRole('region', { name: 'Create cohort' })
+    expect(router.state.location.pathname).toBe('/cohorts/new')
     expect(within(panel).getByLabelText('Cohort number')).toHaveValue(6)
 
     await user.type(within(panel).getByLabelText('Start date'), '2027-08-02')
@@ -91,7 +93,7 @@ describe('cohorts page', () => {
     await tableRows()
 
     await user.click(screen.getByRole('button', { name: 'Create cohort' }))
-    const panel = await screen.findByRole('dialog', { name: 'Create cohort' })
+    const panel = await screen.findByRole('region', { name: 'Create cohort' })
     await user.clear(within(panel).getByLabelText('Cohort number'))
     await user.type(within(panel).getByLabelText('Cohort number'), '4')
     await user.type(within(panel).getByLabelText('Start date'), '2027-08-02')
@@ -104,9 +106,14 @@ describe('cohorts page', () => {
   })
 
   it('lets the admin read but not create', async () => {
-    renderApp('/cohorts', ADMIN)
+    const view = renderApp('/cohorts', ADMIN)
     expect(await tableRows()).toHaveLength(3)
     expect(screen.queryByRole('button', { name: 'Create cohort' })).not.toBeInTheDocument()
+    view.unmount()
+
+    // Nor by typing the address
+    renderApp('/cohorts/new', ADMIN)
+    expect(await screen.findByText("You don't have access to this page")).toBeInTheDocument()
   })
 
   it('shows a trainer only the cohorts they teach in', async () => {
@@ -143,7 +150,7 @@ describe('cohorts page', () => {
     await tableRows()
 
     await user.click(screen.getByRole('button', { name: 'Create cohort' }))
-    const panel = await screen.findByRole('dialog', { name: 'Create cohort' })
+    const panel = await screen.findByRole('region', { name: 'Create cohort' })
     const track = within(panel).getByLabelText('Track')
     expect(track).toHaveDisplayValue('Full stack')
     await waitFor(() =>

@@ -85,17 +85,33 @@ test('The director and the admin get 200, never cached, with every part of the p
   }
 })
 
-test('The seed: Joseph sees 18 trainees in Cohort 4 and Bilal Odeh at 44.4%', async () => {
+// Bilal's rate worked out here from his marks: the seed counts its dates from today, so the
+// number moves from day to day (SCRUM-104 rule: excused left out, a missing mark is absent)
+async function bilalRate(): Promise<number> {
+  const { rows } = await pool.query<{ status: string | null }>(
+    `SELECT r.Status AS status FROM AttendanceDays d
+       JOIN Enrollments e ON e.TraineeID = 24 AND e.CohortID = d.CohortID
+       LEFT JOIN AttendanceRecords r ON r.AttendanceDayID = d.AttendanceDayID AND r.TraineeID = 24
+     WHERE d.CohortID = 4 AND d.AttendanceDate >= e.JoinedAt
+       AND (e.LeftAt IS NULL OR d.AttendanceDate <= e.LeftAt)`,
+  )
+  const counted = rows.filter((row) => row.status !== 'Excused')
+  const attended = counted.filter((row) => row.status === 'Present' || row.status === 'Late')
+  return Math.round((1000 * attended.length) / counted.length) / 10
+}
+
+test('The seed: Joseph sees 18 trainees in Cohort 4 and Bilal Odeh under the minimum', async () => {
   await eventually(async () => {
     const data = await overviewOf(JOSEPH)
+    const rate = await bilalRate()
+    assert.ok(rate < 80)
     const cohort4 = data.week.find((cohort) => cohort.cohortNumber === 4)
     assert.equal(cohort4?.traineeCount, 18)
     assert.ok(data.traineesInTraining.cohorts.some((cohort) => cohort.cohortNumber === 4))
     assert.equal(data.needsAttention.minRate, 80)
     assert.deepEqual(
       data.needsAttention.lowAttendance.items.find((row) => row.fullName === 'Bilal Odeh'),
-      // 4 of his 9 counted days: his excused day is left out (SCRUM-104)
-      { traineeId: 24, fullName: 'Bilal Odeh', cohortId: 4, cohortNumber: 4, rate: 44.4 },
+      { traineeId: 24, fullName: 'Bilal Odeh', cohortId: 4, cohortNumber: 4, rate },
     )
     assert.equal(cohort4?.days.length, 5)
     assert.equal(data.cohorts[0].status, 'InTraining')

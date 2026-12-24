@@ -14,6 +14,8 @@ export type AuditAction =
   | 'trainee.enrollment'
   | 'attendance.correct'
   | 'absence.review'
+  | 'holiday.add'
+  | 'holiday.remove'
   | 'match.answer'
   | 'placement.outcome'
 

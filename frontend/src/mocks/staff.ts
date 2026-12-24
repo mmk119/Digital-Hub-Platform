@@ -42,6 +42,11 @@ export function isStaffEmail(email: string): boolean {
 const notFound = () => HttpResponse.json({ error: 'Staff member not found.' }, { status: 404 })
 
 export const staffHandlers = [
+  // The edit page reads one account (SCRUM-107)
+  http.get('*/api/staff/:id', ({ params }) => {
+    const person = staff.find((member) => member.userId === Number(params.id))
+    return person ? HttpResponse.json({ data: person }) : notFound()
+  }),
   http.get('*/api/staff', ({ request }) => {
     const params = new URL(request.url).searchParams
     const search = params.get('search')?.toLowerCase() ?? ''

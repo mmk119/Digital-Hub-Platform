@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { setMockTraineeRate } from '../../mocks/cohorts'
@@ -164,12 +164,13 @@ describe('cohort detail page', () => {
     renderApp('/cohorts/5', DIRECTOR)
 
     await user.click(await screen.findByRole('button', { name: 'Edit cohort' }))
-    const panel = await screen.findByRole('dialog', { name: 'Edit Cohort 5' })
+    const panel = await screen.findByRole('region', { name: 'Edit Cohort 5' })
     await user.selectOptions(within(panel).getByLabelText('Status'), 'In training')
     await user.click(within(panel).getByRole('button', { name: 'Save changes' }))
 
     expect(await screen.findByText('Changes saved.')).toBeInTheDocument()
-    expect(await screen.findByText('In training')).toBeInTheDocument()
+    // The status pill (the trainee filter has an "In training" option too)
+    expect(await screen.findByText('In training', { selector: 'span' })).toBeInTheDocument()
   })
 
   it('locks the track of a cohort that has trainees, and lets an empty cohort change it', async () => {
@@ -177,7 +178,7 @@ describe('cohort detail page', () => {
     const { unmount } = renderApp('/cohorts/4', DIRECTOR)
 
     await user.click(await screen.findByRole('button', { name: 'Edit cohort' }))
-    const four = await screen.findByRole('dialog', { name: 'Edit Cohort 4' })
+    const four = await screen.findByRole('region', { name: 'Edit Cohort 4' })
     expect(within(four).getByLabelText('Track')).toBeDisabled()
     expect(within(four).getByLabelText('Track')).toHaveAccessibleDescription(
       "The track can't change once a cohort has trainees.",
@@ -186,9 +187,11 @@ describe('cohort detail page', () => {
 
     renderApp('/cohorts/5', DIRECTOR)
     await user.click(await screen.findByRole('button', { name: 'Edit cohort' }))
-    const five = await screen.findByRole('dialog', { name: 'Edit Cohort 5' })
+    const five = await screen.findByRole('region', { name: 'Edit Cohort 5' })
     const track = within(five).getByLabelText('Track')
     expect(track).toBeEnabled()
+    // The tracks load with the page
+    await within(track).findByRole('option', { name: 'Mobile development' })
     await user.selectOptions(track, 'Mobile development')
     await user.click(within(five).getByRole('button', { name: 'Save changes' }))
 
@@ -225,7 +228,7 @@ describe('cohort detail page', () => {
     // A filter that would hide the new trainee is cleared after adding
     await user.selectOptions(screen.getByLabelText('Enrollment status'), 'In training')
     await user.click(screen.getByRole('button', { name: 'Add trainee' }))
-    const panel = await screen.findByRole('dialog', { name: 'Add trainee to Cohort 5' })
+    const panel = await screen.findByRole('region', { name: 'Add trainee to Cohort 5' })
     const date = within(panel).getByLabelText('Joining date')
     expect(date).toHaveValue('2027-03-15')
     expect(date).toHaveAttribute('min', '2027-03-15')
@@ -242,7 +245,10 @@ describe('cohort detail page', () => {
         'Dana Fares is in Cohort 5 and can sign in with the temporary password.',
       ),
     ).toBeInTheDocument()
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    // Back on the cohort page, with the filter cleared
+    expect(
+      screen.queryByRole('region', { name: 'Add trainee to Cohort 5' }),
+    ).not.toBeInTheDocument()
     expect(screen.getByLabelText('Enrollment status')).toHaveValue('')
     const rows = await rowsOf('Cohort 5 trainees')
     expect(rows).toHaveLength(1)
@@ -255,7 +261,7 @@ describe('cohort detail page', () => {
     renderApp('/cohorts/4', DIRECTOR)
 
     await user.click(await screen.findByRole('button', { name: 'Add trainee' }))
-    const panel = await screen.findByRole('dialog', { name: 'Add trainee to Cohort 4' })
+    const panel = await screen.findByRole('region', { name: 'Add trainee to Cohort 4' })
     await user.type(within(panel).getByLabelText('Full name'), 'Bilal Odeh')
     await user.type(within(panel).getByLabelText('Email'), 'bilal.odeh@digitalhub.test')
     await user.type(within(panel).getByLabelText('Temporary password'), 'short')
@@ -281,7 +287,7 @@ describe('cohort detail page', () => {
     renderApp('/cohorts/5', ADMIN)
 
     await user.click(await screen.findByRole('button', { name: 'Add trainee' }))
-    const panel = await screen.findByRole('dialog', { name: 'Add trainee to Cohort 5' })
+    const panel = await screen.findByRole('region', { name: 'Add trainee to Cohort 5' })
     await user.type(within(panel).getByLabelText('Full name'), 'Rami')
     await user.type(within(panel).getByLabelText('Email'), 'rami.saad@digitalhub.test')
     await user.type(within(panel).getByLabelText('Temporary password'), 'NotUsed123')
@@ -307,8 +313,37 @@ describe('cohort detail page', () => {
     expect(screen.queryByRole('button', { name: 'Add trainee' })).not.toBeInTheDocument()
     trainer.unmount()
 
-    renderApp('/cohorts/1', DIRECTOR)
+    const closed = renderApp('/cohorts/1', DIRECTOR)
     await screen.findByRole('heading', { name: 'Cohort 1' })
     expect(screen.queryByRole('button', { name: 'Add trainee' })).not.toBeInTheDocument()
+    closed.unmount()
+
+    // Typing the address gets the same answers (SCRUM-107)
+    const byAddress = renderApp('/cohorts/1/trainees/new', DIRECTOR)
+    expect(await screen.findByText('Cohort 1 is closed')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Full name')).not.toBeInTheDocument()
+    byAddress.unmount()
+
+    renderApp('/cohorts/4/trainees/new', TRAINER)
+    expect(await screen.findByText("You don't have access to this page")).toBeInTheDocument()
+  })
+
+  it('opens the edit and add trainee pages by their address, with the way back', async () => {
+    const user = userEvent.setup()
+    const { router } = renderApp('/cohorts/5/edit', DIRECTOR)
+    await screen.findByRole('region', { name: 'Edit Cohort 5' })
+    const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    await user.click(within(crumbs).getByRole('link', { name: 'Cohort 5' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/cohorts/5'))
+
+    await act(() => router.navigate('/cohorts/5/trainees/new'))
+    await screen.findByRole('region', { name: 'Add trainee to Cohort 5' })
+    await act(() => router.navigate('/cohorts/99/edit'))
+    expect(await screen.findByText('Cohort not found')).toBeInTheDocument()
+  })
+
+  it('lets only the director edit a cohort, even by its address', async () => {
+    renderApp('/cohorts/5/edit', ADMIN)
+    expect(await screen.findByText("You don't have access to this page")).toBeInTheDocument()
   })
 })

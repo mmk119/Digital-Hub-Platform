@@ -28,7 +28,7 @@ async function renderForm(path = '/hiring-requests/new') {
   const browser = userEvent.setup({ applyAccept: false })
   const { router } = renderApp(path, 9)
 
-  const dialog = await screen.findByRole('dialog', {
+  const dialog = await screen.findByRole('region', {
     name: 'Create hiring request',
   })
 
@@ -368,7 +368,7 @@ describe('New hiring request page', () => {
 
     renderApp('/hiring-requests/new', 9)
 
-    const dialog = await screen.findByRole('dialog', {
+    const dialog = await screen.findByRole('region', {
       name: 'Create hiring request',
     })
 
@@ -406,7 +406,7 @@ describe('New hiring request page', () => {
 
     renderApp('/hiring-requests/new', 9)
 
-    const dialog = await screen.findByRole('dialog', {
+    const dialog = await screen.findByRole('region', {
       name: 'Create hiring request',
     })
 
@@ -441,7 +441,7 @@ describe('New hiring request page', () => {
     })
 
     expect(
-      screen.queryByRole('dialog', {
+      screen.queryByRole('region', {
         name: 'Create hiring request',
       }),
     ).not.toBeInTheDocument()

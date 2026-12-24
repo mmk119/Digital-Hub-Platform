@@ -14,6 +14,7 @@ import { staffPaths, staffSchemas } from './staffDocs'
 import { traineePaths } from './traineeDocs'
 import { placementPaths, placementSchemas } from './placementDocs'
 import { searchPaths, searchSchemas } from './searchDocs'
+import { stipendPaths, stipendSchemas } from './stipendDocs'
 
 export const openApiDocument = {
   openapi: '3.0.3',
@@ -47,6 +48,7 @@ export const openApiDocument = {
     { name: 'Search', description: 'The top bar search, scoped to what each role can open' },
     { name: 'Exports', description: 'The register and the placement overview as Excel files' },
     { name: 'Overview', description: 'The first page of the director and the admin' },
+    { name: 'Stipend', description: 'Read-only monthly earnings from attendance' },
   ],
   // Either the sign in cookie or, in development, the dev header
   security: [{ cookieAuth: [] }, { devUser: [] }],
@@ -85,6 +87,7 @@ export const openApiDocument = {
     ...searchPaths,
     ...exportPaths,
     ...overviewPaths,
+    ...stipendPaths,
   },
   components: {
     securitySchemes: { ...authSecuritySchemes, ...securitySchemes },
@@ -99,6 +102,7 @@ export const openApiDocument = {
       ...placementSchemas,
       ...searchSchemas,
       ...overviewSchemas,
+      ...stipendSchemas,
     },
     parameters: sharedParameters,
     responses: sharedResponses,

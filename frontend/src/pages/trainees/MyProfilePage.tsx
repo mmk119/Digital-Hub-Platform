@@ -27,7 +27,7 @@ export default function MyProfilePage() {
   return (
     <section
       key={profile.userId}
-      className="mx-auto max-w-2xl space-y-5 rounded-card border border-line bg-paper p-5 text-ink sm:p-6"
+      className="mx-auto w-full max-w-2xl space-y-5 rounded-card border border-line bg-paper p-5 text-ink sm:p-6"
     >
       <header className="flex items-center gap-4">
         <span

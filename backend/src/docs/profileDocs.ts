@@ -9,6 +9,14 @@ const errors = {
 }
 const text = { type: 'string', nullable: true }
 const fields = { phone: text, githubUrl: text, bio: text, skills: text }
+const links = {
+  linkedinUrl: {
+    ...text,
+    maxLength: 255,
+    description: 'https://linkedin.com/in/name, with or without www. Empty means none.',
+  },
+  portfolioUrl: { ...text, maxLength: 255, description: 'Any https:// address. Empty means none.' },
+}
 const cv = { cvFileName: text, warning: text }
 const pdf = { type: 'string', format: 'binary' }
 
@@ -23,6 +31,7 @@ const profile = success({
   fullName: { type: 'string' },
   email: { type: 'string' },
   ...fields,
+  ...links,
   ...cv,
 })
 
@@ -55,6 +64,7 @@ export const profilePaths = {
               required: Object.keys(fields),
               properties: {
                 ...fields,
+                ...links,
                 bio: { ...text, maxLength: 1000 },
                 skills: { ...text, maxLength: 500 },
               },

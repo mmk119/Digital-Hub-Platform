@@ -306,7 +306,7 @@ describe('Hiring requests page', () => {
     })
 
     expect(
-      await screen.findByRole('dialog', {
+      await screen.findByRole('region', {
         name: 'Create hiring request',
       }),
     ).toBeInTheDocument()

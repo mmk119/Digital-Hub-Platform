@@ -11,6 +11,8 @@ export interface Trainee {
   email: string
   phone: string | null
   githubUrl: string | null
+  linkedinUrl: string | null
+  portfolioUrl: string | null
   bio: string | null
   skills: string | null
   cvFileName: string | null
@@ -112,7 +114,8 @@ export const traineeRepository = {
   async findTraineeById(id: number, trainerId: number | null): Promise<Trainee | null> {
     const result = await pool.query<Trainee>(
       `SELECT u.UserID AS "userId", u.FullName AS "fullName", u.Email AS "email",
-              p.Phone AS "phone", p.GitHubUrl AS "githubUrl", p.Bio AS "bio",
+              p.Phone AS "phone", p.GitHubUrl AS "githubUrl", p.LinkedinUrl AS "linkedinUrl",
+              p.PortfolioUrl AS "portfolioUrl", p.Bio AS "bio",
               p.Skills AS "skills", regexp_replace(p.CvFilePath, '^.*/', '') AS "cvFileName",
               (SELECT pl.Outcome FROM Matches m
                JOIN Placements pl ON pl.MatchID = m.MatchID

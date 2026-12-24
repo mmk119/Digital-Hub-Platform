@@ -173,6 +173,8 @@ Table TraineeProfiles {
   UserID int [pk, ref: - Users.UserID]
   Phone varchar(30)
   GitHubUrl varchar(255)
+  LinkedinUrl varchar(255)
+  PortfolioUrl varchar(255)
   Bio text
   Skills text [note: 'plain text']
   CvFilePath varchar(255)
@@ -247,6 +249,14 @@ Table AttendanceRecords {
   }
 
   Note: 'One per trainee per day'
+}
+
+Table Holidays {
+  HolidayDate date [pk]
+  Name varchar(100) [not null]
+  CreatedBy int [ref: > Users.UserID, note: 'null for the seeded list']
+
+  Note: 'No class, so no attendance day: never counts in a rate (SCRUM-99)'
 }
 
 Table AbsenceRequests {

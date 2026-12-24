@@ -11,6 +11,8 @@ import {
   absenceBody,
   absenceFilters,
   decisionBody,
+  holidayBody,
+  holidayRange,
 } from './attendanceSchema'
 import {
   getDay,
@@ -21,6 +23,7 @@ import {
   reviewAbsence,
   getMyAttendance,
 } from './attendanceService'
+import { addHoliday, getHolidays, removeHoliday } from './holidayService'
 
 function signedIn(req: Request) {
   if (!req.user) {
@@ -100,6 +103,22 @@ export const attendanceController = {
   async myAttendance(req: Request, res: Response): Promise<void> {
     const { month } = parseInput(registerQuery, req.query)
     const data = await getMyAttendance(signedInUserId(req), month)
+    res.json({ data })
+  },
+
+  // SCRUM-99: the holiday list for everyone signed in, changes for directors and admins
+  async holidays(req: Request, res: Response): Promise<void> {
+    const data = await getHolidays(parseInput(holidayRange, req.query))
+    res.json({ data })
+  },
+
+  async addHoliday(req: Request, res: Response): Promise<void> {
+    const data = await addHoliday(signedInUserId(req), parseInput(holidayBody, req.body))
+    res.status(201).json({ data })
+  },
+
+  async removeHoliday(req: Request, res: Response): Promise<void> {
+    const data = await removeHoliday(signedInUserId(req), parseInput(dateSchema, req.params.date))
     res.json({ data })
   },
 }

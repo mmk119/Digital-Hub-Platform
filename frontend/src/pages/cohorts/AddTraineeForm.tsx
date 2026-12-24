@@ -1,12 +1,12 @@
-// Cohort page: the side panel where the director or the admin adds a trainee to this cohort.
+// Cohort page: the form, on its own page, where the director or the admin adds a trainee to this cohort.
 // One request makes the account and the enrollment; a returning trainee keeps their old account.
 
 import { useId, useState, type FormEvent } from 'react'
 import { api, errorMessage, fieldErrorsOf } from '../../api/client'
-import { Button, Field, SidePanel } from '../../components'
+import { Button, Field, FormPage } from '../../components'
 import { cohortName, defaultJoinDate, formatDate, type CohortDetail } from './cohortTypes'
 
-interface AddTraineePanelProps {
+interface AddTraineeFormProps {
   cohort: CohortDetail
   onClose: () => void
   // Called after the trainee is added, with the line to show on the page
@@ -19,7 +19,7 @@ interface AddedTrainee {
   rejoined: boolean
 }
 
-export function AddTraineePanel({ cohort, onClose, onSaved }: AddTraineePanelProps) {
+export function AddTraineeForm({ cohort, onClose, onSaved }: AddTraineeFormProps) {
   const formId = useId()
   const name = cohortName(cohort)
 
@@ -62,10 +62,16 @@ export function AddTraineePanel({ cohort, onClose, onSaved }: AddTraineePanelPro
   }
 
   return (
-    <SidePanel
-      open
+    <FormPage
       title={`Add trainee to ${name}`}
-      onClose={onClose}
+      back={{ to: `/cohorts/${cohort.cohortId}`, label: name }}
+      heading={name}
+      description={
+        <>
+          They join {name} as enrolled. Give them the email and temporary password yourself; nothing
+          is emailed.
+        </>
+      }
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
@@ -77,11 +83,6 @@ export function AddTraineePanel({ cohort, onClose, onSaved }: AddTraineePanelPro
         </>
       }
     >
-      <p className="text-[15px] text-muted">
-        They join {name} as enrolled. Give them the email and temporary password yourself; nothing
-        is emailed.
-      </p>
-
       <form id={formId} onSubmit={save} noValidate className="flex flex-col gap-4">
         <fieldset disabled={saving} className="flex flex-col gap-4">
           <Field label="Full name" error={fieldErrors.fullName}>
@@ -168,6 +169,6 @@ export function AddTraineePanel({ cohort, onClose, onSaved }: AddTraineePanelPro
           </p>
         )}
       </form>
-    </SidePanel>
+    </FormPage>
   )
 }
