@@ -38,6 +38,7 @@ function mockStipend(request: Request, traineeId: number) {
     lateDays: days.filter((day) => day.status === 'Late').length,
     absentDays: 0,
     excusedDays: 0,
+    partial: false,
     days,
   }
   return HttpResponse.json({ data })

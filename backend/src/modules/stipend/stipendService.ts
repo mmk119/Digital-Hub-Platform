@@ -2,14 +2,18 @@ import { parseId, parseInput } from '../../common/schemas'
 import { HttpError } from '../../errors/HttpError'
 import type { AuthUser } from '../../middleware/auth'
 import { readStipend } from './stipendRepository'
-import { calculateStipend } from './stipendRules'
+import { calculateStipend, type StipendResponse } from './stipendRules'
 import { stipendQuerySchema } from './stipendSchema'
 
-async function getStipend(traineeId: number, trainerId: number | null, query: unknown) {
+async function getStipend(
+  traineeId: number,
+  trainerId: number | null,
+  query: unknown,
+): Promise<StipendResponse> {
   const { month } = parseInput(stipendQuerySchema, query)
   const data = await readStipend(traineeId, trainerId, month)
   if (!data) throw new HttpError(404, 'Trainee not found.')
-  return calculateStipend(data.month, data.days)
+  return { ...calculateStipend(data.month, data.days), partial: data.partial }
 }
 
 export const stipendService = {

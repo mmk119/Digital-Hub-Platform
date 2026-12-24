@@ -28,7 +28,16 @@ const responses = {
 export const stipendSchemas = {
   Stipend: {
     type: 'object',
-    required: ['month', 'total', 'fullDays', 'lateDays', 'absentDays', 'excusedDays', 'days'],
+    required: [
+      'month',
+      'total',
+      'fullDays',
+      'lateDays',
+      'absentDays',
+      'excusedDays',
+      'days',
+      'partial',
+    ],
     properties: {
       month: { type: 'string', example: '2026-12' },
       total: { type: 'number', minimum: 0, example: 13.39 },
@@ -36,6 +45,11 @@ export const stipendSchemas = {
       lateDays: { type: 'integer', minimum: 0, example: 1 },
       absentDays: { type: 'integer', minimum: 0 },
       excusedDays: { type: 'integer', minimum: 0 },
+      partial: {
+        type: 'boolean',
+        description:
+          'True when a trainer reads it and the trainee also had days this month in a cohort the trainer does not teach. Those days are left out. Always false for the trainee, the director and the admin.',
+      },
       days: {
         type: 'array',
         items: {

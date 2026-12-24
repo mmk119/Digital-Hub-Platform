@@ -4,6 +4,8 @@ import type { StipendMark } from './stipendRules'
 interface StipendRows {
   month: string
   days: StipendMark[]
+  // A trainer sees only their cohorts; true when the month also has days in another cohort
+  partial: boolean
 }
 
 // Access matches the trainee profile. One snapshot for permission, month and attendance.
@@ -51,7 +53,20 @@ export async function readStipend(
          ORDER BY a.AttendanceDate, (r.Status IS NOT NULL) DESC,
            e.JoinedAt DESC, e.EnrollmentID DESC
        ) d
-     ), '[]'::jsonb) AS days
+     ), '[]'::jsonb) AS days,
+     ($2::int IS NOT NULL AND EXISTS (
+       SELECT 1 FROM Enrollments e
+       JOIN AttendanceDays a ON a.CohortID = e.CohortID
+         AND a.AttendanceDate >= e.JoinedAt
+         AND (e.LeftAt IS NULL OR a.AttendanceDate <= e.LeftAt)
+       WHERE e.TraineeID = t.UserID
+         AND NOT EXISTS (
+           SELECT 1 FROM CohortStaff s WHERE s.CohortID = e.CohortID AND s.UserID = $2
+         )
+         AND a.AttendanceDate >= (t.month || '-01')::date
+         AND a.AttendanceDate < (t.month || '-01')::date + INTERVAL '1 month'
+         AND a.AttendanceDate <= (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Beirut')::date
+     )) AS partial
      FROM target t`,
     [traineeId, trainerId, month ?? null],
   )
