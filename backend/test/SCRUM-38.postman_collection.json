@@ -1,0 +1,295 @@
+{
+  "info": {
+    "name": "SCRUM-38 Excel exports",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run in order, without X-Dev-User-Id: each Login sets the cookies the next requests use. To look at a file, open a request and choose Save Response > Save to a file."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "month",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Login as Rim (lead trainer)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"rim.almahmoud@digitalhub.test\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["{", "  pm.test('Expected 200', () => pm.response.to.have.status(200))", "}"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register of cohort 4 as Excel",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/cohorts/4/register/export?month={{month}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "  pm.test('An Excel file', () => pm.expect(pm.response.headers.get('Content-Type')).to.eql('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'))",
+              "  pm.test('Downloads under a clear name', () => pm.expect(pm.response.headers.get('Content-Disposition')).to.match(/^attachment; filename=\"Cohort-4-attendance-\\d{4}-\\d{2}\\.xlsx\"$/))",
+              "  pm.test('Never cached', () => pm.expect(pm.response.headers.get('Cache-Control')).to.eql('private, no-store'))",
+              "  pm.test('Not empty', () => pm.expect(pm.response.responseSize).to.be.above(1000))",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const now = new Date(Date.now() + 2 * 60 * 60 * 1000)",
+              "pm.collectionVariables.set('month', now.toISOString().slice(0, 7))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A bad month gives 400",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/cohorts/4/register/export?month=2026-13"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test('Expected 400', () => pm.response.to.have.status(400))",
+              "  pm.test('On month', () => pm.expect(pm.response.json().details[0].field).to.eql('month'))",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "The placement export is not for a lead trainer",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/placements/overview/export"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["{", "  pm.test('Expected 403', () => pm.response.to.have.status(403))", "}"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login as Mona (employment officer)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"mona.yehia@digitalhub.test\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["{", "  pm.test('Expected 200', () => pm.response.to.have.status(200))", "}"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Placement overview as Excel",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/placements/overview/export"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "  pm.test('An Excel file', () => pm.expect(pm.response.headers.get('Content-Type')).to.eql('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'))",
+              "  pm.test('Downloads under a clear name', () => pm.expect(pm.response.headers.get('Content-Disposition')).to.match(/^attachment; filename=\"Placements-\\d{4}-\\d{2}-\\d{2}\\.xlsx\"$/))",
+              "  pm.test('Never cached', () => pm.expect(pm.response.headers.get('Cache-Control')).to.eql('private, no-store'))",
+              "  pm.test('Not empty', () => pm.expect(pm.response.responseSize).to.be.above(1000))",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Placement overview of cohort 4, Full stack",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/placements/overview/export?cohortId=4&trackId=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "  pm.test('An Excel file', () => pm.expect(pm.response.headers.get('Content-Type')).to.eql('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'))",
+              "  pm.test('Downloads under a clear name', () => pm.expect(pm.response.headers.get('Content-Disposition')).to.match(/^attachment; filename=\"Placements-Cohort-4-Full-stack-\\d{4}-\\d{2}-\\d{2}\\.xlsx\"$/))",
+              "  pm.test('Never cached', () => pm.expect(pm.response.headers.get('Cache-Control')).to.eql('private, no-store'))",
+              "  pm.test('Not empty', () => pm.expect(pm.response.responseSize).to.be.above(1000))",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A bad filter gives 400",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/placements/overview/export?cohortId=abc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["{", "  pm.test('Expected 400', () => pm.response.to.have.status(400))", "}"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "The register export is not for the employment officer",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/cohorts/4/register/export?month={{month}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["{", "  pm.test('Expected 403', () => pm.response.to.have.status(403))", "}"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login as Jeneen (trainee)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"jeneen.aboulaila@digitalhub.test\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["{", "  pm.test('Expected 200', () => pm.response.to.have.status(200))", "}"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A trainee gets 403 on the register export",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/cohorts/4/register/export?month={{month}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["{", "  pm.test('Expected 403', () => pm.response.to.have.status(403))", "}"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A trainee gets 403 on the placement export",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/placements/overview/export"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["{", "  pm.test('Expected 403', () => pm.response.to.have.status(403))", "}"]
+          }
+        }
+      ]
+    }
+  ]
+}

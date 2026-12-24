@@ -1,0 +1,325 @@
+{
+  "info": {
+    "name": "SCRUM-103 Trainees list",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run in order on a fresh seed (npm run db:reset), without X-Dev-User-Id: each Login sets the cookies the next requests use."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "Nobody signed in gets 401",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/trainees"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["{", "  pm.test('Expected 401', () => pm.response.to.have.status(401))", "}"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login as Mona (employment officer)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"mona.yehia@digitalhub.test\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["{", "  pm.test('Expected 200', () => pm.response.to.have.status(200))", "}"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "The employment officer gets 403",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/trainees"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test('Expected 403', () => pm.response.to.have.status(403))",
+              "  pm.test('Same message as every 403', () => pm.expect(pm.response.json().error).to.eql(\"You don't have access to this.\"))",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login as Mohammad Dawi (trainer)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"mohammad.dawi@digitalhub.test\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["{", "  pm.test('Expected 200', () => pm.response.to.have.status(200))", "}"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A trainer sees only cohorts 3 and 4",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/trainees"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "  const cohorts = [...new Set(pm.response.json().data.map((row) => row.cohortNumber))].sort()",
+              "  pm.test('Cohorts 3 and 4 only', () => pm.expect(cohorts).to.eql([3, 4]))",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login as Joseph (director)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"joseph.atallah@digitalhub.test\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["{", "  pm.test('Expected 200', () => pm.response.to.have.status(200))", "}"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Every trainee once, with rates and a matching status",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/trainees"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "  const data = pm.response.json().data",
+              "  pm.test('One row per trainee', () => pm.expect(new Set(data.map((row) => row.userId)).size).to.eql(data.length))",
+              "  const statuses = ['NeverSent', 'OnList', 'Waiting', 'NotAccepted', 'Working', 'NotKept', 'Left']",
+              "  pm.test('Each row has the new fields', () => data.forEach((row) => {",
+              "    pm.expect(statuses).to.include(row.matchingStatus)",
+              "    pm.expect(row).to.have.property('absenceRate')",
+              "    pm.expect(row.belowMinimum).to.be.a('boolean')",
+              "  }))",
+              "  pm.test('The seed has all seven statuses', () => pm.expect([...new Set(data.map((row) => row.matchingStatus))].sort()).to.eql([...statuses].sort()))",
+              "  pm.test('A company only for the last four', () => data.forEach((row) => {",
+              "    const hasCompany = ['NotAccepted', 'Working', 'NotKept', 'Left'].includes(row.matchingStatus)",
+              "    pm.expect(row.company !== null).to.eql(hasCompany)",
+              "  }))",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Working",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/trainees?working=true"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "  const data = pm.response.json().data",
+              "  pm.test('Only Working trainees, each with a company', () => {",
+              "    pm.expect(data.length).to.be.above(0)",
+              "    data.forEach((row) => { pm.expect(row.matchingStatus).to.eql('Working'); pm.expect(row.company).to.be.a('string') })",
+              "  })",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Under 80%",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/trainees?underMinimum=true"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "  const data = pm.response.json().data",
+              "  const bilal = data.find((row) => row.fullName === 'Bilal Odeh')",
+              "  // His rate moves with the seed's dates: kept here to compare with his profile\n  pm.collectionVariables.set('bilalRate', String(bilal.attendanceRate))\n  pm.test('Bilal Odeh is under the minimum, one decimal', () => {\n    const rate = bilal.attendanceRate\n    pm.expect(rate).to.be.below(80)\n    pm.expect(Math.round(rate * 10) / 10).to.eql(rate)\n  })",
+              "  pm.test('The minimum from Settings comes with the list', () => pm.expect(pm.response.json().minRate).to.eql(80))",
+              "  pm.test('Everyone is under the minimum', () => data.forEach((row) => pm.expect(row.attendanceRate).to.be.below(80)))",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Waiting for an answer in cohort 3",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/trainees?matchingStatus=Waiting&cohortId=3"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "  const data = pm.response.json().data",
+              "  pm.test('Waiting, cohort 3, no company yet', () => {",
+              "    pm.expect(data.length).to.be.above(0)",
+              "    data.forEach((row) => { pm.expect(row.matchingStatus).to.eql('Waiting'); pm.expect(row.cohortNumber).to.eql(3); pm.expect(row.company).to.eql(null) })",
+              "  })",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A bad flag gives 400 on its field",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/trainees?working=yes"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test('Expected 400', () => pm.response.to.have.status(400))",
+              "  pm.test('On working', () => pm.expect(pm.response.json().details[0].field).to.eql('working'))",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "The profile summary for Bilal Odeh",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/trainees/24"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "{",
+              "  pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "  const data = pm.response.json().data",
+              "  pm.test('Rates, the minimum flag and the status', () => {",
+              "    // The same rate as in the list\n    pm.expect(data.attendanceRate).to.eql(Number(pm.collectionVariables.get('bilalRate')))",
+              "    pm.expect(data.absenceRate).to.be.a('number')",
+              "    pm.expect(data.belowMinimum).to.eql(true)",
+              "    pm.expect(data.minRate).to.eql(80)",
+              "    pm.expect(data.matchingStatus).to.eql('NeverSent')",
+              "    pm.expect(data.company).to.eql(null)",
+              "  })",
+              "}"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

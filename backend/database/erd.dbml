@@ -138,6 +138,7 @@ Table Settings {
 Table Cohorts {
   CohortID serial [pk]
   CohortNumber int [unique, not null]
+  TrackID int [not null, ref: > Tracks.TrackID, note: 'one track per cohort']
   StartDate date [not null]
   EndDate date [note: 'CHECK after StartDate']
   Status cohort_status [default: 'Upcoming']
@@ -149,8 +150,9 @@ Table Cohorts {
 Table Tracks {
   TrackID serial [pk]
   TrackName varchar(50) [unique, not null]
+  IsCohortTrack boolean [default: false, note: 'true for Full stack and Mobile development']
 
-  Note: 'Full stack, English, Life skills'
+  Note: 'Cohort tracks (Full stack, Mobile development) and subjects (English, Life skills)'
 }
 
 Table CohortStaff {
@@ -171,6 +173,8 @@ Table TraineeProfiles {
   UserID int [pk, ref: - Users.UserID]
   Phone varchar(30)
   GitHubUrl varchar(255)
+  LinkedinUrl varchar(255)
+  PortfolioUrl varchar(255)
   Bio text
   Skills text [note: 'plain text']
   CvFilePath varchar(255)
@@ -245,6 +249,14 @@ Table AttendanceRecords {
   }
 
   Note: 'One per trainee per day'
+}
+
+Table Holidays {
+  HolidayDate date [pk]
+  Name varchar(100) [not null]
+  CreatedBy int [ref: > Users.UserID, note: 'null for the seeded list']
+
+  Note: 'No class, so no attendance day: never counts in a rate (SCRUM-99)'
 }
 
 Table AbsenceRequests {
@@ -357,8 +369,8 @@ Table HiringRequests {
   RoleTitle varchar(150) [not null]
   DevelopersNeeded int [note: 'CHECK above 0']
   Deadline date
-  JdFilePath varchar(255) [not null]
-  JdText text [note: 'read from the JD']
+  JdFilePath varchar(255) [note: 'optional when JD text is provided']
+  JdText text [note: 'extracted or pasted; CHECK file path or nonblank text']
   Status hiring_status [default: 'Open']
   CreatedBy int [not null, ref: > Users.UserID]
   CreatedAt timestamp [default: `now()`]

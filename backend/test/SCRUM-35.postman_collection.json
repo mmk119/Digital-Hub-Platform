@@ -1,0 +1,435 @@
+{
+  "info": {
+    "name": "SCRUM-35 Edit the matching list",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run in order, without X-Dev-User-Id: each Login sets the cookies the next requests use. Needs npm run db:reset first, because it adds Jeneen to request 5."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "matchId",
+      "value": ""
+    },
+    {
+      "key": "traineeId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Login as Rim (lead trainer)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"rim.almahmoud@digitalhub.test\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Expected 200', () => pm.response.to.have.status(200))"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List of request 5",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/hiring-requests/5/matches"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "const first = pm.response.json().data.matches.find((m) => m.status === 'Suggested' && m.source === 'AI')",
+              "pm.test('Has an AI suggestion', () => pm.expect(first).to.be.an('object'))",
+              "pm.collectionVariables.set('matchId', first.matchId)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Remove the first suggestion",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/matches/{{matchId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Removed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "const list = pm.response.json().data.matches",
+              "const id = Number(pm.collectionVariables.get('matchId'))",
+              "pm.test('Now Removed', () => pm.expect(list.find((m) => m.matchId === id).status).to.eql('Removed'))",
+              "pm.test('Removed goes last', () => pm.expect(list.at(-1).matchId).to.eql(id))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Undo: put it back",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/matches/{{matchId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Suggested\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "const id = Number(pm.collectionVariables.get('matchId'))",
+              "pm.test('Suggested again', () => pm.expect(pm.response.json().data.matches.find((m) => m.matchId === id).status).to.eql('Suggested'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bad status gives 400",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/matches/{{matchId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Sent\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected 400', () => pm.response.to.have.status(400))",
+              "pm.test('On status', () => pm.expect(pm.response.json().details[0].field).to.eql('status'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search jeneen to add",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/hiring-requests/5/trainees?search=jeneen"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "const found = pm.response.json().data.trainees[0]",
+              "pm.test('Jeneen Abou Laila', () => pm.expect(found.fullName).to.eql('Jeneen Abou Laila'))",
+              "pm.collectionVariables.set('traineeId', found.traineeId)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Add Jeneen",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/hiring-requests/5/matches",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"traineeId\": {{traineeId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected 201', () => pm.response.to.have.status(201))",
+              "const id = Number(pm.collectionVariables.get('traineeId'))",
+              "const row = pm.response.json().data.matches.find((m) => m.traineeId === id)",
+              "pm.test('Added by lead, no score', () => { pm.expect(row.source).to.eql('Lead'); pm.expect(row.aiScore).to.eql(null) })"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Add Jeneen again gives 409",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/hiring-requests/5/matches",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"traineeId\": {{traineeId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected 409', () => pm.response.to.have.status(409))",
+              "pm.test('Already on the list', () => pm.expect(pm.response.json().error).to.eql('This trainee is already on the list.'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Add a trainee who had an internship gives 400",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/hiring-requests/5/matches",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"traineeId\": 30\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Expected 400', () => pm.response.to.have.status(400))"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jeneen's CV panel",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/hiring-requests/5/trainees/{{traineeId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "const profile = pm.response.json().data",
+              "pm.test('Has skills and CV text', () => { pm.expect(profile.skills).to.be.an('array'); pm.expect(profile.cvText).to.be.a('string') })"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jeneen's CV PDF: the seed has no file, so 404",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/hiring-requests/5/trainees/{{traineeId}}/cv"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected 404', () => pm.response.to.have.status(404))",
+              "pm.test('CV not found', () => pm.expect(pm.response.json().error).to.eql('CV not found.'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A trainee already sent is locked (409)",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/matches/11",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Removed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Expected 409', () => pm.response.to.have.status(409))"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login as Mohammad Dawi (not lead)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"mohammad.dawi@digitalhub.test\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Expected 200', () => pm.response.to.have.status(200))"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A trainer who isn't lead gets 403",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/matches/{{matchId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Removed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Expected 403', () => pm.response.to.have.status(403))"]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+@import 'tailwindcss';
+
+/* The design tokens from the design (hub.css), as Tailwind colors: bg-brand, text-muted, border-line... */
+@theme {
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+
+  --color-brand: #0b63dc;
+  --color-brand-dark: #0a4fb3;
+  --color-brand-tint: #e4eefd;
+  --color-accent: #00a8cc;
+  --color-accent-tint: #ddf6fb;
+  --color-accent-ink: #05606f;
+
+  --color-page: #f5f8fc;
+  --color-paper: #ffffff;
+  --color-paper-2: #eef3fa;
+  --color-ink: #1f2633;
+  --color-heading: #2f3640;
+  --color-muted: #5b6573;
+  --color-line: #d9e1ec;
+  --color-line-strong: #b9c5d6;
+
+  --color-ok: #15803d;
+  --color-ok-tint: #dcfce7;
+  --color-warn: #a14a06;
+  --color-warn-tint: #fef3c7;
+  --color-danger: #b91c1c;
+  --color-danger-tint: #fee2e2;
+  --color-quiet: #4b5563;
+  --color-quiet-tint: #eef1f5;
+
+  --radius-card: 16px;
+  --radius-control: 12px;
+}
+
+@layer base {
+  html {
+    background: var(--color-page);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Inputs share one look, so every form on every page matches */
+@layer components {
+  .input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-control);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font: inherit;
+    font-size: 15px;
+  }
+
+  .input[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
+
+  /* A field that can't change looks it, ex: a cohort's track once it has trainees */
+  .input:disabled {
+    background: var(--color-paper-2);
+    color: var(--color-muted);
+    cursor: not-allowed;
+  }
+}

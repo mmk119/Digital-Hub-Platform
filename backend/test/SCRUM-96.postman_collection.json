@@ -1,0 +1,221 @@
+{
+  "info": {
+    "name": "SCRUM-96 Search",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run in order, without X-Dev-User-Id: each Login sets the cookies the next requests use. Needs npm run db:reset first."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "Login as Joseph (director)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"joseph.atallah@digitalhub.test\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Expected 200', () => pm.response.to.have.status(200))"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search bil finds Bilal Odeh",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/search?q=bil"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "pm.test('Bilal Odeh first', () => pm.expect(pm.response.json().data.trainees[0].fullName).to.eql('Bilal Odeh'))",
+              "pm.test('At most 5 in each group', () => Object.values(pm.response.json().data).forEach((g) => pm.expect(g.length).to.be.at.most(5)))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search phoe finds the company and its request",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/search?q=phoe"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "pm.test('Phoenician Pay', () => pm.expect(pm.response.json().data.companies[0].companyName).to.eql('Phoenician Pay'))",
+              "pm.test('Its hiring request', () => pm.expect(pm.response.json().data.hiringRequests.length).to.be.above(0))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search cohort 4",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/search?q=cohort%204"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "pm.test('Cohort 4 first', () => pm.expect(pm.response.json().data.cohorts[0].cohortNumber).to.eql(4))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "One letter gives 400",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/search?q=a"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected 400', () => pm.response.to.have.status(400))",
+              "pm.test('Validation failed', () => pm.expect(pm.response.json().error).to.eql('Validation failed.'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login as Mona (employment officer)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"mona.yehia@digitalhub.test\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Expected 200', () => pm.response.to.have.status(200))"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mona finds no trainees",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/search?q=bil"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "pm.test('No trainees', () => pm.expect(pm.response.json().data.trainees).to.eql([]))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login as Jeneen (trainee)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"jeneen.aboulaila@digitalhub.test\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Expected 200', () => pm.response.to.have.status(200))"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A trainee gets 403",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/search?q=bil"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Expected 403', () => pm.response.to.have.status(403))"]
+          }
+        }
+      ]
+    }
+  ]
+}

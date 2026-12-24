@@ -21,21 +21,24 @@ CREATE TABLE Companies (
         ON DELETE RESTRICT
 );
 
+CREATE UNIQUE INDEX companies_name_lower_key ON Companies (LOWER(CompanyName));
 
--- a company asks for a number of developers, with a job description (JD) file
+
+-- a company asks for a number of developers, with a job description (JD) file or pasted text
 CREATE TABLE HiringRequests (
     HiringRequestID SERIAL PRIMARY KEY,
     CompanyID INT NOT NULL,
     RoleTitle VARCHAR(150) NOT NULL,
     DevelopersNeeded INT NOT NULL,
     Deadline DATE,
-    JdFilePath VARCHAR(255) NOT NULL,
-    JdText TEXT,   -- the text read from the JD file, for the AI
+    JdFilePath VARCHAR(255),
+    JdText TEXT,   -- extracted or pasted text, for the AI
     Status hiring_status NOT NULL DEFAULT 'Open',
     CreatedBy INT NOT NULL,
     CreatedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT chk_developers_needed CHECK (DevelopersNeeded > 0),
+    CONSTRAINT chk_jd_given CHECK (JdFilePath IS NOT NULL OR NULLIF(TRIM(JdText), '') IS NOT NULL),
     FOREIGN KEY (CompanyID) REFERENCES Companies(CompanyID)
         ON DELETE RESTRICT,
     FOREIGN KEY (CreatedBy) REFERENCES Users(UserID)

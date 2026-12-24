@@ -1,0 +1,373 @@
+{
+  "info": {
+    "name": "SCRUM-36 Send the matching list",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run in order, without X-Dev-User-Id: each Login sets the cookies the next requests use. The send body is the trainees the lead confirmed in the dialog (traineeIds), read from the list first. Needs npm run db:reset first, because it sends the list of request 5."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "traineeIds",
+      "value": "[]"
+    },
+    {
+      "key": "fewerIds",
+      "value": "[]"
+    }
+  ],
+  "item": [
+    {
+      "name": "Login as Rim (lead trainer)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"rim.almahmoud@digitalhub.test\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Expected 200', () => pm.response.to.have.status(200))"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nobody Suggested on request 6 (Open) gives 409: the list changed",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/hiring-requests/6/matching/send",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"traineeIds\": [\n    12\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected 409', () => pm.response.to.have.status(409))",
+              "pm.test('List changed', () => pm.expect(pm.response.json().error).to.eql('The list changed since you opened it. Check the names and send again.'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login as Mohammad Dawi (not lead)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"mohammad.dawi@digitalhub.test\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Expected 200', () => pm.response.to.have.status(200))"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A trainer who isn't lead gets 403",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/hiring-requests/5/matching/send",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"traineeIds\": [\n    16\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Expected 403', () => pm.response.to.have.status(403))"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login as Rim again",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"rim.almahmoud@digitalhub.test\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Expected 200', () => pm.response.to.have.status(200))"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read the list of request 5 (what the dialog shows)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/hiring-requests/5/matches"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "const ids = pm.response.json().data.matches.filter((m) => m.status === 'Suggested').map((m) => m.traineeId)",
+              "pm.test('Has suggestions', () => pm.expect(ids.length).to.be.above(0))",
+              "pm.collectionVariables.set('traineeIds', JSON.stringify(ids))",
+              "pm.collectionVariables.set('fewerIds', JSON.stringify(ids.slice(1)))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A list that changed since the dialog opened gives 409",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/hiring-requests/5/matching/send",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"traineeIds\": {{fewerIds}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected 409', () => pm.response.to.have.status(409))",
+              "pm.test('List changed', () => pm.expect(pm.response.json().error).to.eql('The list changed since you opened it. Check the names and send again.'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bad trainee ids give 400",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/hiring-requests/5/matching/send",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"traineeIds\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected 400', () => pm.response.to.have.status(400))",
+              "pm.test('On traineeIds', () => pm.expect(pm.response.json().details[0].field).to.eql('traineeIds'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Send the list of request 5",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/hiring-requests/5/matching/send",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"traineeIds\": {{traineeIds}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected 200', () => pm.response.to.have.status(200))",
+              "const sent = pm.response.json().data",
+              "pm.test('Request is Sent', () => pm.expect(sent.request.status).to.eql('Sent'))",
+              "pm.test('Sent count matches the Sent rows', () => pm.expect(sent.matches.filter((m) => m.status === 'Sent').length).to.eql(sent.sent))",
+              "pm.test('No Suggested left', () => pm.expect(sent.matches.some((m) => m.status === 'Suggested')).to.eql(false))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Send it again gives 409",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/hiring-requests/5/matching/send",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"traineeIds\": {{traineeIds}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected 409', () => pm.response.to.have.status(409))",
+              "pm.test('Already sent', () => pm.expect(pm.response.json().error).to.eql('This list was already sent.'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "The sent list is locked: adding gives 409",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/hiring-requests/5/matches",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"traineeId\": 12\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Expected 409', () => pm.response.to.have.status(409))"]
+          }
+        }
+      ]
+    }
+  ]
+}

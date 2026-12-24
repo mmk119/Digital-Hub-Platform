@@ -1,10 +1,24 @@
 -- Digital-Hub Platform
--- guest speakers, the schedule, absence requests and daily attendance for cohort 4
+-- public holidays, guest speakers, the schedule, absence requests and daily attendance for cohort 4
 -- run 002_cohorts.sql first
 --
 -- the dates are counted from CURRENT_DATE, so the last two weeks always have data
 -- (the same trick we used in the hospital seed for presentation day)
 -- ISODOW is the day of the week: 1 = Monday ... 5 = Friday, 6 and 7 = the weekend
+
+
+-- the Lebanese public holidays of the cohort period (SCRUM-99): no class, so no schedule and no attendance day
+-- Eid al-Fitr follows the moon: these are the expected days, the admin moves them when the date is announced
+INSERT INTO Holidays (HolidayDate, Name) VALUES
+('2026-11-22', 'Independence Day'),
+('2026-12-25', 'Christmas'),
+('2027-01-01', 'New Year'),
+('2027-01-06', 'Armenian Christmas'),
+('2027-02-09', 'St Maroun''s Day'),
+('2027-02-14', 'Rafic Hariri Memorial Day'),
+('2027-03-10', 'Eid al-Fitr'),
+('2027-03-11', 'Eid al-Fitr'),
+('2027-03-25', 'Feast of the Annunciation');
 
 
 -- GuestSpeakerID 1 and 2
@@ -38,7 +52,8 @@ SELECT
         ELSE 6
     END
 FROM generate_series(CURRENT_DATE - 14, CURRENT_DATE + 7, INTERVAL '1 day') AS d
-WHERE EXTRACT(ISODOW FROM d) <= 5;
+WHERE EXTRACT(ISODOW FROM d) <= 5
+  AND NOT EXISTS (SELECT 1 FROM Holidays h WHERE h.HolidayDate = d::date);
 
 -- English on Tuesday (Shaghig) and Thursday (Shaghaph) afternoons
 INSERT INTO Sessions (CohortID, TrackID, SessionDate, StartTime, EndTime, Topic, TrainerID)
@@ -51,13 +66,15 @@ SELECT
     CASE WHEN EXTRACT(ISODOW FROM d) = 2 THEN 'Writing a cover letter' ELSE 'Interview practice' END,
     CASE WHEN EXTRACT(ISODOW FROM d) = 2 THEN 7 ELSE 8 END
 FROM generate_series(CURRENT_DATE - 14, CURRENT_DATE + 7, INTERVAL '1 day') AS d
-WHERE EXTRACT(ISODOW FROM d) IN (2, 4);
+WHERE EXTRACT(ISODOW FROM d) IN (2, 4)
+  AND NOT EXISTS (SELECT 1 FROM Holidays h WHERE h.HolidayDate = d::date);
 
 -- mobile development with Yehya on Wednesday afternoons
 INSERT INTO Sessions (CohortID, TrackID, SessionDate, StartTime, EndTime, Topic, TrainerID)
 SELECT 4, 2, d::date, '13:00', '15:00', 'React Native screens and navigation', 5
 FROM generate_series(CURRENT_DATE - 14, CURRENT_DATE + 7, INTERVAL '1 day') AS d
-WHERE EXTRACT(ISODOW FROM d) = 3;
+WHERE EXTRACT(ISODOW FROM d) = 3
+  AND NOT EXISTS (SELECT 1 FROM Holidays h WHERE h.HolidayDate = d::date);
 
 -- life skills with a guest on Friday afternoons (no trainer: the CHECK wants exactly one of the two)
 INSERT INTO Sessions (CohortID, TrackID, SessionDate, StartTime, EndTime, Topic, GuestSpeakerID)
@@ -70,7 +87,8 @@ SELECT
     CASE WHEN EXTRACT(WEEK FROM d)::int % 2 = 0 THEN 'Time management' ELSE 'Handling stress at work' END,
     CASE WHEN EXTRACT(WEEK FROM d)::int % 2 = 0 THEN 1 ELSE 2 END
 FROM generate_series(CURRENT_DATE - 14, CURRENT_DATE + 7, INTERVAL '1 day') AS d
-WHERE EXTRACT(ISODOW FROM d) = 5;
+WHERE EXTRACT(ISODOW FROM d) = 5
+  AND NOT EXISTS (SELECT 1 FROM Holidays h WHERE h.HolidayDate = d::date);
 
 
 -- absence requests, reviewed by Razan (2)
@@ -92,7 +110,7 @@ CROSS JOIN LATERAL (VALUES
 ) AS r(TraineeID, StartDate, EndDate, Reason, Status, ReviewedBy, ReviewedAt, CreatedAt);
 
 
--- one attendance day per weekday in the last two weeks (today is not taken yet)
+-- one attendance day per weekday in the last two weeks (today is not taken yet), holidays skipped
 -- Wednesdays are remote for the whole class, Ahmad (6) takes the sheet on Fridays and Rim (3) on the other days
 INSERT INTO AttendanceDays (CohortID, AttendanceDate, Mode, TakenBy, CreatedAt)
 SELECT
@@ -102,7 +120,8 @@ SELECT
     CASE WHEN EXTRACT(ISODOW FROM d) = 5 THEN 6 ELSE 3 END,
     d::date + TIME '09:30'
 FROM generate_series(CURRENT_DATE - 14, CURRENT_DATE - 1, INTERVAL '1 day') AS d
-WHERE EXTRACT(ISODOW FROM d) <= 5;
+WHERE EXTRACT(ISODOW FROM d) <= 5
+  AND NOT EXISTS (SELECT 1 FROM Holidays h WHERE h.HolidayDate = d::date);
 
 
 -- one record per trainee per day, for every trainee in training in cohort 4
