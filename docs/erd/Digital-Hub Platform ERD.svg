@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="3860" height="2700" viewBox="0 0 3860 2700" xmlns:c2pa="http://c2pa.org/manifest">
+<svg xmlns="http://www.w3.org/2000/svg" width="3860" height="2704" viewBox="0 0 3860 2704" xmlns:c2pa="http://c2pa.org/manifest">
 <rect width="100%" height="100%" fill="#F7F9FC"/>
 <text x="220.0" y="92.0" font-family="Fira Sans" font-size="46" font-weight="700" fill="#1E2733" text-anchor="start">Digital-Hub Platform</text>
-<text x="220.0" y="132.0" font-family="Fira Sans" font-size="20" font-weight="400" fill="#5C6878" text-anchor="start">Entity Relationship Diagram  ·  PostgreSQL  ·  23 tables in 6 groups</text>
+<text x="220.0" y="132.0" font-family="Fira Sans" font-size="20" font-weight="400" fill="#5C6878" text-anchor="start">Entity Relationship Diagram  ·  PostgreSQL  ·  24 tables in 6 groups</text>
 <rect x="220" y="164" width="179.7" height="28" rx="14" fill="#3B4A63"/>
 <text x="240.0" y="183.0" font-family="Fira Sans" font-size="14" font-weight="600" fill="white" text-anchor="start">Accounts and settings</text>
 <rect x="411.65625" y="164" width="173.0" height="28" rx="14" fill="#1F6F68"/>
@@ -59,8 +59,8 @@
 <path d="M1600.0,485.0 L1667.0,485.0 Q1675.0,485.0 1675.0,493.0 L1675.0,885.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="#E8590C" stroke-width="2.2"/>
 <path d="M1090.0,485.0 L1144.0,485.0 Q1152.0,485.0 1152.0,493.0 L1152.0,885.0 Q1152.0,893.0 1160.0,893.0 L1240.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
 <path d="M1090.0,485.0 L1144.0,485.0 Q1152.0,485.0 1152.0,493.0 L1152.0,885.0 Q1152.0,893.0 1160.0,893.0 L1240.0,893.0" fill="none" stroke="#E8590C" stroke-width="2.2"/>
-<path d="M580.0,893.0 L640.5,893.0 Q648.5,893.0 648.5,901.0 L648.5,1182.5 Q648.5,1190.5 656.5,1190.5 L1144.0,1190.5 Q1152.0,1190.5 1152.0,1182.5 L1152.0,901.0 Q1152.0,893.0 1160.0,893.0 L1240.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
-<path d="M580.0,893.0 L640.5,893.0 Q648.5,893.0 648.5,901.0 L648.5,1182.5 Q648.5,1190.5 656.5,1190.5 L1144.0,1190.5 Q1152.0,1190.5 1152.0,1182.5 L1152.0,901.0 Q1152.0,893.0 1160.0,893.0 L1240.0,893.0" fill="none" stroke="#E8590C" stroke-width="2.2"/>
+<path d="M580.0,893.0 L640.5,893.0 Q648.5,893.0 648.5,901.0 L648.5,1180.0 Q648.5,1188.0 656.5,1188.0 L1144.0,1188.0 Q1152.0,1188.0 1152.0,1180.0 L1152.0,901.0 Q1152.0,893.0 1160.0,893.0 L1240.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
+<path d="M580.0,893.0 L640.5,893.0 Q648.5,893.0 648.5,901.0 L648.5,1180.0 Q648.5,1188.0 656.5,1188.0 L1144.0,1188.0 Q1152.0,1188.0 1152.0,1180.0 L1152.0,901.0 Q1152.0,893.0 1160.0,893.0 L1240.0,893.0" fill="none" stroke="#E8590C" stroke-width="2.2"/>
 <path d="M2110.0,485.0 L2144.5,485.0 Q2152.5,485.0 2152.5,493.0 L2152.5,885.0 Q2152.5,893.0 2160.5,893.0 L2260.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
 <path d="M2110.0,485.0 L2144.5,485.0 Q2152.5,485.0 2152.5,493.0 L2152.5,885.0 Q2152.5,893.0 2160.5,893.0 L2260.0,893.0" fill="none" stroke="#2B8A3E" stroke-width="2.2"/>
 <path d="M2110.0,511.0 L2157.5,511.0 Q2165.5,511.0 2165.5,519.0 L2165.5,733.0 Q2165.5,741.0 2173.5,741.0 L3190.5,741.0 Q3198.5,741.0 3198.5,749.0 L3198.5,885.0 Q3198.5,893.0 3206.5,893.0 L3280.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
@@ -69,52 +69,54 @@
 <path d="M1750.0,537.0 L1683.0,537.0 Q1675.0,537.0 1675.0,545.0 L1675.0,885.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="#E8590C" stroke-width="2.2"/>
 <path d="M2260.0,485.0 L2186.5,485.0 Q2178.5,485.0 2178.5,493.0 L2178.5,746.0 Q2178.5,754.0 2170.5,754.0 L1683.0,754.0 Q1675.0,754.0 1675.0,762.0 L1675.0,885.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
 <path d="M2260.0,485.0 L2186.5,485.0 Q2178.5,485.0 2178.5,493.0 L2178.5,746.0 Q2178.5,754.0 2170.5,754.0 L1683.0,754.0 Q1675.0,754.0 1675.0,762.0 L1675.0,885.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="#E8590C" stroke-width="2.2"/>
-<path d="M2620.0,511.0 L2654.5,511.0 Q2662.5,511.0 2662.5,519.0 L2662.5,885.0 Q2662.5,893.0 2654.5,893.0 L2620.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
-<path d="M2620.0,511.0 L2654.5,511.0 Q2662.5,511.0 2662.5,519.0 L2662.5,885.0 Q2662.5,893.0 2654.5,893.0 L2620.0,893.0" fill="none" stroke="#2B8A3E" stroke-width="2.2"/>
-<path d="M2770.0,919.0 L2670.5,919.0 Q2662.5,919.0 2662.5,911.0 L2662.5,901.0 Q2662.5,893.0 2654.5,893.0 L2620.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
-<path d="M2770.0,919.0 L2670.5,919.0 Q2662.5,919.0 2662.5,911.0 L2662.5,901.0 Q2662.5,893.0 2654.5,893.0 L2620.0,893.0" fill="none" stroke="#2B8A3E" stroke-width="2.2"/>
+<path d="M2620.0,511.0 L2648.0,511.0 Q2656.0,511.0 2656.0,519.0 L2656.0,885.0 Q2656.0,893.0 2648.0,893.0 L2620.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
+<path d="M2620.0,511.0 L2648.0,511.0 Q2656.0,511.0 2656.0,519.0 L2656.0,885.0 Q2656.0,893.0 2648.0,893.0 L2620.0,893.0" fill="none" stroke="#2B8A3E" stroke-width="2.2"/>
+<path d="M2770.0,919.0 L2664.0,919.0 Q2656.0,919.0 2656.0,911.0 L2656.0,901.0 Q2656.0,893.0 2648.0,893.0 L2620.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
+<path d="M2770.0,919.0 L2664.0,919.0 Q2656.0,919.0 2656.0,911.0 L2656.0,901.0 Q2656.0,893.0 2648.0,893.0 L2620.0,893.0" fill="none" stroke="#2B8A3E" stroke-width="2.2"/>
 <path d="M3130.0,945.0 L3190.5,945.0 Q3198.5,945.0 3198.5,937.0 L3198.5,901.0 Q3198.5,893.0 3206.5,893.0 L3280.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
 <path d="M3130.0,945.0 L3190.5,945.0 Q3198.5,945.0 3198.5,937.0 L3198.5,901.0 Q3198.5,893.0 3206.5,893.0 L3280.0,893.0" fill="none" stroke="#7048E8" stroke-width="2.2"/>
-<path d="M2770.0,1075.0 L2683.5,1075.0 Q2675.5,1075.0 2675.5,1083.0 L2675.5,1195.5 Q2675.5,1203.5 2667.5,1203.5 L1683.0,1203.5 Q1675.0,1203.5 1675.0,1195.5 L1675.0,901.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
-<path d="M2770.0,1075.0 L2683.5,1075.0 Q2675.5,1075.0 2675.5,1083.0 L2675.5,1195.5 Q2675.5,1203.5 2667.5,1203.5 L1683.0,1203.5 Q1675.0,1203.5 1675.0,1195.5 L1675.0,901.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="#E8590C" stroke-width="2.2"/>
+<path d="M2770.0,1075.0 L2677.0,1075.0 Q2669.0,1075.0 2669.0,1083.0 L2669.0,1193.0 Q2669.0,1201.0 2661.0,1201.0 L1683.0,1201.0 Q1675.0,1201.0 1675.0,1193.0 L1675.0,901.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
+<path d="M2770.0,1075.0 L2677.0,1075.0 Q2669.0,1075.0 2669.0,1083.0 L2669.0,1193.0 Q2669.0,1201.0 2661.0,1201.0 L1683.0,1201.0 Q1675.0,1201.0 1675.0,1193.0 L1675.0,901.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="#E8590C" stroke-width="2.2"/>
 <path d="M3130.0,1101.0 L3203.5,1101.0 Q3211.5,1101.0 3211.5,1093.0 L3211.5,467.0 Q3211.5,459.0 3219.5,459.0 L3280.0,459.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
 <path d="M3130.0,1101.0 L3203.5,1101.0 Q3211.5,1101.0 3211.5,1093.0 L3211.5,467.0 Q3211.5,459.0 3219.5,459.0 L3280.0,459.0" fill="none" stroke="#495057" stroke-width="2.2"/>
-<path d="M2110.0,1375.0 L2144.5,1375.0 Q2152.5,1375.0 2152.5,1367.0 L2152.5,901.0 Q2152.5,893.0 2160.5,893.0 L2260.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
-<path d="M2110.0,1375.0 L2144.5,1375.0 Q2152.5,1375.0 2152.5,1367.0 L2152.5,901.0 Q2152.5,893.0 2160.5,893.0 L2260.0,893.0" fill="none" stroke="#2B8A3E" stroke-width="2.2"/>
-<path d="M2110.0,893.0 L2183.5,893.0 Q2191.5,893.0 2191.5,901.0 L2191.5,1341.0 Q2191.5,1349.0 2183.5,1349.0 L2110.0,1349.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
-<path d="M2110.0,893.0 L2183.5,893.0 Q2191.5,893.0 2191.5,901.0 L2191.5,1341.0 Q2191.5,1349.0 2183.5,1349.0 L2110.0,1349.0" fill="none" stroke="#1971C2" stroke-width="2.2"/>
+<path d="M2110.0,1379.0 L2144.5,1379.0 Q2152.5,1379.0 2152.5,1371.0 L2152.5,901.0 Q2152.5,893.0 2160.5,893.0 L2260.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
+<path d="M2110.0,1379.0 L2144.5,1379.0 Q2152.5,1379.0 2152.5,1371.0 L2152.5,901.0 Q2152.5,893.0 2160.5,893.0 L2260.0,893.0" fill="none" stroke="#2B8A3E" stroke-width="2.2"/>
+<path d="M2110.0,893.0 L2183.5,893.0 Q2191.5,893.0 2191.5,901.0 L2191.5,1345.0 Q2191.5,1353.0 2183.5,1353.0 L2110.0,1353.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
+<path d="M2110.0,893.0 L2183.5,893.0 Q2191.5,893.0 2191.5,901.0 L2191.5,1345.0 Q2191.5,1353.0 2183.5,1353.0 L2110.0,1353.0" fill="none" stroke="#1971C2" stroke-width="2.2"/>
 <path d="M1750.0,919.0 L1683.0,919.0 Q1675.0,919.0 1675.0,911.0 L1675.0,901.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
 <path d="M1750.0,919.0 L1683.0,919.0 Q1675.0,919.0 1675.0,911.0 L1675.0,901.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="#E8590C" stroke-width="2.2"/>
 <path d="M1090.0,919.0 L1144.0,919.0 Q1152.0,919.0 1152.0,911.0 L1152.0,901.0 Q1152.0,893.0 1160.0,893.0 L1240.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
 <path d="M1090.0,919.0 L1144.0,919.0 Q1152.0,919.0 1152.0,911.0 L1152.0,901.0 Q1152.0,893.0 1160.0,893.0 L1240.0,893.0" fill="none" stroke="#E8590C" stroke-width="2.2"/>
-<path d="M2620.0,1375.0 L2654.5,1375.0 Q2662.5,1375.0 2662.5,1367.0 L2662.5,901.0 Q2662.5,893.0 2654.5,893.0 L2620.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
-<path d="M2620.0,1375.0 L2654.5,1375.0 Q2662.5,1375.0 2662.5,1367.0 L2662.5,901.0 Q2662.5,893.0 2654.5,893.0 L2620.0,893.0" fill="none" stroke="#2B8A3E" stroke-width="2.2"/>
-<path d="M2620.0,1401.0 L2680.5,1401.0 Q2688.5,1401.0 2688.5,1393.0 L2688.5,1224.5 Q2688.5,1216.5 2696.5,1216.5 L3190.5,1216.5 Q3198.5,1216.5 3198.5,1208.5 L3198.5,901.0 Q3198.5,893.0 3206.5,893.0 L3280.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
-<path d="M2620.0,1401.0 L2680.5,1401.0 Q2688.5,1401.0 2688.5,1393.0 L2688.5,1224.5 Q2688.5,1216.5 2696.5,1216.5 L3190.5,1216.5 Q3198.5,1216.5 3198.5,1208.5 L3198.5,901.0 Q3198.5,893.0 3206.5,893.0 L3280.0,893.0" fill="none" stroke="#7048E8" stroke-width="2.2"/>
-<path d="M2110.0,1857.0 L2196.5,1857.0 Q2204.5,1857.0 2204.5,1849.0 L2204.5,1357.0 Q2204.5,1349.0 2212.5,1349.0 L2260.0,1349.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
-<path d="M2110.0,1857.0 L2196.5,1857.0 Q2204.5,1857.0 2204.5,1849.0 L2204.5,1357.0 Q2204.5,1349.0 2212.5,1349.0 L2260.0,1349.0" fill="none" stroke="#0C8599" stroke-width="2.2"/>
-<path d="M1750.0,1883.0 L1683.0,1883.0 Q1675.0,1883.0 1675.0,1875.0 L1675.0,901.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
-<path d="M1750.0,1883.0 L1683.0,1883.0 Q1675.0,1883.0 1675.0,1875.0 L1675.0,901.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="#E8590C" stroke-width="2.2"/>
-<path d="M2770.0,1375.0 L2709.5,1375.0 Q2701.5,1375.0 2701.5,1367.0 L2701.5,1357.0 Q2701.5,1349.0 2693.5,1349.0 L2620.0,1349.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
-<path d="M2770.0,1375.0 L2709.5,1375.0 Q2701.5,1375.0 2701.5,1367.0 L2701.5,1357.0 Q2701.5,1349.0 2693.5,1349.0 L2620.0,1349.0" fill="none" stroke="#0C8599" stroke-width="2.2"/>
-<path d="M2620.0,1857.0 L2706.5,1857.0 Q2714.5,1857.0 2714.5,1849.0 L2714.5,1357.0 Q2714.5,1349.0 2722.5,1349.0 L2770.0,1349.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
-<path d="M2620.0,1857.0 L2706.5,1857.0 Q2714.5,1857.0 2714.5,1849.0 L2714.5,1357.0 Q2714.5,1349.0 2722.5,1349.0 L2770.0,1349.0" fill="none" stroke="#495057" stroke-width="2.2"/>
-<path d="M2260.0,1883.0 L2225.5,1883.0 Q2217.5,1883.0 2217.5,1875.0 L2217.5,1237.5 Q2217.5,1229.5 2209.5,1229.5 L1683.0,1229.5 Q1675.0,1229.5 1675.0,1221.5 L1675.0,901.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
-<path d="M2260.0,1883.0 L2225.5,1883.0 Q2217.5,1883.0 2217.5,1875.0 L2217.5,1237.5 Q2217.5,1229.5 2209.5,1229.5 L1683.0,1229.5 Q1675.0,1229.5 1675.0,1221.5 L1675.0,901.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="#E8590C" stroke-width="2.2"/>
-<path d="M2770.0,485.0 L2735.5,485.0 Q2727.5,485.0 2727.5,493.0 L2727.5,759.0 Q2727.5,767.0 2719.5,767.0 L1683.0,767.0 Q1675.0,767.0 1675.0,775.0 L1675.0,885.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
-<path d="M2770.0,485.0 L2735.5,485.0 Q2727.5,485.0 2727.5,493.0 L2727.5,759.0 Q2727.5,767.0 2719.5,767.0 L1683.0,767.0 Q1675.0,767.0 1675.0,775.0 L1675.0,885.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="#E8590C" stroke-width="2.2"/>
-<path d="M2770.0,589.0 L2670.5,589.0 Q2662.5,589.0 2662.5,597.0 L2662.5,885.0 Q2662.5,893.0 2654.5,893.0 L2620.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
-<path d="M2770.0,589.0 L2670.5,589.0 Q2662.5,589.0 2662.5,597.0 L2662.5,885.0 Q2662.5,893.0 2654.5,893.0 L2620.0,893.0" fill="none" stroke="#2B8A3E" stroke-width="2.2"/>
+<path d="M2620.0,1379.0 L2648.0,1379.0 Q2656.0,1379.0 2656.0,1371.0 L2656.0,901.0 Q2656.0,893.0 2648.0,893.0 L2620.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
+<path d="M2620.0,1379.0 L2648.0,1379.0 Q2656.0,1379.0 2656.0,1371.0 L2656.0,901.0 Q2656.0,893.0 2648.0,893.0 L2620.0,893.0" fill="none" stroke="#2B8A3E" stroke-width="2.2"/>
+<path d="M2620.0,1405.0 L2674.0,1405.0 Q2682.0,1405.0 2682.0,1397.0 L2682.0,1222.0 Q2682.0,1214.0 2690.0,1214.0 L3190.5,1214.0 Q3198.5,1214.0 3198.5,1206.0 L3198.5,901.0 Q3198.5,893.0 3206.5,893.0 L3280.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
+<path d="M2620.0,1405.0 L2674.0,1405.0 Q2682.0,1405.0 2682.0,1397.0 L2682.0,1222.0 Q2682.0,1214.0 2690.0,1214.0 L3190.5,1214.0 Q3198.5,1214.0 3198.5,1206.0 L3198.5,901.0 Q3198.5,893.0 3206.5,893.0 L3280.0,893.0" fill="none" stroke="#7048E8" stroke-width="2.2"/>
+<path d="M2110.0,1861.0 L2196.5,1861.0 Q2204.5,1861.0 2204.5,1853.0 L2204.5,1361.0 Q2204.5,1353.0 2212.5,1353.0 L2260.0,1353.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
+<path d="M2110.0,1861.0 L2196.5,1861.0 Q2204.5,1861.0 2204.5,1853.0 L2204.5,1361.0 Q2204.5,1353.0 2212.5,1353.0 L2260.0,1353.0" fill="none" stroke="#0C8599" stroke-width="2.2"/>
+<path d="M1750.0,1887.0 L1683.0,1887.0 Q1675.0,1887.0 1675.0,1879.0 L1675.0,901.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
+<path d="M1750.0,1887.0 L1683.0,1887.0 Q1675.0,1887.0 1675.0,1879.0 L1675.0,901.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="#E8590C" stroke-width="2.2"/>
+<path d="M2770.0,1379.0 L2703.0,1379.0 Q2695.0,1379.0 2695.0,1371.0 L2695.0,1361.0 Q2695.0,1353.0 2687.0,1353.0 L2620.0,1353.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
+<path d="M2770.0,1379.0 L2703.0,1379.0 Q2695.0,1379.0 2695.0,1371.0 L2695.0,1361.0 Q2695.0,1353.0 2687.0,1353.0 L2620.0,1353.0" fill="none" stroke="#0C8599" stroke-width="2.2"/>
+<path d="M2620.0,1861.0 L2700.0,1861.0 Q2708.0,1861.0 2708.0,1853.0 L2708.0,1361.0 Q2708.0,1353.0 2716.0,1353.0 L2770.0,1353.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
+<path d="M2620.0,1861.0 L2700.0,1861.0 Q2708.0,1861.0 2708.0,1853.0 L2708.0,1361.0 Q2708.0,1353.0 2716.0,1353.0 L2770.0,1353.0" fill="none" stroke="#495057" stroke-width="2.2"/>
+<path d="M2260.0,1887.0 L2225.5,1887.0 Q2217.5,1887.0 2217.5,1879.0 L2217.5,1235.0 Q2217.5,1227.0 2209.5,1227.0 L1683.0,1227.0 Q1675.0,1227.0 1675.0,1219.0 L1675.0,901.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
+<path d="M2260.0,1887.0 L2225.5,1887.0 Q2217.5,1887.0 2217.5,1879.0 L2217.5,1235.0 Q2217.5,1227.0 2209.5,1227.0 L1683.0,1227.0 Q1675.0,1227.0 1675.0,1219.0 L1675.0,901.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="#E8590C" stroke-width="2.2"/>
+<path d="M2770.0,485.0 L2729.0,485.0 Q2721.0,485.0 2721.0,493.0 L2721.0,759.0 Q2721.0,767.0 2713.0,767.0 L1683.0,767.0 Q1675.0,767.0 1675.0,775.0 L1675.0,885.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
+<path d="M2770.0,485.0 L2729.0,485.0 Q2721.0,485.0 2721.0,493.0 L2721.0,759.0 Q2721.0,767.0 2713.0,767.0 L1683.0,767.0 Q1675.0,767.0 1675.0,775.0 L1675.0,885.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="#E8590C" stroke-width="2.2"/>
+<path d="M2770.0,589.0 L2664.0,589.0 Q2656.0,589.0 2656.0,597.0 L2656.0,885.0 Q2656.0,893.0 2648.0,893.0 L2620.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
+<path d="M2770.0,589.0 L2664.0,589.0 Q2656.0,589.0 2656.0,597.0 L2656.0,885.0 Q2656.0,893.0 2648.0,893.0 L2620.0,893.0" fill="none" stroke="#2B8A3E" stroke-width="2.2"/>
 <path d="M3130.0,615.0 L3190.5,615.0 Q3198.5,615.0 3198.5,623.0 L3198.5,885.0 Q3198.5,893.0 3206.5,893.0 L3280.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
 <path d="M3130.0,615.0 L3190.5,615.0 Q3198.5,615.0 3198.5,623.0 L3198.5,885.0 Q3198.5,893.0 3206.5,893.0 L3280.0,893.0" fill="none" stroke="#7048E8" stroke-width="2.2"/>
-<path d="M730.0,1375.0 L669.5,1375.0 Q661.5,1375.0 661.5,1367.0 L661.5,1357.0 Q661.5,1349.0 653.5,1349.0 L580.0,1349.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
-<path d="M730.0,1375.0 L669.5,1375.0 Q661.5,1375.0 661.5,1367.0 L661.5,1357.0 Q661.5,1349.0 653.5,1349.0 L580.0,1349.0" fill="none" stroke="#495057" stroke-width="2.2"/>
-<path d="M1240.0,1375.0 L1173.0,1375.0 Q1165.0,1375.0 1165.0,1367.0 L1165.0,1357.0 Q1165.0,1349.0 1157.0,1349.0 L1090.0,1349.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
-<path d="M1240.0,1375.0 L1173.0,1375.0 Q1165.0,1375.0 1165.0,1367.0 L1165.0,1357.0 Q1165.0,1349.0 1157.0,1349.0 L1090.0,1349.0" fill="none" stroke="#495057" stroke-width="2.2"/>
-<path d="M1600.0,1401.0 L1667.0,1401.0 Q1675.0,1401.0 1675.0,1393.0 L1675.0,901.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
-<path d="M1600.0,1401.0 L1667.0,1401.0 Q1675.0,1401.0 1675.0,1393.0 L1675.0,901.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="#E8590C" stroke-width="2.2"/>
-<path d="M1090.0,1883.0 L1170.0,1883.0 Q1178.0,1883.0 1178.0,1875.0 L1178.0,1357.0 Q1178.0,1349.0 1186.0,1349.0 L1240.0,1349.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
-<path d="M1090.0,1883.0 L1170.0,1883.0 Q1178.0,1883.0 1178.0,1875.0 L1178.0,1357.0 Q1178.0,1349.0 1186.0,1349.0 L1240.0,1349.0" fill="none" stroke="#495057" stroke-width="2.2"/>
+<path d="M730.0,1379.0 L669.5,1379.0 Q661.5,1379.0 661.5,1371.0 L661.5,1361.0 Q661.5,1353.0 653.5,1353.0 L580.0,1353.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
+<path d="M730.0,1379.0 L669.5,1379.0 Q661.5,1379.0 661.5,1371.0 L661.5,1361.0 Q661.5,1353.0 653.5,1353.0 L580.0,1353.0" fill="none" stroke="#495057" stroke-width="2.2"/>
+<path d="M1240.0,1379.0 L1173.0,1379.0 Q1165.0,1379.0 1165.0,1371.0 L1165.0,1361.0 Q1165.0,1353.0 1157.0,1353.0 L1090.0,1353.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
+<path d="M1240.0,1379.0 L1173.0,1379.0 Q1165.0,1379.0 1165.0,1371.0 L1165.0,1361.0 Q1165.0,1353.0 1157.0,1353.0 L1090.0,1353.0" fill="none" stroke="#495057" stroke-width="2.2"/>
+<path d="M1600.0,1405.0 L1667.0,1405.0 Q1675.0,1405.0 1675.0,1397.0 L1675.0,901.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
+<path d="M1600.0,1405.0 L1667.0,1405.0 Q1675.0,1405.0 1675.0,1397.0 L1675.0,901.0 Q1675.0,893.0 1667.0,893.0 L1600.0,893.0" fill="none" stroke="#E8590C" stroke-width="2.2"/>
+<path d="M1090.0,1887.0 L1170.0,1887.0 Q1178.0,1887.0 1178.0,1879.0 L1178.0,1361.0 Q1178.0,1353.0 1186.0,1353.0 L1240.0,1353.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
+<path d="M1090.0,1887.0 L1170.0,1887.0 Q1178.0,1887.0 1178.0,1879.0 L1178.0,1361.0 Q1178.0,1353.0 1186.0,1353.0 L1240.0,1353.0" fill="none" stroke="#495057" stroke-width="2.2"/>
+<path d="M2620.0,945.0 L2726.0,945.0 Q2734.0,945.0 2734.0,953.0 L2734.0,1232.0 Q2734.0,1240.0 2742.0,1240.0 L3190.5,1240.0 Q3198.5,1240.0 3198.5,1232.0 L3198.5,901.0 Q3198.5,893.0 3206.5,893.0 L3280.0,893.0" fill="none" stroke="white" stroke-width="5" stroke-opacity="0.9"/>
+<path d="M2620.0,945.0 L2726.0,945.0 Q2734.0,945.0 2734.0,953.0 L2734.0,1232.0 Q2734.0,1240.0 2742.0,1240.0 L3190.5,1240.0 Q3198.5,1240.0 3198.5,1232.0 L3198.5,901.0 Q3198.5,893.0 3206.5,893.0 L3280.0,893.0" fill="none" stroke="#7048E8" stroke-width="2.2"/>
 <g>
 <rect x="222" y="393" width="360" height="164" rx="10" fill="#1E2733" fill-opacity="0.06"/>
 <rect x="220" y="390" width="360" height="164" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
@@ -288,8 +290,8 @@
 <text x="3438.0" y="515.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(100)</text>
 </g>
 <g>
-<rect x="222" y="827" width="360" height="268" rx="10" fill="#1E2733" fill-opacity="0.06"/>
-<rect x="220" y="824" width="360" height="268" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
+<rect x="222" y="827" width="360" height="320" rx="10" fill="#1E2733" fill-opacity="0.06"/>
+<rect x="220" y="824" width="360" height="320" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
 <path d="M220,880 V834 Q220,824 230,824 H570 Q580,824 580,834 V880 Z" fill="#1F6F68"/>
 <text x="234.0" y="849.0" font-family="Fira Sans" font-size="17" font-weight="600" fill="white" text-anchor="start">TraineeProfiles</text>
 <text x="234.0" y="868.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">Trainee details, CV view and AI input</text>
@@ -302,18 +304,23 @@
 <text x="234.0" y="949.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">GitHubUrl</text>
 <text x="378.0" y="949.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(255)</text>
 <rect x="221" y="958" width="358" height="26" fill="#F4F6FA"/>
-<text x="234.0" y="975.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Bio</text>
-<text x="378.0" y="975.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">text</text>
-<text x="234.0" y="1001.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Skills</text>
-<text x="378.0" y="1001.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">text</text>
+<text x="234.0" y="975.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">LinkedinUrl</text>
+<text x="378.0" y="975.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(255)</text>
+<text x="234.0" y="1001.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">PortfolioUrl</text>
+<text x="378.0" y="1001.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(255)</text>
 <rect x="221" y="1010" width="358" height="26" fill="#F4F6FA"/>
-<text x="234.0" y="1027.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CvFilePath</text>
-<text x="378.0" y="1027.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(255)</text>
-<text x="234.0" y="1053.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CvText</text>
+<text x="234.0" y="1027.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Bio</text>
+<text x="378.0" y="1027.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">text</text>
+<text x="234.0" y="1053.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Skills</text>
 <text x="378.0" y="1053.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">text</text>
 <rect x="221" y="1062" width="358" height="26" fill="#F4F6FA"/>
-<text x="234.0" y="1079.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">UpdatedAt</text>
-<text x="378.0" y="1079.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
+<text x="234.0" y="1079.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CvFilePath</text>
+<text x="378.0" y="1079.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(255)</text>
+<text x="234.0" y="1105.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CvText</text>
+<text x="378.0" y="1105.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">text</text>
+<rect x="221" y="1114" width="358" height="26" fill="#F4F6FA"/>
+<text x="234.0" y="1131.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">UpdatedAt</text>
+<text x="378.0" y="1131.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
 </g>
 <g>
 <rect x="732" y="827" width="360" height="294" rx="10" fill="#1E2733" fill-opacity="0.06"/>
@@ -399,11 +406,11 @@
 <text x="1908.0" y="1027.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
 </g>
 <g>
-<rect x="2262" y="827" width="360" height="216" rx="10" fill="#1E2733" fill-opacity="0.06"/>
-<rect x="2260" y="824" width="360" height="216" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
+<rect x="2262" y="827" width="360" height="242" rx="10" fill="#1E2733" fill-opacity="0.06"/>
+<rect x="2260" y="824" width="360" height="242" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
 <path d="M2260,880 V834 Q2260,824 2270,824 H2610 Q2620,824 2620,834 V880 Z" fill="#1F6F68"/>
 <text x="2274.0" y="849.0" font-family="Fira Sans" font-size="17" font-weight="600" fill="white" text-anchor="start">Cohorts</text>
-<text x="2274.0" y="868.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">Each cohort, like cohort 4</text>
+<text x="2274.0" y="868.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">Each cohort, like cohort 4, with one track</text>
 <text x="2274.0" y="897.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">CohortID</text>
 <text x="2418.0" y="897.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">serial</text>
 <rect x="2587.7" y="885.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="2598.8" y="896.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
@@ -411,16 +418,19 @@
 <text x="2274.0" y="923.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CohortNumber</text>
 <text x="2418.0" y="923.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
 <rect x="2593.5" y="911.0" width="16.5" height="16" rx="4" fill="#2F855A" fill-opacity="0.12" stroke="#2F855A" stroke-opacity="0.5" stroke-width="0.8"/><text x="2601.7" y="922.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F855A" text-anchor="middle">U</text>
-<text x="2274.0" y="949.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">StartDate</text>
-<text x="2418.0" y="949.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">date</text>
+<text x="2274.0" y="949.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">TrackID</text>
+<text x="2418.0" y="949.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<rect x="2588.8" y="937.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="2599.4" y="948.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text>
 <rect x="2261" y="958" width="358" height="26" fill="#F4F6FA"/>
-<text x="2274.0" y="975.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">EndDate</text>
+<text x="2274.0" y="975.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">StartDate</text>
 <text x="2418.0" y="975.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">date</text>
-<text x="2274.0" y="1001.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Status</text>
-<text x="2418.0" y="1001.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">cohort_status</text>
+<text x="2274.0" y="1001.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">EndDate</text>
+<text x="2418.0" y="1001.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">date</text>
 <rect x="2261" y="1010" width="358" height="26" fill="#F4F6FA"/>
-<text x="2274.0" y="1027.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CreatedAt</text>
-<text x="2418.0" y="1027.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
+<text x="2274.0" y="1027.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Status</text>
+<text x="2418.0" y="1027.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">cohort_status</text>
+<text x="2274.0" y="1053.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CreatedAt</text>
+<text x="2418.0" y="1053.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
 </g>
 <g>
 <rect x="2772" y="827" width="360" height="316" rx="10" fill="#1E2733" fill-opacity="0.06"/>
@@ -459,11 +469,11 @@
 <text x="2784.0" y="1129.0" font-family="Fira Sans" font-size="11" font-weight="400" fill="#7A5A12" text-anchor="start">CHECK exactly one of TrainerID, GuestSpeakerID</text>
 </g>
 <g>
-<rect x="3282" y="827" width="360" height="112" rx="10" fill="#1E2733" fill-opacity="0.06"/>
-<rect x="3280" y="824" width="360" height="112" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
+<rect x="3282" y="827" width="360" height="138" rx="10" fill="#1E2733" fill-opacity="0.06"/>
+<rect x="3280" y="824" width="360" height="138" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
 <path d="M3280,880 V834 Q3280,824 3290,824 H3630 Q3640,824 3640,834 V880 Z" fill="#1F6F68"/>
 <text x="3294.0" y="849.0" font-family="Fira Sans" font-size="17" font-weight="600" fill="white" text-anchor="start">Tracks</text>
-<text x="3294.0" y="868.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">Full stack, English, Life skills</text>
+<text x="3294.0" y="868.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">Cohort tracks and subjects</text>
 <text x="3294.0" y="897.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">TrackID</text>
 <text x="3438.0" y="897.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">serial</text>
 <rect x="3607.7" y="885.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="3618.8" y="896.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
@@ -471,281 +481,299 @@
 <text x="3294.0" y="923.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">TrackName</text>
 <text x="3438.0" y="923.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(50)</text>
 <rect x="3613.5" y="911.0" width="16.5" height="16" rx="4" fill="#2F855A" fill-opacity="0.12" stroke="#2F855A" stroke-opacity="0.5" stroke-width="0.8"/><text x="3621.7" y="922.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F855A" text-anchor="middle">U</text>
+<text x="3294.0" y="949.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">IsCohortTrack</text>
+<text x="3438.0" y="949.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">boolean</text>
 </g>
 <g>
-<rect x="222" y="1283" width="360" height="346" rx="10" fill="#1E2733" fill-opacity="0.06"/>
-<rect x="220" y="1280" width="360" height="346" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
-<path d="M220,1336 V1290 Q220,1280 230,1280 H570 Q580,1280 580,1290 V1336 Z" fill="#B2473E"/>
-<text x="234.0" y="1305.0" font-family="Fira Sans" font-size="17" font-weight="600" fill="white" text-anchor="start">Companies</text>
-<text x="234.0" y="1324.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">Company profiles</text>
-<text x="234.0" y="1353.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">CompanyID</text>
-<text x="378.0" y="1353.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">serial</text>
-<rect x="547.7" y="1341.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="558.8" y="1352.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
-<rect x="221" y="1362" width="358" height="26" fill="#F4F6FA"/>
-<text x="234.0" y="1379.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CompanyName</text>
-<text x="378.0" y="1379.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(150)</text>
-<rect x="553.5" y="1367.0" width="16.5" height="16" rx="4" fill="#2F855A" fill-opacity="0.12" stroke="#2F855A" stroke-opacity="0.5" stroke-width="0.8"/><text x="561.7" y="1378.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F855A" text-anchor="middle">U</text>
-<text x="234.0" y="1405.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Description</text>
-<text x="378.0" y="1405.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">text</text>
-<rect x="221" y="1414" width="358" height="26" fill="#F4F6FA"/>
-<text x="234.0" y="1431.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Field</text>
-<text x="378.0" y="1431.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(100)</text>
-<text x="234.0" y="1457.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Location</text>
-<text x="378.0" y="1457.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(100)</text>
-<rect x="221" y="1466" width="358" height="26" fill="#F4F6FA"/>
-<text x="234.0" y="1483.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">ContactName</text>
-<text x="378.0" y="1483.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(100)</text>
-<text x="234.0" y="1509.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">ContactRole</text>
-<text x="378.0" y="1509.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(100)</text>
-<rect x="221" y="1518" width="358" height="26" fill="#F4F6FA"/>
-<text x="234.0" y="1535.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">ContactPhone</text>
-<text x="378.0" y="1535.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(30)</text>
-<text x="234.0" y="1561.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">ContactEmail</text>
-<text x="378.0" y="1561.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(150)</text>
-<rect x="221" y="1570" width="358" height="26" fill="#F4F6FA"/>
-<text x="234.0" y="1587.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CreatedBy</text>
-<text x="378.0" y="1587.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
-<rect x="520.9" y="1575.0" width="49.1" height="16" rx="4" fill="#8A94A3" fill-opacity="0.12" stroke="#8A94A3" stroke-opacity="0.5" stroke-width="0.8"/><text x="545.4" y="1586.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#8A94A3" text-anchor="middle">FK Users</text>
-<text x="234.0" y="1613.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CreatedAt</text>
-<text x="378.0" y="1613.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
+<rect x="222" y="1287" width="360" height="346" rx="10" fill="#1E2733" fill-opacity="0.06"/>
+<rect x="220" y="1284" width="360" height="346" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
+<path d="M220,1340 V1294 Q220,1284 230,1284 H570 Q580,1284 580,1294 V1340 Z" fill="#B2473E"/>
+<text x="234.0" y="1309.0" font-family="Fira Sans" font-size="17" font-weight="600" fill="white" text-anchor="start">Companies</text>
+<text x="234.0" y="1328.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">Company profiles</text>
+<text x="234.0" y="1357.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">CompanyID</text>
+<text x="378.0" y="1357.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">serial</text>
+<rect x="547.7" y="1345.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="558.8" y="1356.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
+<rect x="221" y="1366" width="358" height="26" fill="#F4F6FA"/>
+<text x="234.0" y="1383.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CompanyName</text>
+<text x="378.0" y="1383.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(150)</text>
+<rect x="553.5" y="1371.0" width="16.5" height="16" rx="4" fill="#2F855A" fill-opacity="0.12" stroke="#2F855A" stroke-opacity="0.5" stroke-width="0.8"/><text x="561.7" y="1382.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F855A" text-anchor="middle">U</text>
+<text x="234.0" y="1409.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Description</text>
+<text x="378.0" y="1409.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">text</text>
+<rect x="221" y="1418" width="358" height="26" fill="#F4F6FA"/>
+<text x="234.0" y="1435.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Field</text>
+<text x="378.0" y="1435.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(100)</text>
+<text x="234.0" y="1461.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Location</text>
+<text x="378.0" y="1461.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(100)</text>
+<rect x="221" y="1470" width="358" height="26" fill="#F4F6FA"/>
+<text x="234.0" y="1487.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">ContactName</text>
+<text x="378.0" y="1487.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(100)</text>
+<text x="234.0" y="1513.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">ContactRole</text>
+<text x="378.0" y="1513.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(100)</text>
+<rect x="221" y="1522" width="358" height="26" fill="#F4F6FA"/>
+<text x="234.0" y="1539.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">ContactPhone</text>
+<text x="378.0" y="1539.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(30)</text>
+<text x="234.0" y="1565.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">ContactEmail</text>
+<text x="378.0" y="1565.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(150)</text>
+<rect x="221" y="1574" width="358" height="26" fill="#F4F6FA"/>
+<text x="234.0" y="1591.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CreatedBy</text>
+<text x="378.0" y="1591.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<rect x="520.9" y="1579.0" width="49.1" height="16" rx="4" fill="#8A94A3" fill-opacity="0.12" stroke="#8A94A3" stroke-opacity="0.5" stroke-width="0.8"/><text x="545.4" y="1590.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#8A94A3" text-anchor="middle">FK Users</text>
+<text x="234.0" y="1617.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CreatedAt</text>
+<text x="378.0" y="1617.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
 </g>
 <g>
-<rect x="732" y="1283" width="360" height="320" rx="10" fill="#1E2733" fill-opacity="0.06"/>
-<rect x="730" y="1280" width="360" height="320" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
-<path d="M730,1336 V1290 Q730,1280 740,1280 H1080 Q1090,1280 1090,1290 V1336 Z" fill="#B2473E"/>
-<text x="744.0" y="1305.0" font-family="Fira Sans" font-size="17" font-weight="600" fill="white" text-anchor="start">HiringRequests</text>
-<text x="744.0" y="1324.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">A company asks for developers</text>
-<text x="744.0" y="1353.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">HiringRequestID</text>
-<text x="888.0" y="1353.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">serial</text>
-<rect x="1057.7" y="1341.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="1068.8" y="1352.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
-<rect x="731" y="1362" width="358" height="26" fill="#F4F6FA"/>
-<text x="744.0" y="1379.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CompanyID</text>
-<text x="888.0" y="1379.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
-<rect x="1058.8" y="1367.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="1069.4" y="1378.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text>
-<text x="744.0" y="1405.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">RoleTitle</text>
-<text x="888.0" y="1405.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(150)</text>
-<rect x="731" y="1414" width="358" height="26" fill="#F4F6FA"/>
-<text x="744.0" y="1431.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">DevelopersNeeded</text>
-<text x="888.0" y="1431.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
-<text x="744.0" y="1457.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Deadline</text>
-<text x="888.0" y="1457.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">date</text>
-<rect x="731" y="1466" width="358" height="26" fill="#F4F6FA"/>
-<text x="744.0" y="1483.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">JdFilePath</text>
-<text x="888.0" y="1483.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(255)</text>
-<text x="744.0" y="1509.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">JdText</text>
-<text x="888.0" y="1509.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">text</text>
-<rect x="731" y="1518" width="358" height="26" fill="#F4F6FA"/>
-<text x="744.0" y="1535.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Status</text>
-<text x="888.0" y="1535.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">hiring_status</text>
-<text x="744.0" y="1561.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CreatedBy</text>
-<text x="888.0" y="1561.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
-<rect x="1030.9" y="1549.0" width="49.1" height="16" rx="4" fill="#8A94A3" fill-opacity="0.12" stroke="#8A94A3" stroke-opacity="0.5" stroke-width="0.8"/><text x="1055.4" y="1560.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#8A94A3" text-anchor="middle">FK Users</text>
-<rect x="731" y="1570" width="358" height="26" fill="#F4F6FA"/>
-<text x="744.0" y="1587.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CreatedAt</text>
-<text x="888.0" y="1587.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
+<rect x="732" y="1287" width="360" height="320" rx="10" fill="#1E2733" fill-opacity="0.06"/>
+<rect x="730" y="1284" width="360" height="320" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
+<path d="M730,1340 V1294 Q730,1284 740,1284 H1080 Q1090,1284 1090,1294 V1340 Z" fill="#B2473E"/>
+<text x="744.0" y="1309.0" font-family="Fira Sans" font-size="17" font-weight="600" fill="white" text-anchor="start">HiringRequests</text>
+<text x="744.0" y="1328.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">A company asks for developers</text>
+<text x="744.0" y="1357.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">HiringRequestID</text>
+<text x="888.0" y="1357.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">serial</text>
+<rect x="1057.7" y="1345.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="1068.8" y="1356.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
+<rect x="731" y="1366" width="358" height="26" fill="#F4F6FA"/>
+<text x="744.0" y="1383.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CompanyID</text>
+<text x="888.0" y="1383.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<rect x="1058.8" y="1371.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="1069.4" y="1382.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text>
+<text x="744.0" y="1409.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">RoleTitle</text>
+<text x="888.0" y="1409.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(150)</text>
+<rect x="731" y="1418" width="358" height="26" fill="#F4F6FA"/>
+<text x="744.0" y="1435.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">DevelopersNeeded</text>
+<text x="888.0" y="1435.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<text x="744.0" y="1461.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Deadline</text>
+<text x="888.0" y="1461.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">date</text>
+<rect x="731" y="1470" width="358" height="26" fill="#F4F6FA"/>
+<text x="744.0" y="1487.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">JdFilePath</text>
+<text x="888.0" y="1487.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(255)</text>
+<text x="744.0" y="1513.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">JdText</text>
+<text x="888.0" y="1513.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">text</text>
+<rect x="731" y="1522" width="358" height="26" fill="#F4F6FA"/>
+<text x="744.0" y="1539.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Status</text>
+<text x="888.0" y="1539.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">hiring_status</text>
+<text x="744.0" y="1565.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CreatedBy</text>
+<text x="888.0" y="1565.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<rect x="1030.9" y="1553.0" width="49.1" height="16" rx="4" fill="#8A94A3" fill-opacity="0.12" stroke="#8A94A3" stroke-opacity="0.5" stroke-width="0.8"/><text x="1055.4" y="1564.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#8A94A3" text-anchor="middle">FK Users</text>
+<rect x="731" y="1574" width="358" height="26" fill="#F4F6FA"/>
+<text x="744.0" y="1591.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CreatedAt</text>
+<text x="888.0" y="1591.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
 </g>
 <g>
-<rect x="1242" y="1283" width="360" height="368" rx="10" fill="#1E2733" fill-opacity="0.06"/>
-<rect x="1240" y="1280" width="360" height="368" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
-<path d="M1240,1336 V1290 Q1240,1280 1250,1280 H1590 Q1600,1280 1600,1290 V1336 Z" fill="#B2473E"/>
-<text x="1254.0" y="1305.0" font-family="Fira Sans" font-size="17" font-weight="600" fill="white" text-anchor="start">Matches</text>
-<text x="1254.0" y="1324.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">AI suggestions and lead picks</text>
-<text x="1254.0" y="1353.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">MatchID</text>
-<text x="1398.0" y="1353.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">serial</text>
-<rect x="1567.7" y="1341.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="1578.8" y="1352.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
-<rect x="1241" y="1362" width="358" height="26" fill="#F4F6FA"/>
-<text x="1254.0" y="1379.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">HiringRequestID</text>
-<text x="1398.0" y="1379.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
-<rect x="1568.8" y="1367.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="1579.4" y="1378.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text>
-<text x="1254.0" y="1405.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">TraineeID</text>
-<text x="1398.0" y="1405.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
-<rect x="1568.8" y="1393.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="1579.4" y="1404.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text>
-<rect x="1241" y="1414" width="358" height="26" fill="#F4F6FA"/>
-<text x="1254.0" y="1431.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Source</text>
-<text x="1398.0" y="1431.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">match_source</text>
-<text x="1254.0" y="1457.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">AiScore</text>
-<text x="1398.0" y="1457.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
-<rect x="1241" y="1466" width="358" height="26" fill="#F4F6FA"/>
-<text x="1254.0" y="1483.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">AiReason</text>
-<text x="1398.0" y="1483.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">text</text>
-<text x="1254.0" y="1509.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">AddedBy</text>
-<text x="1398.0" y="1509.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
-<rect x="1540.9" y="1497.0" width="49.1" height="16" rx="4" fill="#8A94A3" fill-opacity="0.12" stroke="#8A94A3" stroke-opacity="0.5" stroke-width="0.8"/><text x="1565.4" y="1508.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#8A94A3" text-anchor="middle">FK Users</text>
-<rect x="1241" y="1518" width="358" height="26" fill="#F4F6FA"/>
-<text x="1254.0" y="1535.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Status</text>
-<text x="1398.0" y="1535.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">match_status</text>
-<text x="1254.0" y="1561.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">SentAt</text>
-<text x="1398.0" y="1561.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
-<rect x="1241" y="1570" width="358" height="26" fill="#F4F6FA"/>
-<text x="1254.0" y="1587.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">AnsweredAt</text>
-<text x="1398.0" y="1587.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
-<text x="1254.0" y="1613.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CreatedAt</text>
-<text x="1398.0" y="1613.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
-<rect x="1241" y="1622" width="358" height="22" fill="#FFF7E3"/>
-<text x="1254.0" y="1637.0" font-family="Fira Sans" font-size="11" font-weight="400" fill="#7A5A12" text-anchor="start">UNIQUE (HiringRequestID, TraineeID)</text>
+<rect x="1242" y="1287" width="360" height="368" rx="10" fill="#1E2733" fill-opacity="0.06"/>
+<rect x="1240" y="1284" width="360" height="368" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
+<path d="M1240,1340 V1294 Q1240,1284 1250,1284 H1590 Q1600,1284 1600,1294 V1340 Z" fill="#B2473E"/>
+<text x="1254.0" y="1309.0" font-family="Fira Sans" font-size="17" font-weight="600" fill="white" text-anchor="start">Matches</text>
+<text x="1254.0" y="1328.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">AI suggestions and lead picks</text>
+<text x="1254.0" y="1357.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">MatchID</text>
+<text x="1398.0" y="1357.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">serial</text>
+<rect x="1567.7" y="1345.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="1578.8" y="1356.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
+<rect x="1241" y="1366" width="358" height="26" fill="#F4F6FA"/>
+<text x="1254.0" y="1383.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">HiringRequestID</text>
+<text x="1398.0" y="1383.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<rect x="1568.8" y="1371.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="1579.4" y="1382.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text>
+<text x="1254.0" y="1409.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">TraineeID</text>
+<text x="1398.0" y="1409.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<rect x="1568.8" y="1397.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="1579.4" y="1408.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text>
+<rect x="1241" y="1418" width="358" height="26" fill="#F4F6FA"/>
+<text x="1254.0" y="1435.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Source</text>
+<text x="1398.0" y="1435.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">match_source</text>
+<text x="1254.0" y="1461.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">AiScore</text>
+<text x="1398.0" y="1461.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<rect x="1241" y="1470" width="358" height="26" fill="#F4F6FA"/>
+<text x="1254.0" y="1487.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">AiReason</text>
+<text x="1398.0" y="1487.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">text</text>
+<text x="1254.0" y="1513.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">AddedBy</text>
+<text x="1398.0" y="1513.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<rect x="1540.9" y="1501.0" width="49.1" height="16" rx="4" fill="#8A94A3" fill-opacity="0.12" stroke="#8A94A3" stroke-opacity="0.5" stroke-width="0.8"/><text x="1565.4" y="1512.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#8A94A3" text-anchor="middle">FK Users</text>
+<rect x="1241" y="1522" width="358" height="26" fill="#F4F6FA"/>
+<text x="1254.0" y="1539.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Status</text>
+<text x="1398.0" y="1539.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">match_status</text>
+<text x="1254.0" y="1565.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">SentAt</text>
+<text x="1398.0" y="1565.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
+<rect x="1241" y="1574" width="358" height="26" fill="#F4F6FA"/>
+<text x="1254.0" y="1591.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">AnsweredAt</text>
+<text x="1398.0" y="1591.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
+<text x="1254.0" y="1617.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CreatedAt</text>
+<text x="1398.0" y="1617.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
+<rect x="1241" y="1626" width="358" height="22" fill="#FFF7E3"/>
+<text x="1254.0" y="1641.0" font-family="Fira Sans" font-size="11" font-weight="400" fill="#7A5A12" text-anchor="start">UNIQUE (HiringRequestID, TraineeID)</text>
 </g>
 <g>
-<rect x="1752" y="1283" width="360" height="238" rx="10" fill="#1E2733" fill-opacity="0.06"/>
-<rect x="1750" y="1280" width="360" height="238" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
-<path d="M1750,1336 V1290 Q1750,1280 1760,1280 H2100 Q2110,1280 2110,1290 V1336 Z" fill="#2F6DA8"/>
-<text x="1764.0" y="1305.0" font-family="Fira Sans" font-size="17" font-weight="600" fill="white" text-anchor="start">AttendanceDays</text>
-<text x="1764.0" y="1324.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">One per cohort per day</text>
-<text x="1764.0" y="1353.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">AttendanceDayID</text>
-<text x="1908.0" y="1353.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">serial</text>
-<rect x="2077.7" y="1341.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="2088.8" y="1352.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
-<rect x="1751" y="1362" width="358" height="26" fill="#F4F6FA"/>
-<text x="1764.0" y="1379.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CohortID</text>
-<text x="1908.0" y="1379.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
-<rect x="2078.8" y="1367.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="2089.4" y="1378.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text>
-<text x="1764.0" y="1405.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">AttendanceDate</text>
-<text x="1908.0" y="1405.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">date</text>
-<rect x="1751" y="1414" width="358" height="26" fill="#F4F6FA"/>
-<text x="1764.0" y="1431.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Mode</text>
-<text x="1908.0" y="1431.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">attendance_mode</text>
-<text x="1764.0" y="1457.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">TakenBy</text>
-<text x="1908.0" y="1457.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
-<rect x="2050.9" y="1445.0" width="49.1" height="16" rx="4" fill="#8A94A3" fill-opacity="0.12" stroke="#8A94A3" stroke-opacity="0.5" stroke-width="0.8"/><text x="2075.4" y="1456.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#8A94A3" text-anchor="middle">FK Users</text>
-<rect x="1751" y="1466" width="358" height="26" fill="#F4F6FA"/>
-<text x="1764.0" y="1483.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CreatedAt</text>
-<text x="1908.0" y="1483.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
-<rect x="1751" y="1492" width="358" height="22" fill="#FFF7E3"/>
-<text x="1764.0" y="1507.0" font-family="Fira Sans" font-size="11" font-weight="400" fill="#7A5A12" text-anchor="start">UNIQUE (CohortID, AttendanceDate)</text>
+<rect x="1752" y="1287" width="360" height="238" rx="10" fill="#1E2733" fill-opacity="0.06"/>
+<rect x="1750" y="1284" width="360" height="238" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
+<path d="M1750,1340 V1294 Q1750,1284 1760,1284 H2100 Q2110,1284 2110,1294 V1340 Z" fill="#2F6DA8"/>
+<text x="1764.0" y="1309.0" font-family="Fira Sans" font-size="17" font-weight="600" fill="white" text-anchor="start">AttendanceDays</text>
+<text x="1764.0" y="1328.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">One per cohort per day</text>
+<text x="1764.0" y="1357.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">AttendanceDayID</text>
+<text x="1908.0" y="1357.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">serial</text>
+<rect x="2077.7" y="1345.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="2088.8" y="1356.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
+<rect x="1751" y="1366" width="358" height="26" fill="#F4F6FA"/>
+<text x="1764.0" y="1383.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CohortID</text>
+<text x="1908.0" y="1383.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<rect x="2078.8" y="1371.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="2089.4" y="1382.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text>
+<text x="1764.0" y="1409.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">AttendanceDate</text>
+<text x="1908.0" y="1409.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">date</text>
+<rect x="1751" y="1418" width="358" height="26" fill="#F4F6FA"/>
+<text x="1764.0" y="1435.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Mode</text>
+<text x="1908.0" y="1435.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">attendance_mode</text>
+<text x="1764.0" y="1461.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">TakenBy</text>
+<text x="1908.0" y="1461.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<rect x="2050.9" y="1449.0" width="49.1" height="16" rx="4" fill="#8A94A3" fill-opacity="0.12" stroke="#8A94A3" stroke-opacity="0.5" stroke-width="0.8"/><text x="2075.4" y="1460.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#8A94A3" text-anchor="middle">FK Users</text>
+<rect x="1751" y="1470" width="358" height="26" fill="#F4F6FA"/>
+<text x="1764.0" y="1487.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CreatedAt</text>
+<text x="1908.0" y="1487.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
+<rect x="1751" y="1496" width="358" height="22" fill="#FFF7E3"/>
+<text x="1764.0" y="1511.0" font-family="Fira Sans" font-size="11" font-weight="400" fill="#7A5A12" text-anchor="start">UNIQUE (CohortID, AttendanceDate)</text>
 </g>
 <g>
-<rect x="2262" y="1283" width="360" height="346" rx="10" fill="#1E2733" fill-opacity="0.06"/>
-<rect x="2260" y="1280" width="360" height="346" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
-<path d="M2260,1336 V1290 Q2260,1280 2270,1280 H2610 Q2620,1280 2620,1290 V1336 Z" fill="#7A4FA0"/>
-<text x="2274.0" y="1305.0" font-family="Fira Sans" font-size="17" font-weight="600" fill="white" text-anchor="start">Assignments</text>
-<text x="2274.0" y="1324.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">Work shared on Google Classroom</text>
-<text x="2274.0" y="1353.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">AssignmentID</text>
-<text x="2418.0" y="1353.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">serial</text>
-<rect x="2587.7" y="1341.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="2598.8" y="1352.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
-<rect x="2261" y="1362" width="358" height="26" fill="#F4F6FA"/>
-<text x="2274.0" y="1379.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CohortID</text>
-<text x="2418.0" y="1379.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
-<rect x="2588.8" y="1367.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="2599.4" y="1378.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text>
-<text x="2274.0" y="1405.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">TrackID</text>
-<text x="2418.0" y="1405.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
-<rect x="2588.8" y="1393.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="2599.4" y="1404.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text>
-<rect x="2261" y="1414" width="358" height="26" fill="#F4F6FA"/>
-<text x="2274.0" y="1431.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Title</text>
-<text x="2418.0" y="1431.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(150)</text>
-<text x="2274.0" y="1457.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Type</text>
-<text x="2418.0" y="1457.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">assignment_type</text>
-<rect x="2261" y="1466" width="358" height="26" fill="#F4F6FA"/>
-<text x="2274.0" y="1483.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">GivenDate</text>
-<text x="2418.0" y="1483.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">date</text>
-<text x="2274.0" y="1509.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">DueDate</text>
-<text x="2418.0" y="1509.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">date</text>
-<rect x="2261" y="1518" width="358" height="26" fill="#F4F6FA"/>
-<text x="2274.0" y="1535.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">MaxGrade</text>
-<text x="2418.0" y="1535.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">decimal(5,2)</text>
-<text x="2274.0" y="1561.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">ClassroomUrl</text>
-<text x="2418.0" y="1561.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(255)</text>
-<rect x="2261" y="1570" width="358" height="26" fill="#F4F6FA"/>
-<text x="2274.0" y="1587.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CreatedBy</text>
-<text x="2418.0" y="1587.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
-<rect x="2560.9" y="1575.0" width="49.1" height="16" rx="4" fill="#8A94A3" fill-opacity="0.12" stroke="#8A94A3" stroke-opacity="0.5" stroke-width="0.8"/><text x="2585.4" y="1586.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#8A94A3" text-anchor="middle">FK Users</text>
-<text x="2274.0" y="1613.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CreatedAt</text>
-<text x="2418.0" y="1613.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
+<rect x="2262" y="1287" width="360" height="346" rx="10" fill="#1E2733" fill-opacity="0.06"/>
+<rect x="2260" y="1284" width="360" height="346" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
+<path d="M2260,1340 V1294 Q2260,1284 2270,1284 H2610 Q2620,1284 2620,1294 V1340 Z" fill="#7A4FA0"/>
+<text x="2274.0" y="1309.0" font-family="Fira Sans" font-size="17" font-weight="600" fill="white" text-anchor="start">Assignments</text>
+<text x="2274.0" y="1328.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">Work shared on Google Classroom</text>
+<text x="2274.0" y="1357.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">AssignmentID</text>
+<text x="2418.0" y="1357.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">serial</text>
+<rect x="2587.7" y="1345.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="2598.8" y="1356.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
+<rect x="2261" y="1366" width="358" height="26" fill="#F4F6FA"/>
+<text x="2274.0" y="1383.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CohortID</text>
+<text x="2418.0" y="1383.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<rect x="2588.8" y="1371.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="2599.4" y="1382.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text>
+<text x="2274.0" y="1409.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">TrackID</text>
+<text x="2418.0" y="1409.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<rect x="2588.8" y="1397.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="2599.4" y="1408.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text>
+<rect x="2261" y="1418" width="358" height="26" fill="#F4F6FA"/>
+<text x="2274.0" y="1435.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Title</text>
+<text x="2418.0" y="1435.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(150)</text>
+<text x="2274.0" y="1461.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Type</text>
+<text x="2418.0" y="1461.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">assignment_type</text>
+<rect x="2261" y="1470" width="358" height="26" fill="#F4F6FA"/>
+<text x="2274.0" y="1487.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">GivenDate</text>
+<text x="2418.0" y="1487.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">date</text>
+<text x="2274.0" y="1513.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">DueDate</text>
+<text x="2418.0" y="1513.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">date</text>
+<rect x="2261" y="1522" width="358" height="26" fill="#F4F6FA"/>
+<text x="2274.0" y="1539.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">MaxGrade</text>
+<text x="2418.0" y="1539.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">decimal(5,2)</text>
+<text x="2274.0" y="1565.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">ClassroomUrl</text>
+<text x="2418.0" y="1565.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(255)</text>
+<rect x="2261" y="1574" width="358" height="26" fill="#F4F6FA"/>
+<text x="2274.0" y="1591.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CreatedBy</text>
+<text x="2418.0" y="1591.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<rect x="2560.9" y="1579.0" width="49.1" height="16" rx="4" fill="#8A94A3" fill-opacity="0.12" stroke="#8A94A3" stroke-opacity="0.5" stroke-width="0.8"/><text x="2585.4" y="1590.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#8A94A3" text-anchor="middle">FK Users</text>
+<text x="2274.0" y="1617.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CreatedAt</text>
+<text x="2418.0" y="1617.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
 </g>
 <g>
-<rect x="2772" y="1283" width="360" height="238" rx="10" fill="#1E2733" fill-opacity="0.06"/>
-<rect x="2770" y="1280" width="360" height="238" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
-<path d="M2770,1336 V1290 Q2770,1280 2780,1280 H3120 Q3130,1280 3130,1290 V1336 Z" fill="#7A4FA0"/>
-<text x="2784.0" y="1305.0" font-family="Fira Sans" font-size="17" font-weight="600" fill="white" text-anchor="start">Teams</text>
-<text x="2784.0" y="1324.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">Project teams, one final review</text>
-<text x="2784.0" y="1353.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">TeamID</text>
-<text x="2928.0" y="1353.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">serial</text>
-<rect x="3097.7" y="1341.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="3108.8" y="1352.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
-<rect x="2771" y="1362" width="358" height="26" fill="#F4F6FA"/>
-<text x="2784.0" y="1379.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">AssignmentID</text>
-<text x="2928.0" y="1379.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
-<rect x="3098.8" y="1367.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="3109.4" y="1378.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text>
-<text x="2784.0" y="1405.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">TeamName</text>
-<text x="2928.0" y="1405.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(100)</text>
-<rect x="2771" y="1414" width="358" height="26" fill="#F4F6FA"/>
-<text x="2784.0" y="1431.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">ReviewComment</text>
-<text x="2928.0" y="1431.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">text</text>
-<text x="2784.0" y="1457.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">ReviewedBy</text>
-<text x="2928.0" y="1457.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
-<rect x="3070.9" y="1445.0" width="49.1" height="16" rx="4" fill="#8A94A3" fill-opacity="0.12" stroke="#8A94A3" stroke-opacity="0.5" stroke-width="0.8"/><text x="3095.4" y="1456.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#8A94A3" text-anchor="middle">FK Users</text>
-<rect x="2771" y="1466" width="358" height="26" fill="#F4F6FA"/>
-<text x="2784.0" y="1483.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">ReviewedAt</text>
-<text x="2928.0" y="1483.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
-<rect x="2771" y="1492" width="358" height="22" fill="#FFF7E3"/>
-<text x="2784.0" y="1507.0" font-family="Fira Sans" font-size="11" font-weight="400" fill="#7A5A12" text-anchor="start">UNIQUE (AssignmentID, TeamName)</text>
+<rect x="2772" y="1287" width="360" height="238" rx="10" fill="#1E2733" fill-opacity="0.06"/>
+<rect x="2770" y="1284" width="360" height="238" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
+<path d="M2770,1340 V1294 Q2770,1284 2780,1284 H3120 Q3130,1284 3130,1294 V1340 Z" fill="#7A4FA0"/>
+<text x="2784.0" y="1309.0" font-family="Fira Sans" font-size="17" font-weight="600" fill="white" text-anchor="start">Teams</text>
+<text x="2784.0" y="1328.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">Project teams, one final review</text>
+<text x="2784.0" y="1357.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">TeamID</text>
+<text x="2928.0" y="1357.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">serial</text>
+<rect x="3097.7" y="1345.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="3108.8" y="1356.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
+<rect x="2771" y="1366" width="358" height="26" fill="#F4F6FA"/>
+<text x="2784.0" y="1383.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">AssignmentID</text>
+<text x="2928.0" y="1383.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<rect x="3098.8" y="1371.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="3109.4" y="1382.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text>
+<text x="2784.0" y="1409.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">TeamName</text>
+<text x="2928.0" y="1409.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(100)</text>
+<rect x="2771" y="1418" width="358" height="26" fill="#F4F6FA"/>
+<text x="2784.0" y="1435.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">ReviewComment</text>
+<text x="2928.0" y="1435.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">text</text>
+<text x="2784.0" y="1461.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">ReviewedBy</text>
+<text x="2928.0" y="1461.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<rect x="3070.9" y="1449.0" width="49.1" height="16" rx="4" fill="#8A94A3" fill-opacity="0.12" stroke="#8A94A3" stroke-opacity="0.5" stroke-width="0.8"/><text x="3095.4" y="1460.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#8A94A3" text-anchor="middle">FK Users</text>
+<rect x="2771" y="1470" width="358" height="26" fill="#F4F6FA"/>
+<text x="2784.0" y="1487.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">ReviewedAt</text>
+<text x="2928.0" y="1487.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
+<rect x="2771" y="1496" width="358" height="22" fill="#FFF7E3"/>
+<text x="2784.0" y="1511.0" font-family="Fira Sans" font-size="11" font-weight="400" fill="#7A5A12" text-anchor="start">UNIQUE (AssignmentID, TeamName)</text>
 </g>
 <g>
-<rect x="732" y="1791" width="360" height="216" rx="10" fill="#1E2733" fill-opacity="0.06"/>
-<rect x="730" y="1788" width="360" height="216" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
-<path d="M730,1844 V1798 Q730,1788 740,1788 H1080 Q1090,1788 1090,1798 V1844 Z" fill="#B2473E"/>
-<text x="744.0" y="1813.0" font-family="Fira Sans" font-size="17" font-weight="600" fill="white" text-anchor="start">Placements</text>
-<text x="744.0" y="1832.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">An accepted match</text>
-<text x="744.0" y="1861.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">PlacementID</text>
-<text x="888.0" y="1861.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">serial</text>
-<rect x="1057.7" y="1849.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="1068.8" y="1860.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
-<rect x="731" y="1870" width="358" height="26" fill="#F4F6FA"/>
-<text x="744.0" y="1887.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">MatchID</text>
-<text x="888.0" y="1887.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
-<rect x="1063.5" y="1875.0" width="16.5" height="16" rx="4" fill="#2F855A" fill-opacity="0.12" stroke="#2F855A" stroke-opacity="0.5" stroke-width="0.8"/><text x="1071.7" y="1886.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F855A" text-anchor="middle">U</text><rect x="1038.3" y="1875.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="1048.9" y="1886.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text>
-<text x="744.0" y="1913.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">StartDate</text>
-<text x="888.0" y="1913.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">date</text>
-<rect x="731" y="1922" width="358" height="26" fill="#F4F6FA"/>
-<text x="744.0" y="1939.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">EndDate</text>
-<text x="888.0" y="1939.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">date</text>
-<text x="744.0" y="1965.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Outcome</text>
-<text x="888.0" y="1965.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">placement_outcome</text>
-<rect x="731" y="1974" width="358" height="26" fill="#F4F6FA"/>
-<text x="744.0" y="1991.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">UpdatedAt</text>
-<text x="888.0" y="1991.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
+<rect x="3282" y="1287" width="360" height="138" rx="10" fill="#1E2733" fill-opacity="0.06"/>
+<rect x="3280" y="1284" width="360" height="138" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
+<path d="M3280,1340 V1294 Q3280,1284 3290,1284 H3630 Q3640,1284 3640,1294 V1340 Z" fill="#2F6DA8"/>
+<text x="3294.0" y="1309.0" font-family="Fira Sans" font-size="17" font-weight="600" fill="white" text-anchor="start">Holidays</text>
+<text x="3294.0" y="1328.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">No class: no attendance day, never counted</text>
+<text x="3294.0" y="1357.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">HolidayDate</text>
+<text x="3438.0" y="1357.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">date</text>
+<rect x="3607.7" y="1345.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="3618.8" y="1356.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
+<rect x="3281" y="1366" width="358" height="26" fill="#F4F6FA"/>
+<text x="3294.0" y="1383.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Name</text>
+<text x="3438.0" y="1383.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">varchar(100)</text>
+<text x="3294.0" y="1409.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">CreatedBy</text>
+<text x="3438.0" y="1409.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<rect x="3580.9" y="1397.0" width="49.1" height="16" rx="4" fill="#8A94A3" fill-opacity="0.12" stroke="#8A94A3" stroke-opacity="0.5" stroke-width="0.8"/><text x="3605.4" y="1408.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#8A94A3" text-anchor="middle">FK Users</text>
 </g>
 <g>
-<rect x="1752" y="1791" width="360" height="294" rx="10" fill="#1E2733" fill-opacity="0.06"/>
-<rect x="1750" y="1788" width="360" height="294" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
-<path d="M1750,1844 V1798 Q1750,1788 1760,1788 H2100 Q2110,1788 2110,1798 V1844 Z" fill="#7A4FA0"/>
-<text x="1764.0" y="1813.0" font-family="Fira Sans" font-size="17" font-weight="600" fill="white" text-anchor="start">AssignmentResults</text>
-<text x="1764.0" y="1832.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">Submission, grade and comment</text>
-<text x="1764.0" y="1861.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">AssignmentID</text>
-<text x="1908.0" y="1861.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
-<rect x="2078.8" y="1849.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="2089.4" y="1860.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text><rect x="2052.5" y="1849.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="2063.6" y="1860.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
-<rect x="1751" y="1870" width="358" height="26" fill="#F4F6FA"/>
-<text x="1764.0" y="1887.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">TraineeID</text>
-<text x="1908.0" y="1887.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
-<rect x="2078.8" y="1875.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="2089.4" y="1886.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text><rect x="2052.5" y="1875.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="2063.6" y="1886.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
-<text x="1764.0" y="1913.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">SubmittedAt</text>
-<text x="1908.0" y="1913.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
-<rect x="1751" y="1922" width="358" height="26" fill="#F4F6FA"/>
-<text x="1764.0" y="1939.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Grade</text>
-<text x="1908.0" y="1939.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">decimal(5,2)</text>
-<text x="1764.0" y="1965.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Comment</text>
-<text x="1908.0" y="1965.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">text</text>
-<rect x="1751" y="1974" width="358" height="26" fill="#F4F6FA"/>
-<text x="1764.0" y="1991.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Status</text>
-<text x="1908.0" y="1991.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">grade_status</text>
-<text x="1764.0" y="2017.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">GradedBy</text>
-<text x="1908.0" y="2017.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
-<rect x="2050.9" y="2005.0" width="49.1" height="16" rx="4" fill="#8A94A3" fill-opacity="0.12" stroke="#8A94A3" stroke-opacity="0.5" stroke-width="0.8"/><text x="2075.4" y="2016.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#8A94A3" text-anchor="middle">FK Users</text>
-<rect x="1751" y="2026" width="358" height="26" fill="#F4F6FA"/>
-<text x="1764.0" y="2043.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">ConfirmedBy</text>
-<text x="1908.0" y="2043.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
-<rect x="2050.9" y="2031.0" width="49.1" height="16" rx="4" fill="#8A94A3" fill-opacity="0.12" stroke="#8A94A3" stroke-opacity="0.5" stroke-width="0.8"/><text x="2075.4" y="2042.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#8A94A3" text-anchor="middle">FK Users</text>
-<text x="1764.0" y="2069.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">UpdatedAt</text>
-<text x="1908.0" y="2069.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
+<rect x="732" y="1795" width="360" height="216" rx="10" fill="#1E2733" fill-opacity="0.06"/>
+<rect x="730" y="1792" width="360" height="216" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
+<path d="M730,1848 V1802 Q730,1792 740,1792 H1080 Q1090,1792 1090,1802 V1848 Z" fill="#B2473E"/>
+<text x="744.0" y="1817.0" font-family="Fira Sans" font-size="17" font-weight="600" fill="white" text-anchor="start">Placements</text>
+<text x="744.0" y="1836.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">An accepted match</text>
+<text x="744.0" y="1865.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">PlacementID</text>
+<text x="888.0" y="1865.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">serial</text>
+<rect x="1057.7" y="1853.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="1068.8" y="1864.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
+<rect x="731" y="1874" width="358" height="26" fill="#F4F6FA"/>
+<text x="744.0" y="1891.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">MatchID</text>
+<text x="888.0" y="1891.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<rect x="1063.5" y="1879.0" width="16.5" height="16" rx="4" fill="#2F855A" fill-opacity="0.12" stroke="#2F855A" stroke-opacity="0.5" stroke-width="0.8"/><text x="1071.7" y="1890.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F855A" text-anchor="middle">U</text><rect x="1038.3" y="1879.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="1048.9" y="1890.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text>
+<text x="744.0" y="1917.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">StartDate</text>
+<text x="888.0" y="1917.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">date</text>
+<rect x="731" y="1926" width="358" height="26" fill="#F4F6FA"/>
+<text x="744.0" y="1943.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">EndDate</text>
+<text x="888.0" y="1943.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">date</text>
+<text x="744.0" y="1969.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Outcome</text>
+<text x="888.0" y="1969.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">placement_outcome</text>
+<rect x="731" y="1978" width="358" height="26" fill="#F4F6FA"/>
+<text x="744.0" y="1995.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">UpdatedAt</text>
+<text x="888.0" y="1995.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
 </g>
 <g>
-<rect x="2262" y="1791" width="360" height="112" rx="10" fill="#1E2733" fill-opacity="0.06"/>
-<rect x="2260" y="1788" width="360" height="112" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
-<path d="M2260,1844 V1798 Q2260,1788 2270,1788 H2610 Q2620,1788 2620,1798 V1844 Z" fill="#7A4FA0"/>
-<text x="2274.0" y="1813.0" font-family="Fira Sans" font-size="17" font-weight="600" fill="white" text-anchor="start">TeamMembers</text>
-<text x="2274.0" y="1832.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">Who is in which team</text>
-<text x="2274.0" y="1861.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">TeamID</text>
-<text x="2418.0" y="1861.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
-<rect x="2588.8" y="1849.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="2599.4" y="1860.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text><rect x="2562.5" y="1849.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="2573.6" y="1860.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
-<rect x="2261" y="1870" width="358" height="26" fill="#F4F6FA"/>
-<text x="2274.0" y="1887.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">TraineeID</text>
-<text x="2418.0" y="1887.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
-<rect x="2588.8" y="1875.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="2599.4" y="1886.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text><rect x="2562.5" y="1875.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="2573.6" y="1886.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
+<rect x="1752" y="1795" width="360" height="294" rx="10" fill="#1E2733" fill-opacity="0.06"/>
+<rect x="1750" y="1792" width="360" height="294" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
+<path d="M1750,1848 V1802 Q1750,1792 1760,1792 H2100 Q2110,1792 2110,1802 V1848 Z" fill="#7A4FA0"/>
+<text x="1764.0" y="1817.0" font-family="Fira Sans" font-size="17" font-weight="600" fill="white" text-anchor="start">AssignmentResults</text>
+<text x="1764.0" y="1836.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">Submission, grade and comment</text>
+<text x="1764.0" y="1865.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">AssignmentID</text>
+<text x="1908.0" y="1865.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<rect x="2078.8" y="1853.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="2089.4" y="1864.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text><rect x="2052.5" y="1853.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="2063.6" y="1864.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
+<rect x="1751" y="1874" width="358" height="26" fill="#F4F6FA"/>
+<text x="1764.0" y="1891.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">TraineeID</text>
+<text x="1908.0" y="1891.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<rect x="2078.8" y="1879.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="2089.4" y="1890.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text><rect x="2052.5" y="1879.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="2063.6" y="1890.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
+<text x="1764.0" y="1917.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">SubmittedAt</text>
+<text x="1908.0" y="1917.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
+<rect x="1751" y="1926" width="358" height="26" fill="#F4F6FA"/>
+<text x="1764.0" y="1943.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Grade</text>
+<text x="1908.0" y="1943.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">decimal(5,2)</text>
+<text x="1764.0" y="1969.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Comment</text>
+<text x="1908.0" y="1969.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">text</text>
+<rect x="1751" y="1978" width="358" height="26" fill="#F4F6FA"/>
+<text x="1764.0" y="1995.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">Status</text>
+<text x="1908.0" y="1995.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">grade_status</text>
+<text x="1764.0" y="2021.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">GradedBy</text>
+<text x="1908.0" y="2021.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<rect x="2050.9" y="2009.0" width="49.1" height="16" rx="4" fill="#8A94A3" fill-opacity="0.12" stroke="#8A94A3" stroke-opacity="0.5" stroke-width="0.8"/><text x="2075.4" y="2020.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#8A94A3" text-anchor="middle">FK Users</text>
+<rect x="1751" y="2030" width="358" height="26" fill="#F4F6FA"/>
+<text x="1764.0" y="2047.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">ConfirmedBy</text>
+<text x="1908.0" y="2047.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<rect x="2050.9" y="2035.0" width="49.1" height="16" rx="4" fill="#8A94A3" fill-opacity="0.12" stroke="#8A94A3" stroke-opacity="0.5" stroke-width="0.8"/><text x="2075.4" y="2046.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#8A94A3" text-anchor="middle">FK Users</text>
+<text x="1764.0" y="2073.5" font-family="Fira Sans" font-size="13" font-weight="400" fill="#1E2733" text-anchor="start">UpdatedAt</text>
+<text x="1908.0" y="2073.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">timestamp</text>
+</g>
+<g>
+<rect x="2262" y="1795" width="360" height="112" rx="10" fill="#1E2733" fill-opacity="0.06"/>
+<rect x="2260" y="1792" width="360" height="112" rx="10" fill="white" stroke="#CBD3DD" stroke-width="1"/>
+<path d="M2260,1848 V1802 Q2260,1792 2270,1792 H2610 Q2620,1792 2620,1802 V1848 Z" fill="#7A4FA0"/>
+<text x="2274.0" y="1817.0" font-family="Fira Sans" font-size="17" font-weight="600" fill="white" text-anchor="start">TeamMembers</text>
+<text x="2274.0" y="1836.0" font-family="Fira Sans" font-size="11.5" font-weight="400" fill="#E8EDF3" text-anchor="start">Who is in which team</text>
+<text x="2274.0" y="1865.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">TeamID</text>
+<text x="2418.0" y="1865.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<rect x="2588.8" y="1853.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="2599.4" y="1864.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text><rect x="2562.5" y="1853.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="2573.6" y="1864.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
+<rect x="2261" y="1874" width="358" height="26" fill="#F4F6FA"/>
+<text x="2274.0" y="1891.5" font-family="Fira Sans" font-size="13" font-weight="600" fill="#1E2733" text-anchor="start">TraineeID</text>
+<text x="2418.0" y="1891.5" font-family="DejaVu Sans Mono" font-size="11" font-weight="400" fill="#5C6878" text-anchor="start">int</text>
+<rect x="2588.8" y="1879.0" width="21.2" height="16" rx="4" fill="#2F6DA8" fill-opacity="0.12" stroke="#2F6DA8" stroke-opacity="0.5" stroke-width="0.8"/><text x="2599.4" y="1890.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#2F6DA8" text-anchor="middle">FK</text><rect x="2562.5" y="1879.0" width="22.3" height="16" rx="4" fill="#B7791F" fill-opacity="0.12" stroke="#B7791F" stroke-opacity="0.5" stroke-width="0.8"/><text x="2573.6" y="1890.6" font-family="Fira Sans" font-size="10" font-weight="700" fill="#B7791F" text-anchor="middle">PK</text>
 </g>
 <path d="M1616.0,485.0 L1600.0,477.0 M1616.0,485.0 L1600.0,485.0 M1616.0,485.0 L1600.0,493.0" stroke="#E8590C" stroke-width="2.2" fill="none"/>
 <line x1="1622.0" y1="477.0" x2="1622.0" y2="493.0" stroke="#E8590C" stroke-width="2.2"/>
@@ -819,18 +847,18 @@
 <line x1="3271.0" y1="451.0" x2="3271.0" y2="467.0" stroke="#495057" stroke-width="2.2"/>
 <line x1="3264.0" y1="451.0" x2="3264.0" y2="467.0" stroke="#495057" stroke-width="2.2"/>
 <text x="3250.0" y="448.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#495057" text-anchor="middle">1</text>
-<path d="M2126.0,1375.0 L2110.0,1367.0 M2126.0,1375.0 L2110.0,1375.0 M2126.0,1375.0 L2110.0,1383.0" stroke="#2B8A3E" stroke-width="2.2" fill="none"/>
-<line x1="2132.0" y1="1367.0" x2="2132.0" y2="1383.0" stroke="#2B8A3E" stroke-width="2.2"/>
-<text x="2144.0" y="1364.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#2B8A3E" text-anchor="middle">N</text>
+<path d="M2126.0,1379.0 L2110.0,1371.0 M2126.0,1379.0 L2110.0,1379.0 M2126.0,1379.0 L2110.0,1387.0" stroke="#2B8A3E" stroke-width="2.2" fill="none"/>
+<line x1="2132.0" y1="1371.0" x2="2132.0" y2="1387.0" stroke="#2B8A3E" stroke-width="2.2"/>
+<text x="2144.0" y="1368.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#2B8A3E" text-anchor="middle">N</text>
 <line x1="2251.0" y1="885.0" x2="2251.0" y2="901.0" stroke="#2B8A3E" stroke-width="2.2"/>
 <line x1="2244.0" y1="885.0" x2="2244.0" y2="901.0" stroke="#2B8A3E" stroke-width="2.2"/>
 <text x="2230.0" y="882.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#2B8A3E" text-anchor="middle">1</text>
 <path d="M2126.0,893.0 L2110.0,885.0 M2126.0,893.0 L2110.0,893.0 M2126.0,893.0 L2110.0,901.0" stroke="#1971C2" stroke-width="2.2" fill="none"/>
 <line x1="2132.0" y1="885.0" x2="2132.0" y2="901.0" stroke="#1971C2" stroke-width="2.2"/>
 <text x="2144.0" y="882.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#1971C2" text-anchor="middle">N</text>
-<line x1="2119.0" y1="1341.0" x2="2119.0" y2="1357.0" stroke="#1971C2" stroke-width="2.2"/>
-<line x1="2126.0" y1="1341.0" x2="2126.0" y2="1357.0" stroke="#1971C2" stroke-width="2.2"/>
-<text x="2140.0" y="1338.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#1971C2" text-anchor="middle">1</text>
+<line x1="2119.0" y1="1345.0" x2="2119.0" y2="1361.0" stroke="#1971C2" stroke-width="2.2"/>
+<line x1="2126.0" y1="1345.0" x2="2126.0" y2="1361.0" stroke="#1971C2" stroke-width="2.2"/>
+<text x="2140.0" y="1342.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#1971C2" text-anchor="middle">1</text>
 <path d="M1734.0,919.0 L1750.0,911.0 M1734.0,919.0 L1750.0,919.0 M1734.0,919.0 L1750.0,927.0" stroke="#E8590C" stroke-width="2.2" fill="none"/>
 <line x1="1728.0" y1="911.0" x2="1728.0" y2="927.0" stroke="#E8590C" stroke-width="2.2"/>
 <text x="1716.0" y="908.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#E8590C" text-anchor="middle">N</text>
@@ -843,45 +871,45 @@
 <line x1="1231.0" y1="885.0" x2="1231.0" y2="901.0" stroke="#E8590C" stroke-width="2.2"/>
 <line x1="1224.0" y1="885.0" x2="1224.0" y2="901.0" stroke="#E8590C" stroke-width="2.2"/>
 <text x="1210.0" y="882.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#E8590C" text-anchor="middle">1</text>
-<path d="M2636.0,1375.0 L2620.0,1367.0 M2636.0,1375.0 L2620.0,1375.0 M2636.0,1375.0 L2620.0,1383.0" stroke="#2B8A3E" stroke-width="2.2" fill="none"/>
-<line x1="2642.0" y1="1367.0" x2="2642.0" y2="1383.0" stroke="#2B8A3E" stroke-width="2.2"/>
-<text x="2654.0" y="1364.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#2B8A3E" text-anchor="middle">N</text>
+<path d="M2636.0,1379.0 L2620.0,1371.0 M2636.0,1379.0 L2620.0,1379.0 M2636.0,1379.0 L2620.0,1387.0" stroke="#2B8A3E" stroke-width="2.2" fill="none"/>
+<line x1="2642.0" y1="1371.0" x2="2642.0" y2="1387.0" stroke="#2B8A3E" stroke-width="2.2"/>
+<text x="2654.0" y="1368.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#2B8A3E" text-anchor="middle">N</text>
 <line x1="2629.0" y1="885.0" x2="2629.0" y2="901.0" stroke="#2B8A3E" stroke-width="2.2"/>
 <line x1="2636.0" y1="885.0" x2="2636.0" y2="901.0" stroke="#2B8A3E" stroke-width="2.2"/>
 <text x="2650.0" y="882.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#2B8A3E" text-anchor="middle">1</text>
-<path d="M2636.0,1401.0 L2620.0,1393.0 M2636.0,1401.0 L2620.0,1401.0 M2636.0,1401.0 L2620.0,1409.0" stroke="#7048E8" stroke-width="2.2" fill="none"/>
-<line x1="2642.0" y1="1393.0" x2="2642.0" y2="1409.0" stroke="#7048E8" stroke-width="2.2"/>
-<text x="2654.0" y="1390.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#7048E8" text-anchor="middle">N</text>
+<path d="M2636.0,1405.0 L2620.0,1397.0 M2636.0,1405.0 L2620.0,1405.0 M2636.0,1405.0 L2620.0,1413.0" stroke="#7048E8" stroke-width="2.2" fill="none"/>
+<line x1="2642.0" y1="1397.0" x2="2642.0" y2="1413.0" stroke="#7048E8" stroke-width="2.2"/>
+<text x="2654.0" y="1394.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#7048E8" text-anchor="middle">N</text>
 <line x1="3271.0" y1="885.0" x2="3271.0" y2="901.0" stroke="#7048E8" stroke-width="2.2"/>
 <line x1="3264.0" y1="885.0" x2="3264.0" y2="901.0" stroke="#7048E8" stroke-width="2.2"/>
 <text x="3250.0" y="882.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#7048E8" text-anchor="middle">1</text>
-<path d="M2126.0,1857.0 L2110.0,1849.0 M2126.0,1857.0 L2110.0,1857.0 M2126.0,1857.0 L2110.0,1865.0" stroke="#0C8599" stroke-width="2.2" fill="none"/>
-<line x1="2132.0" y1="1849.0" x2="2132.0" y2="1865.0" stroke="#0C8599" stroke-width="2.2"/>
-<text x="2144.0" y="1846.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#0C8599" text-anchor="middle">N</text>
-<line x1="2251.0" y1="1341.0" x2="2251.0" y2="1357.0" stroke="#0C8599" stroke-width="2.2"/>
-<line x1="2244.0" y1="1341.0" x2="2244.0" y2="1357.0" stroke="#0C8599" stroke-width="2.2"/>
-<text x="2230.0" y="1338.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#0C8599" text-anchor="middle">1</text>
-<path d="M1734.0,1883.0 L1750.0,1875.0 M1734.0,1883.0 L1750.0,1883.0 M1734.0,1883.0 L1750.0,1891.0" stroke="#E8590C" stroke-width="2.2" fill="none"/>
-<line x1="1728.0" y1="1875.0" x2="1728.0" y2="1891.0" stroke="#E8590C" stroke-width="2.2"/>
-<text x="1716.0" y="1872.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#E8590C" text-anchor="middle">N</text>
+<path d="M2126.0,1861.0 L2110.0,1853.0 M2126.0,1861.0 L2110.0,1861.0 M2126.0,1861.0 L2110.0,1869.0" stroke="#0C8599" stroke-width="2.2" fill="none"/>
+<line x1="2132.0" y1="1853.0" x2="2132.0" y2="1869.0" stroke="#0C8599" stroke-width="2.2"/>
+<text x="2144.0" y="1850.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#0C8599" text-anchor="middle">N</text>
+<line x1="2251.0" y1="1345.0" x2="2251.0" y2="1361.0" stroke="#0C8599" stroke-width="2.2"/>
+<line x1="2244.0" y1="1345.0" x2="2244.0" y2="1361.0" stroke="#0C8599" stroke-width="2.2"/>
+<text x="2230.0" y="1342.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#0C8599" text-anchor="middle">1</text>
+<path d="M1734.0,1887.0 L1750.0,1879.0 M1734.0,1887.0 L1750.0,1887.0 M1734.0,1887.0 L1750.0,1895.0" stroke="#E8590C" stroke-width="2.2" fill="none"/>
+<line x1="1728.0" y1="1879.0" x2="1728.0" y2="1895.0" stroke="#E8590C" stroke-width="2.2"/>
+<text x="1716.0" y="1876.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#E8590C" text-anchor="middle">N</text>
 <line x1="1609.0" y1="885.0" x2="1609.0" y2="901.0" stroke="#E8590C" stroke-width="2.2"/>
 <line x1="1616.0" y1="885.0" x2="1616.0" y2="901.0" stroke="#E8590C" stroke-width="2.2"/>
 <text x="1630.0" y="882.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#E8590C" text-anchor="middle">1</text>
-<path d="M2754.0,1375.0 L2770.0,1367.0 M2754.0,1375.0 L2770.0,1375.0 M2754.0,1375.0 L2770.0,1383.0" stroke="#0C8599" stroke-width="2.2" fill="none"/>
-<line x1="2748.0" y1="1367.0" x2="2748.0" y2="1383.0" stroke="#0C8599" stroke-width="2.2"/>
-<text x="2736.0" y="1364.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#0C8599" text-anchor="middle">N</text>
-<line x1="2629.0" y1="1341.0" x2="2629.0" y2="1357.0" stroke="#0C8599" stroke-width="2.2"/>
-<line x1="2636.0" y1="1341.0" x2="2636.0" y2="1357.0" stroke="#0C8599" stroke-width="2.2"/>
-<text x="2650.0" y="1338.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#0C8599" text-anchor="middle">1</text>
-<path d="M2636.0,1857.0 L2620.0,1849.0 M2636.0,1857.0 L2620.0,1857.0 M2636.0,1857.0 L2620.0,1865.0" stroke="#495057" stroke-width="2.2" fill="none"/>
-<line x1="2642.0" y1="1849.0" x2="2642.0" y2="1865.0" stroke="#495057" stroke-width="2.2"/>
-<text x="2654.0" y="1846.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#495057" text-anchor="middle">N</text>
-<line x1="2761.0" y1="1341.0" x2="2761.0" y2="1357.0" stroke="#495057" stroke-width="2.2"/>
-<line x1="2754.0" y1="1341.0" x2="2754.0" y2="1357.0" stroke="#495057" stroke-width="2.2"/>
-<text x="2740.0" y="1338.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#495057" text-anchor="middle">1</text>
-<path d="M2244.0,1883.0 L2260.0,1875.0 M2244.0,1883.0 L2260.0,1883.0 M2244.0,1883.0 L2260.0,1891.0" stroke="#E8590C" stroke-width="2.2" fill="none"/>
-<line x1="2238.0" y1="1875.0" x2="2238.0" y2="1891.0" stroke="#E8590C" stroke-width="2.2"/>
-<text x="2226.0" y="1872.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#E8590C" text-anchor="middle">N</text>
+<path d="M2754.0,1379.0 L2770.0,1371.0 M2754.0,1379.0 L2770.0,1379.0 M2754.0,1379.0 L2770.0,1387.0" stroke="#0C8599" stroke-width="2.2" fill="none"/>
+<line x1="2748.0" y1="1371.0" x2="2748.0" y2="1387.0" stroke="#0C8599" stroke-width="2.2"/>
+<text x="2736.0" y="1368.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#0C8599" text-anchor="middle">N</text>
+<line x1="2629.0" y1="1345.0" x2="2629.0" y2="1361.0" stroke="#0C8599" stroke-width="2.2"/>
+<line x1="2636.0" y1="1345.0" x2="2636.0" y2="1361.0" stroke="#0C8599" stroke-width="2.2"/>
+<text x="2650.0" y="1342.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#0C8599" text-anchor="middle">1</text>
+<path d="M2636.0,1861.0 L2620.0,1853.0 M2636.0,1861.0 L2620.0,1861.0 M2636.0,1861.0 L2620.0,1869.0" stroke="#495057" stroke-width="2.2" fill="none"/>
+<line x1="2642.0" y1="1853.0" x2="2642.0" y2="1869.0" stroke="#495057" stroke-width="2.2"/>
+<text x="2654.0" y="1850.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#495057" text-anchor="middle">N</text>
+<line x1="2761.0" y1="1345.0" x2="2761.0" y2="1361.0" stroke="#495057" stroke-width="2.2"/>
+<line x1="2754.0" y1="1345.0" x2="2754.0" y2="1361.0" stroke="#495057" stroke-width="2.2"/>
+<text x="2740.0" y="1342.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#495057" text-anchor="middle">1</text>
+<path d="M2244.0,1887.0 L2260.0,1879.0 M2244.0,1887.0 L2260.0,1887.0 M2244.0,1887.0 L2260.0,1895.0" stroke="#E8590C" stroke-width="2.2" fill="none"/>
+<line x1="2238.0" y1="1879.0" x2="2238.0" y2="1895.0" stroke="#E8590C" stroke-width="2.2"/>
+<text x="2226.0" y="1876.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#E8590C" text-anchor="middle">N</text>
 <line x1="1609.0" y1="885.0" x2="1609.0" y2="901.0" stroke="#E8590C" stroke-width="2.2"/>
 <line x1="1616.0" y1="885.0" x2="1616.0" y2="901.0" stroke="#E8590C" stroke-width="2.2"/>
 <text x="1630.0" y="882.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#E8590C" text-anchor="middle">1</text>
@@ -903,154 +931,163 @@
 <line x1="3271.0" y1="885.0" x2="3271.0" y2="901.0" stroke="#7048E8" stroke-width="2.2"/>
 <line x1="3264.0" y1="885.0" x2="3264.0" y2="901.0" stroke="#7048E8" stroke-width="2.2"/>
 <text x="3250.0" y="882.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#7048E8" text-anchor="middle">1</text>
-<path d="M714.0,1375.0 L730.0,1367.0 M714.0,1375.0 L730.0,1375.0 M714.0,1375.0 L730.0,1383.0" stroke="#495057" stroke-width="2.2" fill="none"/>
-<line x1="708.0" y1="1367.0" x2="708.0" y2="1383.0" stroke="#495057" stroke-width="2.2"/>
-<text x="696.0" y="1364.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#495057" text-anchor="middle">N</text>
-<line x1="589.0" y1="1341.0" x2="589.0" y2="1357.0" stroke="#495057" stroke-width="2.2"/>
-<line x1="596.0" y1="1341.0" x2="596.0" y2="1357.0" stroke="#495057" stroke-width="2.2"/>
-<text x="610.0" y="1338.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#495057" text-anchor="middle">1</text>
-<path d="M1224.0,1375.0 L1240.0,1367.0 M1224.0,1375.0 L1240.0,1375.0 M1224.0,1375.0 L1240.0,1383.0" stroke="#495057" stroke-width="2.2" fill="none"/>
-<line x1="1218.0" y1="1367.0" x2="1218.0" y2="1383.0" stroke="#495057" stroke-width="2.2"/>
-<text x="1206.0" y="1364.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#495057" text-anchor="middle">N</text>
-<line x1="1099.0" y1="1341.0" x2="1099.0" y2="1357.0" stroke="#495057" stroke-width="2.2"/>
-<line x1="1106.0" y1="1341.0" x2="1106.0" y2="1357.0" stroke="#495057" stroke-width="2.2"/>
-<text x="1120.0" y="1338.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#495057" text-anchor="middle">1</text>
-<path d="M1616.0,1401.0 L1600.0,1393.0 M1616.0,1401.0 L1600.0,1401.0 M1616.0,1401.0 L1600.0,1409.0" stroke="#E8590C" stroke-width="2.2" fill="none"/>
-<line x1="1622.0" y1="1393.0" x2="1622.0" y2="1409.0" stroke="#E8590C" stroke-width="2.2"/>
-<text x="1634.0" y="1390.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#E8590C" text-anchor="middle">N</text>
+<path d="M714.0,1379.0 L730.0,1371.0 M714.0,1379.0 L730.0,1379.0 M714.0,1379.0 L730.0,1387.0" stroke="#495057" stroke-width="2.2" fill="none"/>
+<line x1="708.0" y1="1371.0" x2="708.0" y2="1387.0" stroke="#495057" stroke-width="2.2"/>
+<text x="696.0" y="1368.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#495057" text-anchor="middle">N</text>
+<line x1="589.0" y1="1345.0" x2="589.0" y2="1361.0" stroke="#495057" stroke-width="2.2"/>
+<line x1="596.0" y1="1345.0" x2="596.0" y2="1361.0" stroke="#495057" stroke-width="2.2"/>
+<text x="610.0" y="1342.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#495057" text-anchor="middle">1</text>
+<path d="M1224.0,1379.0 L1240.0,1371.0 M1224.0,1379.0 L1240.0,1379.0 M1224.0,1379.0 L1240.0,1387.0" stroke="#495057" stroke-width="2.2" fill="none"/>
+<line x1="1218.0" y1="1371.0" x2="1218.0" y2="1387.0" stroke="#495057" stroke-width="2.2"/>
+<text x="1206.0" y="1368.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#495057" text-anchor="middle">N</text>
+<line x1="1099.0" y1="1345.0" x2="1099.0" y2="1361.0" stroke="#495057" stroke-width="2.2"/>
+<line x1="1106.0" y1="1345.0" x2="1106.0" y2="1361.0" stroke="#495057" stroke-width="2.2"/>
+<text x="1120.0" y="1342.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#495057" text-anchor="middle">1</text>
+<path d="M1616.0,1405.0 L1600.0,1397.0 M1616.0,1405.0 L1600.0,1405.0 M1616.0,1405.0 L1600.0,1413.0" stroke="#E8590C" stroke-width="2.2" fill="none"/>
+<line x1="1622.0" y1="1397.0" x2="1622.0" y2="1413.0" stroke="#E8590C" stroke-width="2.2"/>
+<text x="1634.0" y="1394.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#E8590C" text-anchor="middle">N</text>
 <line x1="1609.0" y1="885.0" x2="1609.0" y2="901.0" stroke="#E8590C" stroke-width="2.2"/>
 <line x1="1616.0" y1="885.0" x2="1616.0" y2="901.0" stroke="#E8590C" stroke-width="2.2"/>
 <text x="1630.0" y="882.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#E8590C" text-anchor="middle">1</text>
-<line x1="1099.0" y1="1875.0" x2="1099.0" y2="1891.0" stroke="#495057" stroke-width="2.2"/>
-<line x1="1106.0" y1="1875.0" x2="1106.0" y2="1891.0" stroke="#495057" stroke-width="2.2"/>
-<text x="1120.0" y="1872.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#495057" text-anchor="middle">1</text>
-<line x1="1231.0" y1="1341.0" x2="1231.0" y2="1357.0" stroke="#495057" stroke-width="2.2"/>
-<line x1="1224.0" y1="1341.0" x2="1224.0" y2="1357.0" stroke="#495057" stroke-width="2.2"/>
-<text x="1210.0" y="1338.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#495057" text-anchor="middle">1</text>
-<rect x="2770" y="1788" width="870" height="452" rx="10" fill="white" stroke="#CBD3DD"/>
-<text x="2788.0" y="1818.0" font-family="Fira Sans" font-size="16" font-weight="600" fill="#1E2733" text-anchor="start">Enum types</text>
-<text x="2788.0" y="1844.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">user_role</text>
-<text x="3000.0" y="1844.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Director, Admin, Trainer, EmploymentOfficer, Trainee</text>
-<text x="2788.0" y="1866.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">cohort_status</text>
-<text x="3000.0" y="1866.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Upcoming, InTraining, Closed</text>
-<text x="2788.0" y="1888.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">staff_position</text>
-<text x="3000.0" y="1888.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Lead, Instructor, Assistant</text>
-<text x="2788.0" y="1910.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">enrollment_status</text>
-<text x="3000.0" y="1910.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Enrolled, InTraining, Graduated, Dropped</text>
-<text x="2788.0" y="1932.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">attendance_mode</text>
-<text x="3000.0" y="1932.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Onsite, Remote</text>
-<text x="2788.0" y="1954.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">attendance_status</text>
-<text x="3000.0" y="1954.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Present, Late, Absent, Excused</text>
-<text x="2788.0" y="1976.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">request_status</text>
-<text x="3000.0" y="1976.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Pending, Approved, Rejected</text>
-<text x="2788.0" y="1998.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">assignment_type</text>
-<text x="3000.0" y="1998.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Assignment, Project</text>
-<text x="2788.0" y="2020.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">grade_status</text>
-<text x="3000.0" y="2020.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Draft, Confirmed</text>
-<text x="2788.0" y="2042.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">announcement_audience</text>
-<text x="3000.0" y="2042.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">All, Cohort, Track, Staff</text>
-<text x="2788.0" y="2064.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">hiring_status</text>
-<text x="3000.0" y="2064.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Open, Matching, Sent, Closed, Cancelled</text>
-<text x="2788.0" y="2086.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">match_source</text>
-<text x="3000.0" y="2086.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">AI, Lead</text>
-<text x="2788.0" y="2108.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">match_status</text>
-<text x="3000.0" y="2108.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Suggested, Removed, Sent, Accepted, NotAccepted</text>
-<text x="2788.0" y="2130.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">placement_outcome</text>
-<text x="3000.0" y="2130.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">InInternship, Kept, NotKept, Left</text>
-<line x1="2788" y1="2158" x2="3622" y2="2158" stroke="#CBD3DD"/>
-<text x="2788.0" y="2182.0" font-family="Fira Sans" font-size="14" font-weight="600" fill="#1E2733" text-anchor="start">Calculated with queries, never stored</text>
-<text x="2788.0" y="2206.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Attendance rate and onsite or remote days, late flag, company track record,</text>
-<text x="2788.0" y="2226.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">end of the paid period, working now list, not matched list, grade summary</text>
-<rect x="220" y="2300" width="3420" height="350" rx="10" fill="white" stroke="#CBD3DD"/>
-<text x="240.0" y="2334.0" font-family="Fira Sans" font-size="16" font-weight="600" fill="#1E2733" text-anchor="start">All 30 relations in words</text>
-<line x1="240.0" y1="2364" x2="258.0" y2="2364" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
-<text x="268.0" y="2369.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has many AbsenceRequests rows</text>
-<text x="555.9" y="2369.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TraineeID</text>
-<line x1="240.0" y1="2392" x2="258.0" y2="2392" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
-<text x="268.0" y="2397.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has many Announcements rows</text>
-<text x="548.0" y="2397.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by AuthorID</text>
-<line x1="240.0" y1="2420" x2="258.0" y2="2420" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
-<text x="268.0" y="2425.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has many AssignmentResults rows</text>
-<text x="564.0" y="2425.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TraineeID</text>
-<line x1="240.0" y1="2448" x2="258.0" y2="2448" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
-<text x="268.0" y="2453.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has many AttendanceRecords rows</text>
-<text x="566.5" y="2453.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TraineeID</text>
-<line x1="240.0" y1="2476" x2="258.0" y2="2476" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
-<text x="268.0" y="2481.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has many AuditLogs rows</text>
-<text x="510.5" y="2481.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by UserID</text>
-<line x1="240.0" y1="2504" x2="258.0" y2="2504" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
-<text x="268.0" y="2509.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has many CohortStaff rows</text>
-<text x="519.9" y="2509.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by UserID</text>
-<line x1="240.0" y1="2532" x2="258.0" y2="2532" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
-<text x="268.0" y="2537.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has many Enrollments rows</text>
-<text x="523.8" y="2537.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TraineeID</text>
-<line x1="240.0" y1="2560" x2="258.0" y2="2560" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
-<text x="268.0" y="2565.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has many Matches rows</text>
-<text x="501.6" y="2565.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TraineeID</text>
-<line x1="240.0" y1="2588" x2="258.0" y2="2588" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
-<text x="268.0" y="2593.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has many RefreshTokens rows</text>
-<text x="538.3" y="2593.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by UserID</text>
-<line x1="240.0" y1="2616" x2="258.0" y2="2616" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
-<text x="268.0" y="2621.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has many Sessions rows</text>
-<text x="504.1" y="2621.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TrainerID</text>
-<line x1="1366.6666666666667" y1="2364" x2="1384.6666666666667" y2="2364" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
-<text x="1394.7" y="2369.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has many TeamMembers rows</text>
-<text x="1664.8" y="2369.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TraineeID</text>
-<line x1="1366.6666666666667" y1="2392" x2="1384.6666666666667" y2="2392" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
-<text x="1394.7" y="2397.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has one TraineeProfiles row</text>
-<text x="1650.9" y="2397.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by UserID</text>
-<line x1="1366.6666666666667" y1="2420" x2="1384.6666666666667" y2="2420" stroke="#2B8A3E" stroke-width="4" stroke-linecap="round"/>
-<text x="1394.7" y="2425.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Cohorts row has many Announcements rows</text>
-<text x="1687.7" y="2425.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by CohortID</text>
-<line x1="1366.6666666666667" y1="2448" x2="1384.6666666666667" y2="2448" stroke="#2B8A3E" stroke-width="4" stroke-linecap="round"/>
-<text x="1394.7" y="2453.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Cohorts row has many Assignments rows</text>
-<text x="1666.7" y="2453.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by CohortID</text>
-<line x1="1366.6666666666667" y1="2476" x2="1384.6666666666667" y2="2476" stroke="#2B8A3E" stroke-width="4" stroke-linecap="round"/>
-<text x="1394.7" y="2481.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Cohorts row has many AttendanceDays rows</text>
-<text x="1686.9" y="2481.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by CohortID</text>
-<line x1="1366.6666666666667" y1="2504" x2="1384.6666666666667" y2="2504" stroke="#2B8A3E" stroke-width="4" stroke-linecap="round"/>
-<text x="1394.7" y="2509.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Cohorts row has many CohortStaff rows</text>
-<text x="1659.6" y="2509.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by CohortID</text>
-<line x1="1366.6666666666667" y1="2532" x2="1384.6666666666667" y2="2532" stroke="#2B8A3E" stroke-width="4" stroke-linecap="round"/>
-<text x="1394.7" y="2537.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Cohorts row has many Enrollments rows</text>
-<text x="1663.5" y="2537.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by CohortID</text>
-<line x1="1366.6666666666667" y1="2560" x2="1384.6666666666667" y2="2560" stroke="#2B8A3E" stroke-width="4" stroke-linecap="round"/>
-<text x="1394.7" y="2565.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Cohorts row has many Sessions rows</text>
-<text x="1643.7" y="2565.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by CohortID</text>
-<line x1="1366.6666666666667" y1="2588" x2="1384.6666666666667" y2="2588" stroke="#7048E8" stroke-width="4" stroke-linecap="round"/>
-<text x="1394.7" y="2593.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Tracks row has many Announcements rows</text>
-<text x="1678.9" y="2593.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TrackID</text>
-<line x1="1366.6666666666667" y1="2616" x2="1384.6666666666667" y2="2616" stroke="#7048E8" stroke-width="4" stroke-linecap="round"/>
-<text x="1394.7" y="2621.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Tracks row has many Assignments rows</text>
-<text x="1658.0" y="2621.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TrackID</text>
-<line x1="2493.3333333333335" y1="2364" x2="2511.3333333333335" y2="2364" stroke="#7048E8" stroke-width="4" stroke-linecap="round"/>
-<text x="2521.3" y="2369.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Tracks row has many CohortStaff rows</text>
-<text x="2777.5" y="2369.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TrackID</text>
-<line x1="2493.3333333333335" y1="2392" x2="2511.3333333333335" y2="2392" stroke="#7048E8" stroke-width="4" stroke-linecap="round"/>
-<text x="2521.3" y="2397.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Tracks row has many Sessions rows</text>
-<text x="2761.6" y="2397.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TrackID</text>
-<line x1="2493.3333333333335" y1="2420" x2="2511.3333333333335" y2="2420" stroke="#0C8599" stroke-width="4" stroke-linecap="round"/>
-<text x="2521.3" y="2425.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Assignments row has many AssignmentResults rows</text>
-<text x="2858.8" y="2425.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by AssignmentID</text>
-<line x1="2493.3333333333335" y1="2448" x2="2511.3333333333335" y2="2448" stroke="#0C8599" stroke-width="4" stroke-linecap="round"/>
-<text x="2521.3" y="2453.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Assignments row has many Teams rows</text>
-<text x="2785.0" y="2453.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by AssignmentID</text>
-<line x1="2493.3333333333335" y1="2476" x2="2511.3333333333335" y2="2476" stroke="#1971C2" stroke-width="4" stroke-linecap="round"/>
-<text x="2521.3" y="2481.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One AttendanceDays row has many AttendanceRecords rows</text>
-<text x="2881.6" y="2481.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by AttendanceDayID</text>
-<line x1="2493.3333333333335" y1="2504" x2="2511.3333333333335" y2="2504" stroke="#495057" stroke-width="4" stroke-linecap="round"/>
-<text x="2521.3" y="2509.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Companies row has many HiringRequests rows</text>
-<text x="2828.1" y="2509.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by CompanyID</text>
-<line x1="2493.3333333333335" y1="2532" x2="2511.3333333333335" y2="2532" stroke="#495057" stroke-width="4" stroke-linecap="round"/>
-<text x="2521.3" y="2537.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One HiringRequests row has many Matches rows</text>
-<text x="2811.9" y="2537.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by HiringRequestID</text>
-<line x1="2493.3333333333335" y1="2560" x2="2511.3333333333335" y2="2560" stroke="#495057" stroke-width="4" stroke-linecap="round"/>
-<text x="2521.3" y="2565.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Matches row has one Placements row</text>
-<text x="2774.3" y="2565.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by MatchID</text>
-<line x1="2493.3333333333335" y1="2588" x2="2511.3333333333335" y2="2588" stroke="#495057" stroke-width="4" stroke-linecap="round"/>
-<text x="2521.3" y="2593.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One GuestSpeakers row has many Sessions rows</text>
-<text x="2811.8" y="2593.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by GuestSpeakerID</text>
-<line x1="2493.3333333333335" y1="2616" x2="2511.3333333333335" y2="2616" stroke="#495057" stroke-width="4" stroke-linecap="round"/>
-<text x="2521.3" y="2621.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Teams row has many TeamMembers rows</text>
-<text x="2796.1" y="2621.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TeamID</text>
-<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTozNzhkYWYxNi1jOTFiLTRhYzgtYTdjZi05MDA5YjllOGFjZTcAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaEJltLHR5roouBEnFm2JzvYAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpiYzQzNTUxMy1hM2NlLTQyMDUtOWQ3OS0wOGEzN2FiNGM4NjlscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoIxdVJ66avsoAtUXu0cbPSQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggbv2Qiamt3ROR6hcmrWwlZnYKN0E8eGt273iICKbeXQGkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaPNsyE+QRxyBg+r45hoIX9gAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRKAAAAAAAAAAAAAGRoYXNoWCDY/2wWvUoQ6gVOAkJmMNDHvQFQHKI4WAareNnR4x1PnGRuYW1lbmp1bWJmIG1hbmlmZXN0amV4Y2x1c2lvbnOBomVzdGFydBoAAi5LZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjM3OGRhZjE2LWM5MWItNGFjOC1hN2NmLTkwMDliOWU4YWNlNy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjAyMmE3M2MzLTVlZDktNDIxZi1hMDQ3LTI0MmYwMTg4NzRmNXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBu/ZCJqa3dE5HqFyatbCVmdgo3QTx4a3bveIgIpt5dAaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggQOjIdlx3yKTaZJLXlC1ovoQgwknvCQLzdRbmreQmhUSiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggIPuKucGI1kAK61bh18H0aajmtiIb7X3LP40FC/3mwvN0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQBNbHOzd9M4dacmTnCHNM11HszkGp+bqWcRVoQEwIG2NUaG+tfUcH1k6KGGzEKcqsbbjJAgTMnevqMAslefhiik=</c2pa:manifest></metadata></svg>
+<line x1="1099.0" y1="1879.0" x2="1099.0" y2="1895.0" stroke="#495057" stroke-width="2.2"/>
+<line x1="1106.0" y1="1879.0" x2="1106.0" y2="1895.0" stroke="#495057" stroke-width="2.2"/>
+<text x="1120.0" y="1876.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#495057" text-anchor="middle">1</text>
+<line x1="1231.0" y1="1345.0" x2="1231.0" y2="1361.0" stroke="#495057" stroke-width="2.2"/>
+<line x1="1224.0" y1="1345.0" x2="1224.0" y2="1361.0" stroke="#495057" stroke-width="2.2"/>
+<text x="1210.0" y="1342.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#495057" text-anchor="middle">1</text>
+<path d="M2636.0,945.0 L2620.0,937.0 M2636.0,945.0 L2620.0,945.0 M2636.0,945.0 L2620.0,953.0" stroke="#7048E8" stroke-width="2.2" fill="none"/>
+<line x1="2642.0" y1="937.0" x2="2642.0" y2="953.0" stroke="#7048E8" stroke-width="2.2"/>
+<text x="2654.0" y="934.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#7048E8" text-anchor="middle">N</text>
+<line x1="3271.0" y1="885.0" x2="3271.0" y2="901.0" stroke="#7048E8" stroke-width="2.2"/>
+<line x1="3264.0" y1="885.0" x2="3264.0" y2="901.0" stroke="#7048E8" stroke-width="2.2"/>
+<text x="3250.0" y="882.0" font-family="Fira Sans" font-size="15" font-weight="700" fill="#7048E8" text-anchor="middle">1</text>
+<rect x="2770" y="1792" width="870" height="452" rx="10" fill="white" stroke="#CBD3DD"/>
+<text x="2788.0" y="1822.0" font-family="Fira Sans" font-size="16" font-weight="600" fill="#1E2733" text-anchor="start">Enum types</text>
+<text x="2788.0" y="1848.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">user_role</text>
+<text x="3000.0" y="1848.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Director, Admin, Trainer, EmploymentOfficer, Trainee</text>
+<text x="2788.0" y="1870.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">cohort_status</text>
+<text x="3000.0" y="1870.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Upcoming, InTraining, Closed</text>
+<text x="2788.0" y="1892.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">staff_position</text>
+<text x="3000.0" y="1892.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Lead, Instructor, Assistant</text>
+<text x="2788.0" y="1914.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">enrollment_status</text>
+<text x="3000.0" y="1914.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Enrolled, InTraining, Graduated, Dropped</text>
+<text x="2788.0" y="1936.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">attendance_mode</text>
+<text x="3000.0" y="1936.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Onsite, Remote</text>
+<text x="2788.0" y="1958.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">attendance_status</text>
+<text x="3000.0" y="1958.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Present, Late, Absent, Excused</text>
+<text x="2788.0" y="1980.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">request_status</text>
+<text x="3000.0" y="1980.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Pending, Approved, Rejected</text>
+<text x="2788.0" y="2002.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">assignment_type</text>
+<text x="3000.0" y="2002.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Assignment, Project</text>
+<text x="2788.0" y="2024.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">grade_status</text>
+<text x="3000.0" y="2024.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Draft, Confirmed</text>
+<text x="2788.0" y="2046.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">announcement_audience</text>
+<text x="3000.0" y="2046.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">All, Cohort, Track, Staff</text>
+<text x="2788.0" y="2068.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">hiring_status</text>
+<text x="3000.0" y="2068.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Open, Matching, Sent, Closed, Cancelled</text>
+<text x="2788.0" y="2090.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">match_source</text>
+<text x="3000.0" y="2090.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">AI, Lead</text>
+<text x="2788.0" y="2112.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">match_status</text>
+<text x="3000.0" y="2112.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Suggested, Removed, Sent, Accepted, NotAccepted</text>
+<text x="2788.0" y="2134.0" font-family="DejaVu Sans Mono" font-size="11.5" font-weight="400" fill="#1E2733" text-anchor="start">placement_outcome</text>
+<text x="3000.0" y="2134.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">InInternship, Kept, NotKept, Left</text>
+<line x1="2788" y1="2162" x2="3622" y2="2162" stroke="#CBD3DD"/>
+<text x="2788.0" y="2186.0" font-family="Fira Sans" font-size="14" font-weight="600" fill="#1E2733" text-anchor="start">Calculated with queries, never stored</text>
+<text x="2788.0" y="2210.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">Attendance rate and onsite or remote days, late flag, monthly stipend, company track record,</text>
+<text x="2788.0" y="2230.0" font-family="Fira Sans" font-size="12.5" font-weight="400" fill="#5C6878" text-anchor="start">end of the paid period, working now list, not matched list, grade summary</text>
+<rect x="220" y="2304" width="3420" height="350" rx="10" fill="white" stroke="#CBD3DD"/>
+<text x="240.0" y="2338.0" font-family="Fira Sans" font-size="16" font-weight="600" fill="#1E2733" text-anchor="start">All 31 relations in words</text>
+<line x1="240.0" y1="2368" x2="258.0" y2="2368" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
+<text x="268.0" y="2373.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has many AbsenceRequests rows</text>
+<text x="555.9" y="2373.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TraineeID</text>
+<line x1="240.0" y1="2396" x2="258.0" y2="2396" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
+<text x="268.0" y="2401.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has many Announcements rows</text>
+<text x="548.0" y="2401.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by AuthorID</text>
+<line x1="240.0" y1="2424" x2="258.0" y2="2424" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
+<text x="268.0" y="2429.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has many AssignmentResults rows</text>
+<text x="564.0" y="2429.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TraineeID</text>
+<line x1="240.0" y1="2452" x2="258.0" y2="2452" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
+<text x="268.0" y="2457.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has many AttendanceRecords rows</text>
+<text x="566.5" y="2457.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TraineeID</text>
+<line x1="240.0" y1="2480" x2="258.0" y2="2480" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
+<text x="268.0" y="2485.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has many AuditLogs rows</text>
+<text x="510.5" y="2485.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by UserID</text>
+<line x1="240.0" y1="2508" x2="258.0" y2="2508" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
+<text x="268.0" y="2513.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has many CohortStaff rows</text>
+<text x="519.9" y="2513.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by UserID</text>
+<line x1="240.0" y1="2536" x2="258.0" y2="2536" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
+<text x="268.0" y="2541.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has many Enrollments rows</text>
+<text x="523.8" y="2541.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TraineeID</text>
+<line x1="240.0" y1="2564" x2="258.0" y2="2564" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
+<text x="268.0" y="2569.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has many Matches rows</text>
+<text x="501.6" y="2569.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TraineeID</text>
+<line x1="240.0" y1="2592" x2="258.0" y2="2592" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
+<text x="268.0" y="2597.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has many RefreshTokens rows</text>
+<text x="538.3" y="2597.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by UserID</text>
+<line x1="240.0" y1="2620" x2="258.0" y2="2620" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
+<text x="268.0" y="2625.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has many Sessions rows</text>
+<text x="504.1" y="2625.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TrainerID</text>
+<line x1="1085.0" y1="2368" x2="1103.0" y2="2368" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
+<text x="1113.0" y="2373.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has many TeamMembers rows</text>
+<text x="1383.1" y="2373.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TraineeID</text>
+<line x1="1085.0" y1="2396" x2="1103.0" y2="2396" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/>
+<text x="1113.0" y="2401.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Users row has one TraineeProfiles row</text>
+<text x="1369.3" y="2401.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by UserID</text>
+<line x1="1085.0" y1="2424" x2="1103.0" y2="2424" stroke="#2B8A3E" stroke-width="4" stroke-linecap="round"/>
+<text x="1113.0" y="2429.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Cohorts row has many Announcements rows</text>
+<text x="1406.0" y="2429.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by CohortID</text>
+<line x1="1085.0" y1="2452" x2="1103.0" y2="2452" stroke="#2B8A3E" stroke-width="4" stroke-linecap="round"/>
+<text x="1113.0" y="2457.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Cohorts row has many Assignments rows</text>
+<text x="1385.1" y="2457.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by CohortID</text>
+<line x1="1085.0" y1="2480" x2="1103.0" y2="2480" stroke="#2B8A3E" stroke-width="4" stroke-linecap="round"/>
+<text x="1113.0" y="2485.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Cohorts row has many AttendanceDays rows</text>
+<text x="1405.3" y="2485.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by CohortID</text>
+<line x1="1085.0" y1="2508" x2="1103.0" y2="2508" stroke="#2B8A3E" stroke-width="4" stroke-linecap="round"/>
+<text x="1113.0" y="2513.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Cohorts row has many CohortStaff rows</text>
+<text x="1377.9" y="2513.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by CohortID</text>
+<line x1="1085.0" y1="2536" x2="1103.0" y2="2536" stroke="#2B8A3E" stroke-width="4" stroke-linecap="round"/>
+<text x="1113.0" y="2541.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Cohorts row has many Enrollments rows</text>
+<text x="1381.8" y="2541.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by CohortID</text>
+<line x1="1085.0" y1="2564" x2="1103.0" y2="2564" stroke="#2B8A3E" stroke-width="4" stroke-linecap="round"/>
+<text x="1113.0" y="2569.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Cohorts row has many Sessions rows</text>
+<text x="1362.1" y="2569.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by CohortID</text>
+<line x1="1085.0" y1="2592" x2="1103.0" y2="2592" stroke="#7048E8" stroke-width="4" stroke-linecap="round"/>
+<text x="1113.0" y="2597.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Tracks row has many Announcements rows</text>
+<text x="1397.3" y="2597.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TrackID</text>
+<line x1="1085.0" y1="2620" x2="1103.0" y2="2620" stroke="#7048E8" stroke-width="4" stroke-linecap="round"/>
+<text x="1113.0" y="2625.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Tracks row has many Assignments rows</text>
+<text x="1376.3" y="2625.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TrackID</text>
+<line x1="1930.0" y1="2368" x2="1948.0" y2="2368" stroke="#7048E8" stroke-width="4" stroke-linecap="round"/>
+<text x="1958.0" y="2373.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Tracks row has many CohortStaff rows</text>
+<text x="2214.2" y="2373.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TrackID</text>
+<line x1="1930.0" y1="2396" x2="1948.0" y2="2396" stroke="#7048E8" stroke-width="4" stroke-linecap="round"/>
+<text x="1958.0" y="2401.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Tracks row has many Cohorts rows</text>
+<text x="2192.8" y="2401.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TrackID</text>
+<line x1="1930.0" y1="2424" x2="1948.0" y2="2424" stroke="#7048E8" stroke-width="4" stroke-linecap="round"/>
+<text x="1958.0" y="2429.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Tracks row has many Sessions rows</text>
+<text x="2198.3" y="2429.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TrackID</text>
+<line x1="1930.0" y1="2452" x2="1948.0" y2="2452" stroke="#0C8599" stroke-width="4" stroke-linecap="round"/>
+<text x="1958.0" y="2457.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Assignments row has many AssignmentResults rows</text>
+<text x="2295.5" y="2457.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by AssignmentID</text>
+<line x1="1930.0" y1="2480" x2="1948.0" y2="2480" stroke="#0C8599" stroke-width="4" stroke-linecap="round"/>
+<text x="1958.0" y="2485.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Assignments row has many Teams rows</text>
+<text x="2221.7" y="2485.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by AssignmentID</text>
+<line x1="1930.0" y1="2508" x2="1948.0" y2="2508" stroke="#1971C2" stroke-width="4" stroke-linecap="round"/>
+<text x="1958.0" y="2513.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One AttendanceDays row has many AttendanceRecords rows</text>
+<text x="2318.3" y="2513.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by AttendanceDayID</text>
+<line x1="1930.0" y1="2536" x2="1948.0" y2="2536" stroke="#495057" stroke-width="4" stroke-linecap="round"/>
+<text x="1958.0" y="2541.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Companies row has many HiringRequests rows</text>
+<text x="2264.8" y="2541.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by CompanyID</text>
+<line x1="1930.0" y1="2564" x2="1948.0" y2="2564" stroke="#495057" stroke-width="4" stroke-linecap="round"/>
+<text x="1958.0" y="2569.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One HiringRequests row has many Matches rows</text>
+<text x="2248.6" y="2569.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by HiringRequestID</text>
+<line x1="1930.0" y1="2592" x2="1948.0" y2="2592" stroke="#495057" stroke-width="4" stroke-linecap="round"/>
+<text x="1958.0" y="2597.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Matches row has one Placements row</text>
+<text x="2211.0" y="2597.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by MatchID</text>
+<line x1="1930.0" y1="2620" x2="1948.0" y2="2620" stroke="#495057" stroke-width="4" stroke-linecap="round"/>
+<text x="1958.0" y="2625.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One GuestSpeakers row has many Sessions rows</text>
+<text x="2248.4" y="2625.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by GuestSpeakerID</text>
+<line x1="2775.0" y1="2368" x2="2793.0" y2="2368" stroke="#495057" stroke-width="4" stroke-linecap="round"/>
+<text x="2803.0" y="2373.0" font-family="Fira Sans" font-size="13" font-weight="500" fill="#1E2733" text-anchor="start">One Teams row has many TeamMembers rows</text>
+<text x="3077.8" y="2373.0" font-family="Fira Sans" font-size="12" font-weight="400" fill="#5C6878" text-anchor="start">by TeamID</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTowMmY3MWZmOC0yZmIyLTRjMGUtODM4Ni1kN2MzYzg5ZGExM2MAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaA7eFeiIHZ6B7BAh26QTBFsAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDozMDQyODlkZi1jZjBjLTRjODctYjE0Ni02ODdjNGY1MTRiYTFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNolQOobSTRnpQPFIywT0cTCQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggXsXlwWDNWXWFgmNNWlXgvkBvMB+wNyFPynFD54dm7hWkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaJXfCgkYnk5R0LsWeaATxh4AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRKAAAAAAAAAAAAAGRoYXNoWCB8YIt5fVMrTOFNB/FQLJFf4NLB7PPX7VurvoxMiy6NVWRuYW1lbmp1bWJmIG1hbmlmZXN0amV4Y2x1c2lvbnOBomVzdGFydBoAAkC5Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjAyZjcxZmY4LTJmYjItNGMwZS04Mzg2LWQ3YzNjODlkYTEzYy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjMyZTJjZWVlLTZkY2MtNGZlZC04MTIxLTY1NzAwZjdlNDI5MnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBexeXBYM1ZdYWCY01aVeC+QG8wH7A3IU/KcUPnh2buFaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg+KY9U7M2wCKOJuegUlTUTlq8UtR8hMHHPn4HJhOGOOGiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggnfvoiEjzEL3cjkP9+09Pqwv3uPqCMO/GKe1mYszebAN0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQJ5lMFRjwhMe0KYI1wns1vpy8uqR6jsHTOZX1+UpDwv+DvtSqjLhTrnO2wB1/e48GxMPeKDa1PKYmtCp5aXnP2s=</c2pa:manifest></metadata></svg>
