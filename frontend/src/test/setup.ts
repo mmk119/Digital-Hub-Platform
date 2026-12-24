@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll } from 'vitest'
 import { mockSignIn } from '../mocks/auth'
 import { resetMockCohorts } from '../mocks/cohorts'
 import { resetMockMatching } from '../mocks/matching'
+import { resetMockMyAttendance } from '../mocks/myAttendance'
 import { server } from '../mocks/server'
 import { resetMockSettings } from '../mocks/settings'
 import { resetMockStaff } from '../mocks/staff'
@@ -14,6 +15,7 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterEach(() => {
   cleanup()
   server.resetHandlers()
+  resetMockMyAttendance()
   mockSignIn(null)
   resetMockStaff()
   resetMockCohorts()
