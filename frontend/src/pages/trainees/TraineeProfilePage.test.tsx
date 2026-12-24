@@ -17,6 +17,8 @@ const fadi = (changes: Partial<TraineeProfile> = {}): TraineeProfile => ({
   email: 'fadi.issa@digitalhub.test',
   phone: null,
   githubUrl: 'javascript:alert(1)',
+  linkedinUrl: null,
+  portfolioUrl: null,
   bio: null,
   skills: null,
   cvFileName: null,
@@ -165,5 +167,25 @@ describe('trainee profile summary', () => {
     expect(await screen.findByRole('region', { name: 'Summary' })).toBeInTheDocument()
     expect(screen.queryByText(/^Below/)).not.toBeInTheDocument()
     expect(screen.queryByText(/under the 75% minimum/)).not.toBeInTheDocument()
+  })
+})
+
+describe('trainee profile links', () => {
+  it('opens each saved link in a new tab and leaves a missing one out', async () => {
+    server.use(
+      http.get('*/api/trainees/:id', () =>
+        HttpResponse.json({
+          data: fadi({ githubUrl: null, portfolioUrl: 'https://fadi.example.com' }),
+        }),
+      ),
+    )
+    renderApp('/trainees/30', DIRECTOR)
+    const summary = await screen.findByRole('region', { name: 'Summary' })
+    const link = within(summary).getByRole('link', { name: 'Portfolio' })
+    expect(link).toHaveAttribute('href', 'https://fadi.example.com')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noreferrer')
+    expect(within(summary).queryByRole('link', { name: 'GitHub' })).not.toBeInTheDocument()
+    expect(within(summary).queryByRole('link', { name: 'LinkedIn' })).not.toBeInTheDocument()
   })
 })

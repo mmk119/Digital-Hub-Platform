@@ -169,6 +169,14 @@ INSERT INTO TraineeProfiles (UserID, Phone, GitHubUrl, Bio, Skills, CvFilePath, 
   'HTML, CSS, JavaScript, React, Node.js, Express, PostgreSQL, Python',
   NULL, 'Dima Kabbani. Junior full stack developer. Skills: HTML, CSS, JavaScript, React, Node.js, Express, PostgreSQL, Python. Projects at The Digital Hub: a task manager with React and Express, a portfolio website. English: good.');
 
+-- LinkedIn and portfolio links for a few trainees (made-up demo addresses)
+UPDATE TraineeProfiles SET LinkedinUrl = 'https://www.linkedin.com/in/demo-lina-haddad',
+  PortfolioUrl = 'https://lina-haddad.example.com' WHERE UserID = 13;
+UPDATE TraineeProfiles SET LinkedinUrl = 'https://linkedin.com/in/demo-omar-saleh',
+  PortfolioUrl = 'https://omar-saleh.example.com' WHERE UserID = 14;
+UPDATE TraineeProfiles SET LinkedinUrl = 'https://www.linkedin.com/in/demo-rania-khalil',
+  PortfolioUrl = 'https://rania-khalil.example.com' WHERE UserID = 15;
+
 
 -- enrollments
 -- cohort 1 to 3 graduated, cohort 4 is in training now

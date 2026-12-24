@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import type { Enrollment, TraineeListItem, TraineeProfile } from '../pages/trainees/types'
 import { signedInUser } from './auth'
+import { mockProfileLinks } from './myProfile'
 
 const seedProfiles: TraineeProfile[] = [
   {
@@ -9,6 +10,8 @@ const seedProfiles: TraineeProfile[] = [
     email: 'mohammad.kassem@digitalhub.test',
     phone: '+1 202 555 0147',
     githubUrl: 'https://github.com/mmk119',
+    linkedinUrl: 'https://www.linkedin.com/in/demo-mohammad',
+    portfolioUrl: 'https://mohammad.example.com',
     bio: 'I build web applications with React and Node.js. I enjoy working on APIs and database design.',
     skills: 'Node.js, Express, TypeScript, React, PostgreSQL',
     cvFileName: 'Mohammad-Kassem-CV.pdf',
@@ -50,6 +53,8 @@ const seedProfiles: TraineeProfile[] = [
     email: 'jeneen.aboulaila@digitalhub.test',
     phone: null,
     githubUrl: null,
+    linkedinUrl: null,
+    portfolioUrl: null,
     bio: null,
     skills: null,
     cvFileName: null,
@@ -159,7 +164,10 @@ export const traineeHandlers = [
   http.get('*/api/trainees/:id', ({ params }) => {
     const data = profiles.find((profile) => String(profile.userId) === params.id)
     if (!data) return HttpResponse.json({ error: 'Trainee not found.' }, { status: 404 })
-    return HttpResponse.json({ data })
+    const mine = mockProfileLinks()
+    return HttpResponse.json({
+      data: data.userId === mine.userId ? { ...data, ...mine.links } : data,
+    })
   }),
 
   // Like the real route: only the active enrollment changes, and leaving sets the left date

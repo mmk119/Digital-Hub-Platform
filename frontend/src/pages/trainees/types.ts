@@ -44,6 +44,8 @@ export interface TraineeProfile {
   email: string
   phone: string | null
   githubUrl: string | null
+  linkedinUrl: string | null
+  portfolioUrl: string | null
   bio: string | null
   skills: string | null
   cvFileName: string | null

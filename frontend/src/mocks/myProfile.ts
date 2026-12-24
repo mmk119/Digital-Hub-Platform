@@ -1,16 +1,31 @@
 import { http, HttpResponse } from 'msw'
 import type { MyProfile, ProfileFields } from '../pages/trainees/myProfileTypes'
 
-let profile: MyProfile = {
+const seedProfile: MyProfile = {
   userId: 12,
   fullName: 'Jeneen Abou Laila',
   email: 'jeneen.aboulaila@digitalhub.test',
   phone: null,
   githubUrl: 'https://github.com/jeneen-aboulaila',
+  linkedinUrl: null,
+  portfolioUrl: null,
   bio: 'I build web applications with TypeScript.',
   skills: 'React, Node.js, Express, PostgreSQL, Git, Figma',
   cvFileName: 'Jeneen-Abou-Laila-CV.pdf',
   warning: null,
+}
+
+let profile = { ...seedProfile }
+
+// The saved links, so the staff profile mock shows what the trainee saved
+export function mockProfileLinks() {
+  const { userId, githubUrl, linkedinUrl, portfolioUrl } = profile
+  return { userId, links: { githubUrl, linkedinUrl, portfolioUrl } }
+}
+
+export function resetMockMyProfile(): void {
+  profile = { ...seedProfile }
+  currentPdf = null
 }
 
 // One small sample PDF for the mock preview.
@@ -29,8 +44,9 @@ export const myProfileHandlers = [
   }),
   http.get('*/api/me/profile', () => HttpResponse.json({ data: profile })),
   http.put('*/api/me/profile', async ({ request }) => {
-    const { phone, githubUrl, bio, skills } = (await request.json()) as ProfileFields
-    profile = { ...profile, phone, githubUrl, bio, skills }
+    const { phone, githubUrl, linkedinUrl, portfolioUrl, bio, skills } =
+      (await request.json()) as ProfileFields
+    profile = { ...profile, phone, githubUrl, linkedinUrl, portfolioUrl, bio, skills }
     return HttpResponse.json({ data: profile })
   }),
   http.post('*/api/me/cv', async ({ request }) => {

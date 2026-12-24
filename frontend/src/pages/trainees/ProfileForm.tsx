@@ -1,57 +1,104 @@
-import { useState, type FormEvent } from 'react'
-import { api, errorMessage } from '../../api/client'
+// My profile: react-hook-form keeps the values and knows what changed, so "Save changes" only
+// works when something really changed. Zod checks the rules (profileRules.ts).
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useState } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
+import { api, errorMessage, fieldErrorsOf } from '../../api/client'
 import { Button } from '../../components'
+import { profileSchema, type CheckedProfile, type ProfileValues } from '../profile/profileRules'
 import type { MyProfile, ProfileFields } from './myProfileTypes'
 
 const field =
   'mt-2 block w-full rounded-control border border-line-strong bg-paper p-3 font-normal focus-visible:outline-2 focus-visible:outline-brand'
 
-function fields(profile: ProfileFields) {
-  const { phone, githubUrl, skills, bio } = profile
-  return { phone, githubUrl, skills, bio }
+function valuesOf(profile: ProfileFields): ProfileValues {
+  return {
+    skills: profile.skills ?? '',
+    githubUrl: profile.githubUrl ?? '',
+    linkedinUrl: profile.linkedinUrl ?? '',
+    portfolioUrl: profile.portfolioUrl ?? '',
+    phone: profile.phone ?? '',
+    bio: profile.bio ?? '',
+  }
+}
+
+const links = [
+  { name: 'githubUrl', label: 'GitHub link', placeholder: 'https://github.com/username' },
+  { name: 'linkedinUrl', label: 'LinkedIn link', placeholder: 'https://www.linkedin.com/in/name' },
+  { name: 'portfolioUrl', label: 'Portfolio link', placeholder: 'https://your-site.com' },
+] as const
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) return null
+  return (
+    <p id={id} role="alert" className="mt-1 font-normal text-danger">
+      {message}
+    </p>
+  )
 }
 
 export function ProfileForm({ profile }: { profile: MyProfile }) {
-  const [values, setValues] = useState(() => fields(profile))
   const [editing, setEditing] = useState(false)
-  const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
+  const {
+    control,
+    register,
+    handleSubmit,
+    reset,
+    setError: setFieldError,
+    formState: { errors, isDirty, isValid, isSubmitting },
+  } = useForm<ProfileValues, unknown, CheckedProfile>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: valuesOf(profile),
+    mode: 'onChange',
+  })
+  const skills = useWatch({ control, name: 'skills' })
 
-  function edit(key: keyof ProfileFields, value: string) {
-    setValues({ ...values, [key]: value })
-    setSaved(false)
-    setError('')
+  function bind(name: keyof ProfileValues) {
+    const message = errors[name]?.message
+    return {
+      ...register(name, {
+        onChange: () => {
+          setSaved(false)
+          setError('')
+        },
+      }),
+      'aria-invalid': message ? true : undefined,
+      'aria-describedby': message ? `${name}-error` : undefined,
+    }
   }
 
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (saving) return
-    setSaving(true)
+  async function save(values: CheckedProfile) {
     setSaved(false)
     setError('')
     try {
       const response = await api.put<{ data: MyProfile }>('/me/profile', values)
-      setValues(fields(response.data))
+      // The saved profile is the new starting point
+      reset(valuesOf(response.data))
       setEditing(false)
       setSaved(true)
     } catch (cause) {
-      setError(errorMessage(cause))
-    } finally {
-      setSaving(false)
+      const serverErrors = fieldErrorsOf(cause)
+      const names = (Object.keys(values) as (keyof ProfileValues)[]).filter(
+        (name) => serverErrors[name],
+      )
+      names.forEach((name) => setFieldError(name, { message: serverErrors[name] }))
+      if (names.includes('skills')) setEditing(true)
+      if (!names.length) setError(errorMessage(cause))
     }
   }
 
   return (
-    <form onSubmit={save}>
-      <fieldset disabled={saving} className="min-w-0 space-y-5 text-sm font-semibold">
+    <form onSubmit={handleSubmit(save)} noValidate>
+      <fieldset disabled={isSubmitting} className="min-w-0 space-y-5 text-sm font-semibold">
         <div>
           <p>Skills</p>
           <ul className="my-2 flex flex-wrap gap-2" aria-label="Current skills">
             {[
               ...new Set(
-                values.skills
-                  ?.split(',')
+                skills
+                  .split(',')
                   .map((skill) => skill.trim())
                   .filter(Boolean),
               ),
@@ -78,62 +125,65 @@ export function ProfileForm({ profile }: { profile: MyProfile }) {
               aria-label="Skills"
               className={field}
               maxLength={500}
-              value={values.skills ?? ''}
+              {...bind('skills')}
               aria-describedby="skills-help"
-              onChange={(event) => edit('skills', event.target.value)}
             />
+            <FieldError id="skills-error" message={errors.skills?.message} />
             <p id="skills-help" className="mt-1 font-normal text-muted">
               Separate skills with commas.
             </p>
           </div>
         </div>
-        <label className="block">
-          GitHub link
-          <input
-            type="url"
-            className={field}
-            value={values.githubUrl ?? ''}
-            maxLength={255}
-            placeholder="https://github.com/username"
-            pattern="https://github[.]com/[A-Za-z0-9_\-]+/?"
-            title="Enter your GitHub profile URL"
-            onChange={(event) => edit('githubUrl', event.target.value)}
-          />
-        </label>
-        <label className="block">
-          Phone
-          <input
-            type="tel"
-            autoComplete="tel"
-            className={field}
-            value={values.phone ?? ''}
-            minLength={6}
-            maxLength={30}
-            pattern="[+]?[0-9 ]+"
-            title="Use digits, spaces and an optional leading +"
-            onChange={(event) => edit('phone', event.target.value)}
-          />
-        </label>
-        <label className="block">
-          Bio
-          <textarea
-            rows={5}
-            className={field}
-            maxLength={1000}
-            value={values.bio ?? ''}
-            onChange={(event) => edit('bio', event.target.value)}
-          />
-        </label>
+        {links.map(({ name, label, placeholder }) => (
+          <div key={name}>
+            <label className="block">
+              {label}
+              <input
+                type="url"
+                className={field}
+                maxLength={255}
+                placeholder={placeholder}
+                {...bind(name)}
+              />
+            </label>
+            <FieldError id={`${name}-error`} message={errors[name]?.message} />
+          </div>
+        ))}
+        <div>
+          <label className="block">
+            Phone
+            <input
+              type="tel"
+              autoComplete="tel"
+              className={field}
+              maxLength={30}
+              {...bind('phone')}
+            />
+          </label>
+          <FieldError id="phone-error" message={errors.phone?.message} />
+        </div>
+        <div>
+          <label className="block">
+            Bio
+            <textarea rows={5} className={field} maxLength={1000} {...bind('bio')} />
+          </label>
+          <FieldError id="bio-error" message={errors.bio?.message} />
+        </div>
         {error && (
           <p role="alert" className="text-danger">
             {error}
           </p>
         )}
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" loading={saving}>
-            Save profile
+          <Button
+            type="submit"
+            loading={isSubmitting}
+            disabled={!isDirty || !isValid}
+            className="disabled:hover:bg-brand"
+          >
+            Save changes
           </Button>
-          {saved && (
+          {saved && !isDirty && (
             <p role="status" className="text-ok">
               Profile saved.
             </p>

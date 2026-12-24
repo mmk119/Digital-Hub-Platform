@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { expect, it, vi } from 'vitest'
@@ -19,6 +19,8 @@ const profile = {
   email: 'demo@example.test',
   phone: null,
   githubUrl: null,
+  linkedinUrl: null,
+  portfolioUrl: null,
   bio: null,
   skills: 'React',
   cvFileName: 'previous.pdf',
@@ -46,9 +48,16 @@ it('only sends editable fields when saving the profile', async () => {
   )
   showProfile()
   await browser.type(await screen.findByLabelText('Bio'), 'Hello')
-  await browser.click(screen.getByRole('button', { name: 'Save profile' }))
+  await browser.click(screen.getByRole('button', { name: 'Save changes' }))
   expect(await screen.findByText('Profile saved.')).toBeInTheDocument()
-  expect(submitted).toEqual({ phone: null, bio: 'Hello', skills: 'React', githubUrl: null })
+  expect(submitted).toEqual({
+    phone: null,
+    bio: 'Hello',
+    skills: 'React',
+    githubUrl: null,
+    linkedinUrl: null,
+    portfolioUrl: null,
+  })
 })
 
 it('shows the saved CV and scan warning without clearing unsaved edits', async () => {
@@ -101,4 +110,68 @@ it('keeps the profile card full width up to its desktop limit', async () => {
   showProfile()
   const heading = await screen.findByRole('heading', { name: user.fullName })
   expect(heading.closest('section')).toHaveClass('w-full', 'max-w-2xl')
+})
+
+const saveButton = () => screen.getByRole('button', { name: 'Save changes' })
+
+it('turns Save changes on for a real change only', async () => {
+  const browser = userEvent.setup()
+  showProfile()
+  const linkedin = await screen.findByLabelText('LinkedIn link')
+  expect(saveButton()).toBeDisabled()
+  await browser.type(linkedin, 'https://www.linkedin.com/in/demo')
+  await waitFor(() => expect(saveButton()).toBeEnabled())
+  await browser.clear(linkedin)
+  await waitFor(() => expect(saveButton()).toBeDisabled())
+})
+
+it('shows each link rule under its field', async () => {
+  const browser = userEvent.setup()
+  showProfile()
+  await browser.type(await screen.findByLabelText('LinkedIn link'), 'https://example.com')
+  expect(await screen.findByText('Enter a LinkedIn profile URL.')).toBeInTheDocument()
+  await browser.type(screen.getByLabelText('Portfolio link'), 'http://example.com')
+  expect(await screen.findByText('Enter a link that starts with https://.')).toBeInTheDocument()
+  expect(saveButton()).toBeDisabled()
+})
+
+it('puts a 400 from the API under its field', async () => {
+  const browser = userEvent.setup()
+  server.use(
+    http.put('*/api/me/profile', () =>
+      HttpResponse.json(
+        {
+          error: 'Validation failed.',
+          details: [{ field: 'portfolioUrl', message: 'Rejected by the API.' }],
+        },
+        { status: 400 },
+      ),
+    ),
+  )
+  showProfile()
+  const portfolio = await screen.findByLabelText('Portfolio link')
+  await browser.type(portfolio, 'https://example.com')
+  await browser.click(saveButton())
+  expect(await screen.findByText('Rejected by the API.')).toBeInTheDocument()
+  expect(portfolio).toHaveAccessibleDescription('Rejected by the API.')
+})
+
+it('keeps saved links after a reload, with the button off again', async () => {
+  const browser = userEvent.setup()
+  const view = () =>
+    render(
+      <AuthContext.Provider value={{ user, signIn: vi.fn(), signOut: vi.fn() }}>
+        <MyProfilePage />
+      </AuthContext.Provider>,
+    )
+  const first = view()
+  await browser.type(await screen.findByLabelText('LinkedIn link'), 'https://linkedin.com/in/demo')
+  await browser.type(screen.getByLabelText('Portfolio link'), 'https://demo.example.com')
+  await browser.click(saveButton())
+  expect(await screen.findByText('Profile saved.')).toBeInTheDocument()
+  expect(saveButton()).toBeDisabled()
+  first.unmount()
+  view()
+  expect(await screen.findByLabelText('LinkedIn link')).toHaveValue('https://linkedin.com/in/demo')
+  expect(screen.getByLabelText('Portfolio link')).toHaveValue('https://demo.example.com')
 })

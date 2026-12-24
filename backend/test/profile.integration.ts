@@ -136,3 +136,35 @@ test('Extract text, stream privately and replace with a scan', async () => {
   await assert.rejects(access(resolveStoredFile(first.path)), { code: 'ENOENT' })
   await access(resolveStoredFile(second.path))
 })
+
+test('LinkedIn and portfolio links are saved, shown to staff and cleared', async () => {
+  const fields = {
+    phone: '+961 1234567',
+    githubUrl: 'https://github.com/demo',
+    bio: 'Hi',
+    skills: 'React',
+  }
+  const links = {
+    linkedinUrl: 'https://www.linkedin.com/in/demo',
+    portfolioUrl: 'https://demo.example.com',
+  }
+  const put = (body: object) =>
+    request('/me/profile', id, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+  const read = async (url: string, user = id) =>
+    JSON.parse(await (await request(url, user)).text()).data
+
+  assert.equal((await put({ ...fields, ...links })).status, 200)
+  for (const data of [await read('/me/profile'), await read(`/trainees/${id}`, 1)]) {
+    for (const [key, value] of Object.entries({ ...fields, ...links })) {
+      assert.equal(data[key], value)
+    }
+  }
+  assert.equal((await put({ ...fields, linkedinUrl: '', portfolioUrl: '' })).status, 200)
+  const cleared = await read('/me/profile')
+  assert.equal(cleared.linkedinUrl, null)
+  assert.equal(cleared.portfolioUrl, null)
+})
