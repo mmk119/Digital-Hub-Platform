@@ -26,7 +26,7 @@ test('Monthly stipend: attendance rules, month boundaries and role access', asyn
     }
   })
 
-  async function createUser(role: 'Trainee' | 'Trainer') {
+  async function createUser(role: 'Trainee') {
     const result = await pool.query<{ id: number }>(
       `INSERT INTO Users (FullName, Email, PasswordHash, Role)
        VALUES ($1, $2, 'unused-test-hash', $3) RETURNING UserID AS id`,
@@ -38,8 +38,9 @@ test('Monthly stipend: attendance rules, month boundaries and role access', asyn
 
   const trainee = await createUser('Trainee')
   const other = await createUser('Trainee')
-  const trainer = await createUser('Trainer')
-  const outside = await createUser('Trainer')
+  // Reuse seed trainers so parallel staff tests still see only seed staff.
+  const trainer = 8
+  const outside = 5
   const cohort = await pool.query<{ id: number }>(
     `INSERT INTO Cohorts (CohortNumber, TrackID, StartDate, EndDate, Status)
      VALUES ($1, 1, '2025-11-01', '2026-02-28', 'Closed') RETURNING CohortID AS id`,
