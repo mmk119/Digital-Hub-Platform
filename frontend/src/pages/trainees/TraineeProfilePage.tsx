@@ -8,6 +8,7 @@ import { EnrollmentStatusPanel } from './EnrollmentStatusPanel'
 import { ProfileDetails } from './ProfileDetails'
 import { TraineeSummary } from './TraineeSummary'
 import type { TraineeProfile } from './types'
+import { StipendCard } from '../stipend/StipendCard'
 
 const dateFormat = new Intl.DateTimeFormat('en-US', {
   month: 'short',
@@ -174,6 +175,7 @@ export default function TraineeProfilePage() {
         </section>
       </header>
       <TraineeSummary trainee={trainee} />
+      <StipendCard key={`stipend-${trainee.userId}`} traineeId={trainee.userId} />
       <ProfileDetails key={trainee.userId} trainee={trainee} />
       {changing && active && (
         <EnrollmentStatusPanel
