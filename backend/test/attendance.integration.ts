@@ -6,10 +6,11 @@ import { app } from '../src/app'
 import { pool } from '../src/db/database'
 import { withTransaction } from '../src/db/transaction'
 import { replaceDay, insertRecords } from '../src/modules/attendance/attendanceRepository'
-import { listen } from './helpers'
+import { clearRecentHolidays, listen } from './helpers'
 
 test('Attendance commits the whole class and rolls back failed writes', async (t) => {
   const server = await listen(app)
+  await clearRecentHolidays(pool)
   const users: number[] = []
   let cohortId: number | undefined
   t.after(async () => {

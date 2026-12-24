@@ -45,7 +45,7 @@ const requestBody = {
 const errors = {
   400: {
     description:
-      'Invalid date, roster or arrival time, or a mark against the leave rule. A row error names its row, ex: field "records.2.status" with "Excused comes only from an approved absence request." or "This trainee has an approved absence for this day." One exception: when a request was approved after the trainee was marked Present or Late that day, sending that same mark back is allowed.',
+      'Invalid date, roster or arrival time, a holiday ("Christmas is a holiday, so attendance isn\'t taken."), or a mark against the leave rule. A row error names its row, ex: field "records.2.status" with "Excused comes only from an approved absence request." or "This trainee has an approved absence for this day." One exception: when a request was approved after the trainee was marked Present or Late that day, sending that same mark back is allowed.',
   },
   401: { description: 'Sign in first.' },
   403: { description: 'Only trainers take attendance.' },
@@ -240,6 +240,8 @@ export const attendancePaths = {
     get: {
       tags,
       summary: 'Read attendance or a draft with approved absences marked Excused',
+      description:
+        'holiday is { date, name } when the date is a holiday (SCRUM-99), so the page shows a banner instead of the sheet, otherwise null.',
       parameters: [id, { name: 'date', in: 'path', required: true, schema: date }],
       responses: { 200: success, ...errors },
     },
@@ -384,6 +386,70 @@ export const attendancePaths = {
         403: { description: 'Only directors, admins and trainers can review requests.' },
         404: { description: 'Request not found or outside the trainer’s cohorts.' },
         409: { description: 'This request has already been reviewed.' },
+      },
+    },
+  },
+
+  '/holidays': {
+    get: {
+      tags,
+      summary: 'List the holidays, by date (SCRUM-99)',
+      description: 'For everyone signed in. from and to (YYYY-MM-DD, both included) are optional.',
+      parameters: [
+        { name: 'from', in: 'query', required: false, schema: date },
+        { name: 'to', in: 'query', required: false, schema: date },
+      ],
+      responses: {
+        200: { description: 'Holidays as { date, name }, earliest first.' },
+        400: { description: 'A date is not YYYY-MM-DD, or to is before from.' },
+        401: errors[401],
+      },
+    },
+    post: {
+      tags,
+      summary: 'Add a holiday',
+      description: 'Directors and admins only. No attendance is taken on a holiday.',
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              additionalProperties: false,
+              required: ['date', 'name'],
+              properties: {
+                date,
+                name: { type: 'string', minLength: 1, maxLength: 100, example: 'Christmas' },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        201: { description: 'The holiday as { date, name }.' },
+        400: { description: 'No date, or a name that is empty or over 100 characters.' },
+        401: errors[401],
+        403: { description: 'Only directors and admins change the holidays.' },
+        409: {
+          description:
+            '"This day is already a holiday." or "Attendance was already taken on this day, so it can\'t be a holiday.", both on the date field.',
+        },
+      },
+    },
+  },
+
+  '/holidays/{date}': {
+    delete: {
+      tags,
+      summary: 'Remove a holiday',
+      description: 'Directors and admins only.',
+      parameters: [{ name: 'date', in: 'path', required: true, schema: date }],
+      responses: {
+        200: { description: 'The removed holiday as { date, name }.' },
+        400: { description: 'The date is not YYYY-MM-DD.' },
+        401: errors[401],
+        403: { description: 'Only directors and admins change the holidays.' },
+        404: { description: "This day isn't a holiday." },
       },
     },
   },

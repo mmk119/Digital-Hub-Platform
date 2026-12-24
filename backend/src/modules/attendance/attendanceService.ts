@@ -4,6 +4,8 @@ import { writeAudit } from '../../db/audit'
 import { withTransaction } from '../../db/transaction'
 import { HttpError } from '../../errors/HttpError'
 import * as repo from './attendanceRepository'
+import { findHoliday } from './holidayRepository'
+import { refuseHoliday } from './holidayService'
 import type { AuthUser } from '../../middleware/auth'
 import type { AttendanceInput, AbsenceInput, AbsenceFilters, Decision } from './attendanceSchema'
 async function checkAccess(client: PoolClient, userId: number, cohortId: number, date: string) {
@@ -17,13 +19,16 @@ async function checkAccess(client: PoolClient, userId: number, cohortId: number,
 export function getDay(userId: number, cohortId: number, date: string) {
   return withTransaction(async (client) => {
     await checkAccess(client, userId, cohortId, date)
+    // SCRUM-99: on a holiday the page shows a banner instead of the sheet
+    const holiday = await findHoliday(client, date)
     const day = await repo.findDay(client, cohortId, date)
-    if (day) return { ...day, records: await repo.readRecords(client, day.dayId) }
+    if (day) return { ...day, holiday, records: await repo.readRecords(client, day.dayId) }
     return {
       dayId: null,
       cohortId,
       date,
       mode: 'Onsite',
+      holiday,
       records: await repo.roster(client, cohortId, date),
     }
   })
@@ -104,12 +109,14 @@ export function saveDay(userId: number, target: Target, input: AttendanceInput) 
       const today = await checkAccess(client, userId, cohortId, input.date)
       if (day.date !== today || input.date !== day.date)
         throw new HttpError(400, "Only today's attendance can be corrected.")
+      await refuseHoliday(client, input.date)
       dayId = day.dayId
       previous = day
       saved = new Map((await repo.readRecords(client, dayId)).map((r) => [r.traineeId, r]))
     } else {
       cohortId = target.cohortId
       await checkAccess(client, userId, cohortId, input.date)
+      await refuseHoliday(client, input.date)
       dayId = (await repo.createDay(client, cohortId, userId, input)).dayId
     }
     const trainees = await repo.roster(client, cohortId, input.date)
@@ -132,6 +139,8 @@ export function saveDay(userId: number, target: Target, input: AttendanceInput) 
       cohortId,
       date: input.date,
       mode: input.mode,
+      // A saved day is never a holiday, so the shape stays the same as getDay's
+      holiday: null,
       records: await repo.readRecords(client, dayId),
     }
   })

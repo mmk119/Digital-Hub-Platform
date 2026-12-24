@@ -1,5 +1,5 @@
 -- Digital-Hub Platform
--- schedule and attendance: GuestSpeakers, the schedule table, AttendanceDays, AttendanceRecords, AbsenceRequests
+-- schedule and attendance: GuestSpeakers, the schedule table, AttendanceDays, AttendanceRecords, AbsenceRequests, Holidays
 
 
 -- guests for life skills workshops, they don't get an account
@@ -104,3 +104,15 @@ CREATE TABLE AbsenceRequests (
 );
 
 CREATE INDEX idx_absence_requests_trainee ON AbsenceRequests(TraineeID);
+
+
+-- public holidays (SCRUM-99): no class, so attendance is never taken and the day never counts in a rate
+-- CreatedBy is the director or admin who added it, null for the seeded list
+CREATE TABLE Holidays (
+    HolidayDate DATE PRIMARY KEY,
+    Name VARCHAR(100) NOT NULL,
+    CreatedBy INT NULL,
+
+    FOREIGN KEY (CreatedBy) REFERENCES Users(UserID)
+        ON DELETE RESTRICT
+);

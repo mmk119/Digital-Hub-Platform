@@ -5,7 +5,7 @@ import test from 'node:test'
 import { app } from '../src/app'
 import { pool } from '../src/db/database'
 import { lockLeaves } from '../src/modules/attendance/attendanceRepository'
-import { listen } from './helpers'
+import { clearRecentHolidays, listen } from './helpers'
 
 type Row = {
   traineeId: number
@@ -16,6 +16,7 @@ type Row = {
 
 test('Excused comes only from an approved leave, and an approved trainee stays Excused', async (t) => {
   const server = await listen(app)
+  await clearRecentHolidays(pool)
   const users: number[] = []
   let cohortId: number | undefined
   t.after(async () => {
