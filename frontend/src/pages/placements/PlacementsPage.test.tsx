@@ -174,9 +174,52 @@ describe('Placement board', () => {
 
     expect(card.getByText('Phoenician Pay')).toBeInTheDocument()
 
-    expect(card.getByText('Started Jun 15, 2026')).toBeInTheDocument()
+    expect(card.getByText('Start date: Jun 15, 2026')).toBeInTheDocument()
 
     expect(card.getByText('Kept')).toBeInTheDocument()
+  })
+
+  it('shows a neutral start date label for a scheduled placement', async () => {
+    server.use(
+      http.get('*/api/placements/overview', () =>
+        HttpResponse.json({
+          data: {
+            notMatched: { count: 0, items: [] },
+            matched: { count: 0, items: [] },
+            working: {
+              count: 1,
+              items: [
+                {
+                  traineeId: 100,
+                  traineeName: 'Jana',
+                  cohortId: 6,
+                  cohortNumber: 6,
+                  trackId: 1,
+                  trackName: 'Full stack',
+                  placementId: 100,
+                  matchId: 100,
+                  hiringRequestId: 7,
+                  companyId: 1,
+                  companyName: 'Cedar Code Studio',
+                  roleTitle: 'Junior developer',
+                  startDate: '2026-12-28',
+                  endDate: null,
+                  outcome: 'InInternship',
+                },
+              ],
+            },
+          },
+        }),
+      ),
+    )
+
+    await renderPlacements()
+
+    const card = workingCard('Jana')
+
+    expect(card.getByText('Start date: Dec 28, 2026')).toBeInTheDocument()
+    expect(card.queryByText('Started Dec 28, 2026')).not.toBeInTheDocument()
+    expect(card.getByText('In internship')).toBeInTheDocument()
   })
 
   it('exports the board to Excel with the filters it shows', async () => {
