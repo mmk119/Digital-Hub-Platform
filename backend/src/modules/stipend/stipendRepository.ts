@@ -41,6 +41,10 @@ export async function readStipend(
          LEFT JOIN AttendanceRecords r ON r.AttendanceDayID = a.AttendanceDayID
            AND r.TraineeID = t.UserID
          WHERE e.TraineeID = t.UserID
+           AND ($2::int IS NULL OR EXISTS (
+             SELECT 1 FROM CohortStaff s
+             WHERE s.CohortID = e.CohortID AND s.UserID = $2
+           ))
            AND a.AttendanceDate >= (t.month || '-01')::date
            AND a.AttendanceDate < (t.month || '-01')::date + INTERVAL '1 month'
            AND a.AttendanceDate <= (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Beirut')::date

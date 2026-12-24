@@ -67,7 +67,8 @@ export const stipendPaths = {
     get: {
       tags: ['Stipend'],
       summary: 'Read a trainee monthly stipend',
-      description: 'Director, admin or assigned trainer only. Employment officer gets 403.',
+      description:
+        'Director and admin see all enrollments. Trainers see earnings only from assigned cohorts. Employment officer gets 403.',
       parameters: [
         { name: 'id', in: 'path', required: true, schema: { type: 'integer', minimum: 1 } },
         month,
