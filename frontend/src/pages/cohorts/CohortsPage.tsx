@@ -7,7 +7,6 @@ import { api } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
 import { Button, StatusPill, statusLabel, Table, type Column } from '../../components'
 import { useApi } from '../../hooks/useApi'
-import { CohortFormPanel } from './CohortFormPanel'
 import {
   COHORT_STATUSES,
   cohortDates,
@@ -62,7 +61,6 @@ export default function CohortsPage() {
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<CohortStatus | ''>('')
   const [trackId, setTrackId] = useState('')
-  const [creating, setCreating] = useState(false)
 
   const cohorts = useApi(
     (signal) =>
@@ -84,7 +82,6 @@ export default function CohortsPage() {
       cohort.leadTrainer?.toLowerCase().includes(searchText),
   )
   const inTraining = all?.filter((cohort) => cohort.status === 'InTraining').length ?? 0
-  const nextNumber = Math.max(0, ...(all ?? []).map((cohort) => cohort.cohortNumber)) + 1
 
   return (
     <div className="flex flex-col gap-5">
@@ -95,7 +92,7 @@ export default function CohortsPage() {
             ? `${all.length} ${all.length === 1 ? 'cohort' : 'cohorts'}, ${inTraining} in training now`
             : ' '}
         </p>
-        {isDirector && <Button onClick={() => setCreating(true)}>Create cohort</Button>}
+        {isDirector && <Button onClick={() => navigate('/cohorts/new')}>Create cohort</Button>}
       </div>
 
       <div className="flex flex-wrap items-end gap-3">
@@ -173,19 +170,6 @@ export default function CohortsPage() {
               }
         }
       />
-
-      {creating && (
-        <CohortFormPanel
-          cohort={null}
-          suggestedNumber={nextNumber}
-          onClose={() => setCreating(false)}
-          onSaved={(cohort) =>
-            navigate(`/cohorts/${cohort.cohortId}`, {
-              state: { notice: `${cohortName(cohort)} is created. Assign its staff next.` },
-            })
-          }
-        />
-      )}
     </div>
   )
 }

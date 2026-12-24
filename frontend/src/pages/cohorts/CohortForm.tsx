@@ -1,8 +1,8 @@
-// The side panel to create a cohort, or to change its number, track, dates or status. Director only.
+// The form to create a cohort, or to change its number, track, dates or status, on its own page. Director only.
 
 import { useId, useState, type FormEvent } from 'react'
 import { api, errorMessage, fieldErrorsOf } from '../../api/client'
-import { Button, Field, SidePanel, statusLabel } from '../../components'
+import { Button, Field, FormPage, statusLabel } from '../../components'
 import { useApi } from '../../hooks/useApi'
 import {
   COHORT_STATUSES,
@@ -15,7 +15,7 @@ import {
   type Track,
 } from './cohortTypes'
 
-interface CohortFormPanelProps {
+interface CohortFormProps {
   // null to create a new cohort
   cohort: Cohort | CohortDetail | null
   // The number the new cohort most likely gets, ex: 6 after Cohort 5
@@ -25,12 +25,7 @@ interface CohortFormPanelProps {
   onSaved: (cohort: Cohort) => void
 }
 
-export function CohortFormPanel({
-  cohort,
-  suggestedNumber,
-  onClose,
-  onSaved,
-}: CohortFormPanelProps) {
+export function CohortForm({ cohort, suggestedNumber, onClose, onSaved }: CohortFormProps) {
   const formId = useId()
   const isNew = cohort === null
 
@@ -78,10 +73,14 @@ export function CohortFormPanel({
   }
 
   return (
-    <SidePanel
-      open
+    <FormPage
       title={isNew ? 'Create cohort' : `Edit ${cohortName(cohort)}`}
-      onClose={onClose}
+      back={
+        isNew
+          ? { to: '/cohorts', label: 'Cohorts' }
+          : { to: `/cohorts/${cohort.cohortId}`, label: cohortName(cohort) }
+      }
+      heading={isNew ? undefined : cohortName(cohort)}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
@@ -207,6 +206,6 @@ export function CohortFormPanel({
           </p>
         )}
       </form>
-    </SidePanel>
+    </FormPage>
   )
 }

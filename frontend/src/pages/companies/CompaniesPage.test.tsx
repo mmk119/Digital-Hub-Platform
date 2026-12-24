@@ -29,7 +29,8 @@ function companiesTable() {
 }
 
 async function fillCompanyForm(browser: ReturnType<typeof userEvent.setup>, companyName: string) {
-  const dialog = screen.getByRole('dialog', {
+  // The form opens on its own page (SCRUM-107)
+  const dialog = await screen.findByRole('region', {
     name: 'Add company',
   })
 
@@ -229,7 +230,7 @@ describe('Companies page', () => {
 
     expect(screen.getByText('5 companies · 2 placements')).toBeInTheDocument()
 
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Add company' })).not.toBeInTheDocument()
   })
 
   it('shows an error when the company name already exists', async () => {
@@ -246,9 +247,7 @@ describe('Companies page', () => {
       'A company with this name already exists.',
     )
 
-    expect(screen.getByRole('dialog', { name: 'Add company' })).toBeInTheDocument()
-
-    expect(screen.getByText('4 companies · 2 placements')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Add company' })).toBeInTheDocument()
   })
 
   it('shows custom required field errors when the form is empty', async () => {
@@ -257,7 +256,7 @@ describe('Companies page', () => {
 
     await browser.click(screen.getByRole('button', { name: 'Add company' }))
 
-    const form = within(screen.getByRole('dialog', { name: 'Add company' }))
+    const form = within(await screen.findByRole('region', { name: 'Add company' }))
 
     await browser.click(form.getByRole('button', { name: 'Add company' }))
 
@@ -307,9 +306,7 @@ describe('Companies page', () => {
       'A company with this name already exists.',
     )
 
-    expect(screen.getByRole('dialog', { name: 'Add company' })).toBeInTheDocument()
-
-    expect(screen.getByText('4 companies · 2 placements')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Add company' })).toBeInTheDocument()
   })
 
   it('closes the add company form without saving', async () => {
@@ -322,11 +319,13 @@ describe('Companies page', () => {
 
     await browser.click(form.getByRole('button', { name: 'Cancel' }))
 
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    // Something was typed, so it asks first
+    const ask = await screen.findByRole('alertdialog', { name: 'Discard your changes?' })
+    await browser.click(within(ask).getByRole('button', { name: 'Discard changes' }))
 
+    expect(await screen.findByText('4 companies · 2 placements')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Add company' })).not.toBeInTheDocument()
     expect(companiesTable().queryByText('Unsaved Company')).not.toBeInTheDocument()
-
-    expect(screen.getByText('4 companies · 2 placements')).toBeInTheDocument()
   })
 
   it('shows an empty state when there are no companies', async () => {

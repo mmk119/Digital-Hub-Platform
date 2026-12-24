@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { api, ApiError } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
 import { initials } from '../../auth/roles'
@@ -13,8 +13,8 @@ import {
   type Column,
 } from '../../components'
 import { useApi } from '../../hooks/useApi'
+import { useNotice } from '../../hooks/useNotice'
 import PlacementOutcomeForm from '../placements/PlacementOutcomeForm'
-import { CompanyForm } from './CompanyForm'
 import type { CompanyHiringRequest, CompanyPlacement, CompanyProfile } from './types'
 
 const dateFormat = new Intl.DateTimeFormat('en-US', {
@@ -148,7 +148,9 @@ interface CompanyDetailsProps {
 }
 
 function CompanyDetails({ company, canManage, onReload }: CompanyDetailsProps) {
-  const [editing, setEditing] = useState(false)
+  const navigate = useNavigate()
+  // "Changes saved." after the edit company page saves
+  const [notice] = useNotice()
   const [selectedPlacement, setSelectedPlacement] = useState<CompanyPlacement | null>(null)
 
   const historyColumns: Column<CompanyPlacement>[] = canManage
@@ -182,11 +184,6 @@ function CompanyDetails({ company, canManage, onReload }: CompanyDetailsProps) {
 
   const companyInfo = [company.field, company.location].filter(Boolean).join(' · ')
 
-  function companySaved() {
-    setEditing(false)
-    onReload()
-  }
-
   return (
     <div className="min-w-0 max-w-[1200px] space-y-6 text-ink [overflow-wrap:anywhere]">
       <nav aria-label="Breadcrumb" className="text-sm text-muted">
@@ -196,6 +193,15 @@ function CompanyDetails({ company, canManage, onReload }: CompanyDetailsProps) {
         {' / '}
         <span aria-current="page">{company.companyName}</span>
       </nav>
+
+      {notice && (
+        <p
+          role="status"
+          className="rounded-control border border-ok bg-ok-tint px-4 py-3 text-sm text-ok"
+        >
+          {notice}
+        </p>
+      )}
 
       <header className="flex flex-wrap items-start justify-between gap-5 rounded-card border border-line bg-paper p-4 sm:p-6">
         <div className="flex min-w-0 items-start gap-4">
@@ -216,7 +222,11 @@ function CompanyDetails({ company, canManage, onReload }: CompanyDetailsProps) {
         </div>
 
         {canManage && (
-          <Button variant="secondary" className="max-sm:w-full" onClick={() => setEditing(true)}>
+          <Button
+            variant="secondary"
+            className="max-sm:w-full"
+            onClick={() => navigate(`/companies/${company.companyId}/edit`)}
+          >
             Edit company
           </Button>
         )}
@@ -364,10 +374,6 @@ function CompanyDetails({ company, canManage, onReload }: CompanyDetailsProps) {
             onReload()
           }}
         />
-      )}
-
-      {editing && canManage && (
-        <CompanyForm company={company} onClose={() => setEditing(false)} onSaved={companySaved} />
       )}
     </div>
   )

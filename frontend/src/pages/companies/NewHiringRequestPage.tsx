@@ -1,12 +1,12 @@
+// Hiring requests: /hiring-requests/new, the form to create a request, on its own page.
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useId, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useNavigate, useSearchParams } from 'react-router'
 import { api, errorMessage, fieldErrorsOf } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
-import { Button, Field, FileDrop, SidePanel } from '../../components'
+import { Button, Field, FileDrop, FormPage, savedState } from '../../components'
 import { useApi } from '../../hooks/useApi'
-import HiringRequestsPage from './HiringRequestsPage'
 import type { CompanyListItem, HiringRequestDetail } from './types'
 
 import {
@@ -92,7 +92,10 @@ export default function NewHiringRequestPage() {
 
     try {
       const response = await api.post<{ data: HiringRequestDetail }>('/hiring-requests', body)
-      navigate(`/hiring-requests/${response.data.hiringRequestId}`, { replace: true })
+      navigate(`/hiring-requests/${response.data.hiringRequestId}`, {
+        replace: true,
+        state: savedState(),
+      })
     } catch (cause) {
       const details = fieldErrorsOf(cause)
       if (Object.keys(details).length > 0) {
@@ -109,14 +112,15 @@ export default function NewHiringRequestPage() {
 
   return (
     <>
-      <HiringRequestsPage />
-
-      <SidePanel
-        open
+      <FormPage
         title="Create hiring request"
-        onClose={close}
+        back={{ to: '/hiring-requests', label: 'Hiring requests' }}
         footer={
           <>
+            <Button variant="secondary" onClick={close} disabled={saving}>
+              Cancel
+            </Button>
+
             <Button
               type="submit"
               form={formId}
@@ -131,10 +135,6 @@ export default function NewHiringRequestPage() {
               }
             >
               Create hiring request
-            </Button>
-
-            <Button variant="secondary" onClick={close} disabled={saving}>
-              Cancel
             </Button>
           </>
         }
@@ -314,7 +314,7 @@ export default function NewHiringRequestPage() {
             )}
           </fieldset>
         </form>
-      </SidePanel>
+      </FormPage>
     </>
   )
 }
