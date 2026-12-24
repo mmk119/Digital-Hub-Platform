@@ -2,7 +2,7 @@
 
 A single Postman v2.1 collection for the Digital-Hub Platform release API, based on `dev` commit `5387eae`. It consolidates examples from the existing SCRUM-36, SCRUM-38, SCRUM-95, SCRUM-102 and SCRUM-103 collections and covers the remaining routes from their Express controllers, schemas and Swagger documentation.
 
-The collection has 15 folders and 82 saved requests, representing 66 distinct HTTP method/path pairs (64 module routes, health and the raw OpenAPI document). Repeated requests illustrate role-specific sign-in, both JD input methods, matching transitions, company answers and selected negative cases. The Swagger UI at `/api/docs` is a browser page, not an additional REST operation.
+The collection has 16 folders and 87 saved requests, representing 69 distinct HTTP method/path pairs (67 module routes, health and the raw OpenAPI document). Repeated requests illustrate role-specific sign-in, both JD input methods, matching transitions, company answers and selected negative cases. The Swagger UI at `/api/docs` is a browser page, not an additional REST operation.
 
 ## Setup
 
@@ -24,6 +24,8 @@ The collection has 15 folders and 82 saved requests, representing 66 distinct HT
 | Trainee | `jeneen.aboulaila@digitalhub.test` or `bilal.odeh@digitalhub.test` | Home, own attendance, own absence requests, own profile and CV |
 
 The route descriptions explain the precise access rules. All access is enforced by the server, not Postman.
+
+SCRUM-99: The Holidays folder lists the holidays for any signed-in user. Adding and removing one is for the Director or the Admin, and needs `allowWrites=true` and a `holidayDate` with no attendance taken yet (a far future date is safest). Send Add a holiday, then the 409 example, then Remove a holiday to clean up. Attendance can't be saved on a holiday, so during a real holiday (ex: December 25) the attendance write requests answer 400.
 
 SCRUM-101: The Stipend folder reads earned amounts only. Sign in as a trainee for `/me/stipend`, or as Director, Admin or an assigned Trainer for `/trainees/:id/stipend`. The Employment Officer example expects 403. Omit the month to use the current Beirut month or override `month` in the environment for a historical month. No payments or database writes are performed.
 
