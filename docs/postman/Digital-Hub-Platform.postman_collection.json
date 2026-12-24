@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Digital-Hub Platform API",
-    "description": "SCRUM-41 | Complete API request catalog for dev commit 5387eae. Sign in using a seed account in Auth first; keep cookies enabled. Select Digital-Hub Platform Local environment. Send requests individually in the role and order described. Do not run the whole collection as an ordered scenario: roles and request states differ. Non-auth writes are disabled by default and restricted to the local development API. No real credentials or files are included. PDF requests require selecting your own fake PDF. See README.md.",
+    "description": "SCRUM-41 | Complete API request catalog for dev commit 5387eae. Sign in using a seed account in Auth first; keep cookies enabled. Select Digital-Hub Platform Local environment. Send requests individually in the role and order described. Do not run the whole collection as an ordered scenario: roles and request states differ. Non-auth writes are disabled by default and restricted to the local development API. No real credentials or files are included. PDF requests require selecting your own fake PDF. See README.md. SCRUM-101 adds read-only monthly stipend endpoints.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -3124,6 +3124,122 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stipend",
+      "item": [
+        {
+          "name": "Read my stipend (current month)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/me/stipend",
+            "description": "Access: Trainee. The server uses the authenticated trainee and current Beirut month."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('Stipend shape and daily sum', function () { const d = pm.response.json().data; ['month','total','fullDays','lateDays','absentDays','excusedDays','days'].forEach(k => pm.expect(d).to.have.property(k)); pm.expect(d.days).to.be.an('array'); pm.expect(Math.round(d.total * 100)).to.eql(d.days.reduce((sum, day) => sum + Math.round(day.amount * 100), 0)); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read my stipend (selected month)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/me/stipend?month={{month}}",
+            "description": "Access: Trainee. Override month in the environment to look back."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('Stipend shape and daily sum', function () { const d = pm.response.json().data; ['month','total','fullDays','lateDays','absentDays','excusedDays','days'].forEach(k => pm.expect(d).to.have.property(k)); pm.expect(d.days).to.be.an('array'); pm.expect(Math.round(d.total * 100)).to.eql(d.days.reduce((sum, day) => sum + Math.round(day.amount * 100), 0)); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read trainee stipend",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/trainees/{{traineeId}}/stipend?month={{month}}",
+            "description": "Access: Director, Admin or an assigned Trainer. Use a valid trainee ID and month."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('Stipend shape and daily sum', function () { const d = pm.response.json().data; ['month','total','fullDays','lateDays','absentDays','excusedDays','days'].forEach(k => pm.expect(d).to.have.property(k)); pm.expect(d.days).to.be.an('array'); pm.expect(Math.round(d.total * 100)).to.eql(d.days.reduce((sum, day) => sum + Math.round(day.amount * 100), 0)); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Forbidden: employment officer reads stipend",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/trainees/{{traineeId}}/stipend?month={{month}}",
+            "description": "Sign in as Employment Officer first. Expected HTTP 403."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', function () { pm.response.to.have.status(403); });",
                   "pm.test('JSON response', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
                 ]
               }

@@ -10,6 +10,7 @@ import { staffRoutes } from './modules/staff/staffRoutes'
 import { traineeRoutes } from './modules/trainees/traineeRoutes'
 import { placementRoutes } from './modules/placements/placementRoutes'
 import { searchRoutes } from './modules/search/searchRoutes'
+import { stipendRoutes } from './modules/stipend/stipendRoutes'
 
 export const routes: Router = Router()
 
@@ -24,3 +25,4 @@ routes.use(placementRoutes)
 routes.use(searchRoutes)
 routes.use(exportRoutes)
 routes.use(overviewRoutes)
+routes.use(stipendRoutes)

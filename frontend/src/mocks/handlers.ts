@@ -12,9 +12,11 @@ import { staffHandlers } from './staff'
 import { traineeHandlers } from './trainees'
 
 import { traineeHomeHandlers } from './traineeHome'
+import { stipendHandlers } from './stipend'
 
 export const handlers = [
   ...traineeHomeHandlers,
+  ...stipendHandlers,
   ...authHandlers,
   ...attendanceHandlers,
   ...cohortHandlers,
