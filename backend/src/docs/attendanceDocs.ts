@@ -9,7 +9,12 @@ const record = {
   required: ['traineeId', 'status'],
   properties: {
     traineeId: { type: 'integer', minimum: 1 },
-    status: { type: 'string', enum: ['Present', 'Late', 'Absent', 'Excused'] },
+    status: {
+      type: 'string',
+      enum: ['Present', 'Late', 'Absent', 'Excused'],
+      description:
+        'Excused only for a trainee with an approved absence request covering the date, and such a trainee stays Excused (SCRUM-98).',
+    },
     arrivalTime: {
       type: 'string',
       nullable: true,
@@ -38,13 +43,19 @@ const requestBody = {
 }
 
 const errors = {
-  400: { description: 'Invalid date, roster or arrival time.' },
+  400: {
+    description:
+      'Invalid date, roster or arrival time, or a mark against the leave rule. A row error names its row, ex: field "records.2.status" with "Excused comes only from an approved absence request." or "This trainee has an approved absence for this day." One exception: when a request was approved after the trainee was marked Present or Late that day, sending that same mark back is allowed.',
+  },
   401: { description: 'Sign in first.' },
   403: { description: 'Only trainers take attendance.' },
   404: { description: "Not your cohort: another trainer's cohort answers as if it didn't exist." },
 }
 
-const success = { description: 'The day with its complete list of trainee names and records.' }
+const success = {
+  description:
+    'The day with its complete list of trainee names and records. Each record has approvedLeave: true when an approved absence request covers the date, so the sheet locks that row.',
+}
 
 export const attendancePaths = {
   '/cohorts/{id}/register': {
@@ -52,7 +63,7 @@ export const attendancePaths = {
       tags,
       summary: 'Read a monthly attendance register for a cohort',
       description:
-        'Returns days, minRate from Settings and trainees with marks keyed by date. Rate is (Present + Late) out of the recorded days during enrollment, excused days left out, one decimal. It is null when no counted day falls within enrollment.',
+        'Returns days, minRate from Settings and trainees with marks keyed by date, and arrivals: the arrival time of each Late day. Rate is (Present + Late) out of the recorded days during enrollment, excused days left out, one decimal. It is null when no counted day falls within enrollment.',
       parameters: [
         id,
         {
@@ -80,6 +91,7 @@ export const attendancePaths = {
                       traineeId: 24,
                       fullName: 'Bilal Odeh',
                       marks: { '2026-12-01': 'Late' },
+                      arrivals: { '2026-12-01': '10:30' },
                       rate: 100,
                     },
                   ],
