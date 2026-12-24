@@ -21,7 +21,8 @@ export const profileRepository = {
   async get(id: number, db: PoolClient | typeof pool = pool) {
     const result = await db.query<Profile>(
       `SELECT u.UserID AS "userId", u.FullName AS "fullName", u.Email AS "email",
-              p.Phone AS "phone", p.GitHubUrl AS "githubUrl", p.Bio AS "bio", p.Skills AS "skills",
+              p.Phone AS "phone", p.GitHubUrl AS "githubUrl", p.LinkedinUrl AS "linkedinUrl",
+              p.PortfolioUrl AS "portfolioUrl", p.Bio AS "bio", p.Skills AS "skills",
               regexp_replace(p.CvFilePath, '^.*/', '') AS "cvFileName",
               (p.CvFilePath IS NOT NULL AND COALESCE(p.CvText, '') = '') AS "unreadable"
        FROM Users u JOIN TraineeProfiles p ON p.UserID = u.UserID
@@ -33,9 +34,18 @@ export const profileRepository = {
 
   async update(client: PoolClient, id: number, input: ProfileInput) {
     await client.query(
-      `UPDATE TraineeProfiles SET Phone = $2, GitHubUrl = $3, Bio = $4, Skills = $5, UpdatedAt = NOW()
+      `UPDATE TraineeProfiles SET Phone = $2, GitHubUrl = $3, Bio = $4, Skills = $5,
+         LinkedinUrl = $6, PortfolioUrl = $7, UpdatedAt = NOW()
        WHERE UserID = $1`,
-      [id, input.phone, input.githubUrl, input.bio, input.skills],
+      [
+        id,
+        input.phone,
+        input.githubUrl,
+        input.bio,
+        input.skills,
+        input.linkedinUrl,
+        input.portfolioUrl,
+      ],
     )
   },
 

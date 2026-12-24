@@ -6,11 +6,9 @@ const card = 'min-w-0 space-y-2 rounded-2xl border border-line p-5'
 const label = 'text-sm font-semibold text-muted'
 
 function Overview({ trainee }: { trainee: TraineeProfile }) {
-  const { attendanceRate, belowMinimum, minRate, placementStatus, email, phone, bio, githubUrl } =
-    trainee
+  const { attendanceRate, belowMinimum, minRate, placementStatus, email, phone, bio } = trainee
   // The API decides, with the center's minimum, so this matches the summary and the list
   const lowAttendance = belowMinimum
-  const github = githubUrl && /^https:\/\/github\.com\/[\w-]+\/?$/i.test(githubUrl)
   return (
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -54,21 +52,6 @@ function Overview({ trainee }: { trainee: TraineeProfile }) {
       <section className={card}>
         <h2 className="font-bold text-heading">Bio</h2>
         <p className="whitespace-pre-line">{bio || 'No bio added yet.'}</p>
-        <p>
-          GitHub ·{' '}
-          {github && githubUrl ? (
-            <a
-              href={githubUrl}
-              className="text-brand underline focus-visible:outline-2"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {githubUrl}
-            </a>
-          ) : (
-            githubUrl || 'Not provided'
-          )}
-        </p>
       </section>
     </div>
   )

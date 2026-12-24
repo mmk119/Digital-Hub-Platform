@@ -52,6 +52,8 @@ CREATE TABLE TraineeProfiles (
     UserID INT PRIMARY KEY,   -- also the FK: one profile per trainee (1:1)
     Phone VARCHAR(30),
     GitHubUrl VARCHAR(255),
+    LinkedinUrl VARCHAR(255) NULL,
+    PortfolioUrl VARCHAR(255) NULL,
     Bio TEXT,
     Skills TEXT,          -- plain text, ex: React, Node.js, PostgreSQL
     CvFilePath VARCHAR(255),

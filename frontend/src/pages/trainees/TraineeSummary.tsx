@@ -1,13 +1,11 @@
 // SCRUM-103: the summary at the top of a trainee's profile, so staff see the whole picture first.
-// LinkedIn and portfolio join the links with SCRUM-100, and the stipend with SCRUM-101.
+// SCRUM-100 adds LinkedIn and portfolio to the links. The stipend comes with SCRUM-101.
 
 import type { ReactNode } from 'react'
 import { StatusPill } from '../../components'
 import { percent } from '../cohorts/cohortTypes'
+import { GITHUB_URL, isHttpsUrl, LINKEDIN_URL } from '../profile/profileRules'
 import { companyLine, type TraineeProfile } from './types'
-
-// Only a real GitHub profile address becomes a link, never another site or a script
-const GITHUB = /^https:\/\/github\.com\/[\w-]+\/?$/i
 
 function Item({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -19,10 +17,14 @@ function Item({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export function TraineeSummary({ trainee }: { trainee: TraineeProfile }) {
-  const { attendanceRate, absenceRate, belowMinimum, minRate, matchingStatus, company, githubUrl } =
-    trainee
+  const { attendanceRate, absenceRate, belowMinimum, minRate, matchingStatus, company } = trainee
   const work = companyLine(matchingStatus, company)
-  const github = githubUrl && GITHUB.test(githubUrl) ? githubUrl : null
+  // Only a checked address becomes a link, never another site in disguise or a script
+  const links = [
+    { label: 'GitHub', url: trainee.githubUrl, valid: (url: string) => GITHUB_URL.test(url) },
+    { label: 'LinkedIn', url: trainee.linkedinUrl, valid: (url: string) => LINKEDIN_URL.test(url) },
+    { label: 'Portfolio', url: trainee.portfolioUrl, valid: isHttpsUrl },
+  ].flatMap(({ label, url, valid }) => (url && valid(url) ? [{ label, url }] : []))
 
   return (
     <section
@@ -59,18 +61,18 @@ export function TraineeSummary({ trainee }: { trainee: TraineeProfile }) {
       </dl>
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-sm text-muted">Links</span>
-        {github ? (
+        {links.map(({ label, url }) => (
           <a
-            href={github}
+            key={label}
+            href={url}
             target="_blank"
             rel="noreferrer"
             className="inline-flex min-h-11 items-center rounded-control border border-line-strong bg-paper px-4 font-semibold text-brand hover:bg-paper-2 focus-visible:outline-2"
           >
-            GitHub
+            {label}
           </a>
-        ) : (
-          <span className="text-sm">No links yet</span>
-        )}
+        ))}
+        {!links.length && <span className="text-sm">No links yet</span>}
       </div>
     </section>
   )

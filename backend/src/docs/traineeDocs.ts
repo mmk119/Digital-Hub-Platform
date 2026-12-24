@@ -42,6 +42,8 @@ const profile = {
   ...identity,
   phone: optionalText,
   githubUrl: optionalText,
+  linkedinUrl: optionalText,
+  portfolioUrl: optionalText,
   bio: optionalText,
   skills: optionalText,
   cvFileName: optionalText,
