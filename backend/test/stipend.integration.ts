@@ -9,16 +9,16 @@ import { listen } from './helpers'
 test('Monthly stipend: attendance rules, month boundaries and role access', async (t) => {
   const server = await listen(app)
   const users: number[] = []
-  let cohortId: number | undefined
+  const cohortIds: number[] = []
 
   t.after(async () => {
     try {
       await server.close()
-      if (cohortId !== undefined) {
-        await pool.query('DELETE FROM AttendanceDays WHERE CohortID = $1', [cohortId])
-        await pool.query('DELETE FROM CohortStaff WHERE CohortID = $1', [cohortId])
-        await pool.query('DELETE FROM Enrollments WHERE CohortID = $1', [cohortId])
-        await pool.query('DELETE FROM Cohorts WHERE CohortID = $1', [cohortId])
+      for (const id of cohortIds) {
+        await pool.query('DELETE FROM AttendanceDays WHERE CohortID = $1', [id])
+        await pool.query('DELETE FROM CohortStaff WHERE CohortID = $1', [id])
+        await pool.query('DELETE FROM Enrollments WHERE CohortID = $1', [id])
+        await pool.query('DELETE FROM Cohorts WHERE CohortID = $1', [id])
       }
       await pool.query('DELETE FROM Users WHERE UserID = ANY($1::int[])', [users])
     } finally {
@@ -46,7 +46,8 @@ test('Monthly stipend: attendance rules, month boundaries and role access', asyn
      VALUES ($1, 1, '2025-11-01', '2026-02-28', 'Closed') RETURNING CohortID AS id`,
     [randomInt(1000000, 2000000000)],
   )
-  cohortId = cohort.rows[0].id
+  const cohortId = cohort.rows[0].id
+  cohortIds.push(cohortId)
   await pool.query(
     `INSERT INTO CohortStaff (CohortID, TrackID, UserID, Position)
      VALUES ($1, 1, $2, 'Instructor')`,
@@ -148,5 +149,88 @@ test('Monthly stipend: attendance rules, month boundaries and role access', asyn
     )
     assert.equal((await read('/me/stipend', other)).month, current.rows[0].month)
     assert.deepEqual((await read('/me/stipend?month=2026-02', trainee)).days, [])
+  })
+
+  await t.test('Trainer stipend includes only their assigned cohorts', async () => {
+    const first = await read(mine, trainee)
+
+    const second = await pool.query<{ id: number }>(
+      `INSERT INTO Cohorts (CohortNumber, TrackID, StartDate, EndDate, Status)
+       VALUES ($1, 1, '2026-01-08', '2026-02-28', 'Closed')
+       RETURNING CohortID AS id`,
+      [randomInt(1000000, 2000000000)],
+    )
+    const secondId = second.rows[0].id
+    cohortIds.push(secondId)
+
+    // The previously unrelated seed trainer teaches only the second fixture cohort.
+    await pool.query(
+      `INSERT INTO CohortStaff (CohortID, TrackID, UserID, Position)
+       VALUES ($1, 1, $2, 'Instructor')`,
+      [secondId, outside],
+    )
+
+    await pool.query(
+      `INSERT INTO Enrollments (TraineeID, CohortID, JoinedAt, LeftAt, Status)
+       VALUES ($1, $2, '2026-01-08', '2026-01-31', 'Dropped')`,
+      [trainee, secondId],
+    )
+
+    await pool.query(
+      `INSERT INTO AttendanceDays (CohortID, AttendanceDate, Mode, TakenBy)
+       VALUES ($1, '2026-01-08', 'Onsite', $2),
+              ($1, '2026-01-09', 'Remote', $2)`,
+      [secondId, outside],
+    )
+
+    await pool.query(
+      `INSERT INTO AttendanceRecords (AttendanceDayID, TraineeID, Status, ArrivalTime)
+       SELECT AttendanceDayID, $2,
+         CASE WHEN AttendanceDate = '2026-01-09' THEN 'Late'
+              ELSE 'Present' END::attendance_status,
+         CASE WHEN AttendanceDate = '2026-01-09' THEN TIME '11:00'
+              ELSE NULL END
+       FROM AttendanceDays WHERE CohortID = $1`,
+      [secondId, trainee],
+    )
+
+    const secondOnly: Stipend = {
+      month: '2026-01',
+      total: 12.86,
+      fullDays: 1,
+      lateDays: 1,
+      absentDays: 0,
+      excusedDays: 0,
+      days: [
+        { date: '2026-01-08', status: 'Present', arrivalTime: null, amount: 7.5 },
+        { date: '2026-01-09', status: 'Late', arrivalTime: '11:00', amount: 5.36 },
+      ],
+    }
+
+    const combined: Stipend = {
+      ...first,
+      total: 31.61,
+      fullDays: 2,
+      lateDays: 3,
+      days: [...first.days, ...secondOnly.days],
+    }
+
+    // Each trainer sees only the days and earnings from their own cohort.
+    assert.equal(first.total, 18.75)
+    assert.deepEqual(await read(staff, trainer), first)
+    assert.deepEqual(await read(staff, outside), secondOnly)
+
+    // The trainee and unrestricted staff still see the entire month.
+    assert.deepEqual(await read(mine, trainee), combined)
+    assert.deepEqual(await read(staff, 1), combined)
+    assert.deepEqual(await read(staff, 2), combined)
+
+    // A trainer cannot see earnings from the other cohort's previous month.
+    const december = await read('/trainees/' + trainee + '/stipend?month=2025-12', outside)
+    assert.equal(december.total, 0)
+    assert.deepEqual(december.days, [])
+
+    // A trainer assigned to neither cohort still gets 404.
+    assert.equal((await get(staff, 6)).status, 404)
   })
 })
