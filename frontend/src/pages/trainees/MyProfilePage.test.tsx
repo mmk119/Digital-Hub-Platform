@@ -175,3 +175,29 @@ it('keeps saved links after a reload, with the button off again', async () => {
   expect(await screen.findByLabelText('LinkedIn link')).toHaveValue('https://linkedin.com/in/demo')
   expect(screen.getByLabelText('Portfolio link')).toHaveValue('https://demo.example.com')
 })
+
+it('links a Skills error to the Skills box, next to its help line', async () => {
+  const browser = userEvent.setup()
+  server.use(
+    http.put('*/api/me/profile', () =>
+      HttpResponse.json(
+        {
+          error: 'Validation failed.',
+          details: [{ field: 'skills', message: 'Use 500 characters or fewer.' }],
+        },
+        { status: 400 },
+      ),
+    ),
+  )
+  showProfile()
+  await browser.click(await screen.findByRole('button', { name: 'Edit skills' }))
+  const skills = screen.getByRole('textbox', { name: 'Skills' })
+  expect(skills).toHaveAccessibleDescription('Separate skills with commas.')
+  await browser.type(skills, ', Git')
+  await browser.click(saveButton())
+  await waitFor(() =>
+    expect(skills).toHaveAccessibleDescription(
+      'Separate skills with commas. Use 500 characters or fewer.',
+    ),
+  )
+})
