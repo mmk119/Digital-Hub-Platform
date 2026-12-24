@@ -29,7 +29,13 @@ function openRegister() {
         days: [{ date: '2026-12-02', mode: 'Remote' }],
         minRate: 75,
         trainees: [
-          { traineeId: 24, fullName: 'Bilal Odeh', marks: { '2026-12-02': 'Late' }, rate: 40 },
+          {
+            traineeId: 24,
+            fullName: 'Bilal Odeh',
+            marks: { '2026-12-02': 'Late' },
+            arrivals: { '2026-12-02': '10:30' },
+            rate: 40,
+          },
           { traineeId: 12, fullName: 'Jeneen', marks: {}, rate: 75 },
           { traineeId: 14, fullName: 'Sam', marks: {}, rate: null },
         ],
@@ -46,7 +52,8 @@ function openRegister() {
 test('shows remote days, marks and only flags rates strictly below the API minimum', async () => {
   openRegister()
   const row = await screen.findByRole('row', { name: /Bilal Odeh/ })
-  expect(within(row).getByTitle('Late').textContent).toContain('L')
+  // A Late mark says when and how late (SCRUM-98)
+  expect(within(row).getByTitle('Late, 10:30 (1h 30m)').textContent).toContain('L')
   expect(screen.getByTitle('2026-12-02 · Remote').className).toContain('bg-accent-tint')
   expect(screen.getByText('No days').className).not.toContain('text-danger')
   expect(screen.getByText('40%').className).toContain('text-danger')

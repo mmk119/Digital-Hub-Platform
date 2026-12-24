@@ -11,6 +11,7 @@ export const attendanceRoutes: Router = Router()
 const trainer = [requireAuth, requireRole('Trainer')]
 const trainee = [requireAuth, requireRole('Trainee')]
 const staff = [requireAuth, requireRole('Director', 'Admin', 'Trainer')]
+const office = [requireAuth, requireRole('Director', 'Admin')]
 
 attendanceRoutes.get('/me/attendance-cohorts', ...trainer, attendanceController.listMyCohorts)
 attendanceRoutes.get(
@@ -41,3 +42,8 @@ attendanceRoutes.get('/absence-requests', ...staff, attendanceController.staffAb
 attendanceRoutes.patch('/absence-requests/:id', ...staff, attendanceController.decideAbsence)
 // Allow trainees to view their own monthly attendance.
 attendanceRoutes.get('/me/attendance', ...trainee, attendanceController.myAttendance)
+
+// SCRUM-99: everyone signed in reads the holidays, only directors and admins change them
+attendanceRoutes.get('/holidays', requireAuth, attendanceController.holidays)
+attendanceRoutes.post('/holidays', ...office, attendanceController.addHoliday)
+attendanceRoutes.delete('/holidays/:date', ...office, attendanceController.removeHoliday)

@@ -29,18 +29,35 @@ export async function assignment(client: PoolClient, userId: number, cohortId: n
   return result.rows[0]
 }
 
+// True when the trainee has an Approved absence request covering that date (SCRUM-98)
+function approvedLeave(trainee: string, date: string): string {
+  return `EXISTS (SELECT 1 FROM AbsenceRequests a WHERE a.TraineeID = ${trainee}
+    AND a.Status = 'Approved' AND ${date} BETWEEN a.StartDate AND a.EndDate)`
+}
+
+// Who has an Approved request that day; Pending ones are locked too, so an approval waits for the save
+export async function lockLeaves(client: PoolClient, traineeIds: number[], date: string) {
+  const result = await client.query<{ traineeId: number; status: string }>(
+    `SELECT TraineeID AS "traineeId", Status AS "status" FROM AbsenceRequests
+       WHERE TraineeID = ANY($1::int[]) AND Status IN ('Pending', 'Approved')
+         AND $2::date BETWEEN StartDate AND EndDate
+       FOR SHARE`,
+    [traineeIds, date],
+  )
+  return new Set(result.rows.filter((row) => row.status === 'Approved').map((row) => row.traineeId))
+}
+
 export async function roster(client: PoolClient, cohortId: number, date: string) {
   const result = await client.query<{
     traineeId: number
     fullName: string
     status: 'Excused' | null
     arrivalTime: null
+    approvedLeave: boolean
   }>(
     `SELECT e.TraineeID AS "traineeId", u.FullName AS "fullName",
-         CASE WHEN EXISTS (
-           SELECT 1 FROM AbsenceRequests a WHERE a.TraineeID = e.TraineeID
-           AND a.Status = 'Approved' AND $2::date BETWEEN a.StartDate AND a.EndDate)
-         THEN 'Excused' END AS "status", NULL AS "arrivalTime"
+         CASE WHEN ${approvedLeave('e.TraineeID', '$2::date')} THEN 'Excused' END AS "status",
+         NULL AS "arrivalTime", ${approvedLeave('e.TraineeID', '$2::date')} AS "approvedLeave"
        FROM Enrollments e JOIN Users u ON u.UserID = e.TraineeID
        WHERE e.CohortID = $1 AND e.JoinedAt <= $2::date
          AND (e.Status IN ('Enrolled', 'InTraining') OR e.LeftAt >= $2::date)
@@ -78,8 +95,10 @@ export async function readRecords(client: PoolClient, dayId: number) {
   return (
     await client.query(
       `SELECT r.TraineeID AS "traineeId", u.FullName AS "fullName",
-       r.Status AS "status", to_char(r.ArrivalTime, 'HH24:MI') AS "arrivalTime"
+       r.Status AS "status", to_char(r.ArrivalTime, 'HH24:MI') AS "arrivalTime",
+       ${approvedLeave('r.TraineeID', 'd.AttendanceDate')} AS "approvedLeave"
        FROM AttendanceRecords r JOIN Users u ON u.UserID = r.TraineeID
+       JOIN AttendanceDays d ON d.AttendanceDayID = r.AttendanceDayID
        WHERE r.AttendanceDayID = $1 ORDER BY u.FullName, r.TraineeID`,
       [dayId],
     )
@@ -148,6 +167,9 @@ export async function readRegister(cohortId: number, monthStart: string, db: Dat
        SELECT r.TraineeID, r.FullName,
          COALESCE(jsonb_object_agg(d.AttendanceDate::text, a.Status)
            FILTER (WHERE a.Status IS NOT NULL), '{}') AS marks,
+         -- The arrival time of each Late day, ex: {"2026-12-10": "10:30"}
+         COALESCE(jsonb_object_agg(d.AttendanceDate::text, to_char(a.ArrivalTime, 'HH24:MI'))
+           FILTER (WHERE a.Status = 'Late' AND a.ArrivalTime IS NOT NULL), '{}') AS arrivals,
          ${rateOf('d.AttendanceDayID', 'a.Status')} AS rate
        FROM roster r
        LEFT JOIN days d ON d.AttendanceDate >= r.JoinedAt
@@ -160,7 +182,8 @@ export async function readRegister(cohortId: number, monthStart: string, db: Dat
               'date', AttendanceDate, 'mode', Mode) ORDER BY AttendanceDate) FROM days), '[]') AS days,
        ${minRateSql} AS "minRate",
        COALESCE((SELECT jsonb_agg(jsonb_build_object(
-         'traineeId', TraineeID, 'fullName', FullName, 'marks', marks, 'rate', rate)
+         'traineeId', TraineeID, 'fullName', FullName, 'marks', marks, 'arrivals', arrivals,
+         'rate', rate)
          ORDER BY FullName, TraineeID) FROM totals), '[]') AS trainees
      FROM Cohorts WHERE CohortID = $1`,
     [cohortId, monthStart],
