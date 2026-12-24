@@ -24,32 +24,35 @@ We are three trainees in the Full Stack Development course at The Digital Hub wi
 | Role               | What they do in the app                                                               |
 | ------------------ | ------------------------------------------------------------------------------------- |
 | Director           | Sees everything: overview, cohorts, staff accounts, attendance, companies, placements |
-| Admin              | Staff accounts, cohorts, the attendance register and absence requests                 |
+| Admin              | Staff accounts, cohorts, the attendance register, absence requests and holidays       |
 | Trainer            | Takes daily attendance for their own cohorts. The lead trainer also runs AI matching  |
 | Employment officer | Companies, hiring requests, the lists sent to companies, and placements               |
-| Trainee            | Their own home page, attendance, absence requests, profile and CV                     |
+| Trainee            | Their own home page, attendance, stipend, absence requests, profile and CV            |
 
 The server checks every rule. The frontend only hides what you can't use.
 
 ## What's in this release
 
-| Feature                                                                       | Status      |
-| ----------------------------------------------------------------------------- | ----------- |
-| Sign in with httpOnly cookies, roles and access checks                        | Ready       |
-| Overview for the director and the admin                                       | Ready       |
-| Staff accounts (create, edit, turn off)                                       | Ready       |
-| Cohorts, their staff, and adding trainees to a cohort                         | Ready       |
-| Trainees page with attendance, absence, matching status and company           | Ready       |
-| Trainee profiles, and the trainee's own profile with CV upload                | Ready       |
-| Take daily attendance, and correct a saved day                                | Ready       |
-| Attendance register with Excel export                                         | Ready       |
-| Absence requests: staff approve or reject                                     | Ready       |
-| Companies and hiring requests, with the JD as a PDF or pasted text            | Ready       |
-| AI matching: run it, remove or add trainees, send the list                    | Ready       |
-| Company answers, the placement board with Excel export, correcting an outcome | Ready       |
-| Search from the top bar                                                       | Ready       |
-| Trainee home page                                                             | In review   |
-| My attendance for trainees, with "Request an absence"                         | In progress |
+Everything below is in this release.
+
+- Sign in with httpOnly cookies, roles and access checks
+- Overview for the director and the admin
+- Staff accounts: create, edit and turn off
+- Cohorts, their staff, and adding trainees to a cohort
+- Trainees page with attendance, absence, matching status and company
+- Trainee profiles with GitHub, LinkedIn and portfolio links, and the trainee's own CV upload
+- Take daily attendance and correct the saved day: Excused only from an approved absence request
+- Holidays: no attendance on a holiday, and a holiday never counts in a rate or the stipend
+- Attendance register with Excel export
+- Absence requests: trainees ask, staff approve or reject
+- Trainee home and My attendance, with "Request an absence"
+- Monthly stipend from attendance, on the trainee home and the trainee profile
+- Companies and hiring requests, with the JD as a PDF or pasted text
+- AI matching: run it, remove or add trainees, send the list
+- Company answers, the placement board with Excel export, and correcting an outcome
+- Search from the top bar
+
+Forms that create or edit a whole record (a staff account, a cohort, a trainee, a company, a hiring request) open on their own page, and ask before you leave with unsaved changes.
 
 ## Built with
 
@@ -142,11 +145,14 @@ To try another role, sign out and sign in as someone else.
 Start from a fresh `npm run db:reset`, then follow one trainee from the first day to a job:
 
 1. **Director (Joseph):** create a cohort, assign its staff, and add a trainee.
-2. **Trainee (Jeneen):** upload a CV and request an absence.
-3. **Lead trainer (Rim):** approve the request, take today's attendance (the trainee already shows Excused), and open the register.
+2. **Trainee (Jeneen):** upload a CV, add a LinkedIn link, and request an absence for today.
+3. **Lead trainer (Rim):** approve the request, then take today's attendance. Jeneen is already Excused and locked, and a late trainee shows how late they are. Open the register.
 4. **Employment officer (Mona):** create a hiring request with a JD.
 5. **Lead trainer (Rim):** run AI matching, remove one trainee, add another, and send the list.
 6. **Employment officer (Mona):** accept one trainee and decline another, then check the placement board and both Excel exports.
+7. **Trainee (Jeneen):** see what she earned this month on her home page.
+
+On a public holiday, like December 25, Take attendance shows "Today is a holiday" instead of the sheet. The admin keeps the list on the Holidays page.
 
 ## How attendance rates work
 
@@ -157,6 +163,18 @@ Every page uses one rule, written once in `backend/src/db/attendanceRate.ts`:
 - Absence = 100 minus the rate, so the two always add up to 100
 - A trainee with only excused days, or no days yet, has no rate
 - The minimum (80% unless changed) comes from `min_attendance_rate` in the Settings table, and every page flags a rate under it
+- A holiday has no attendance day, so it never counts
+- Excused only comes from an approved absence request. A trainer marks Present, Late or Absent
+
+## How the stipend works
+
+The stipend is worked out from attendance when a page asks for it. It's never stored, and the app pays nothing.
+
+- A full day (9:00 to 4:00, onsite or remote) earns $7.50
+- A late day earns its share of the 7 hours, from the arrival time to 4:00. Arriving at 11:00 is 5 of 7 hours, so $5.36
+- An absent or excused day earns nothing, and a holiday has no day at all
+- Each day is rounded to the cent, then the days are added. The total starts again on the 1st of each month
+- A trainer sees only the days in their own cohorts, and the card says so when another cohort's days are left out
 
 ## Commands
 
@@ -190,10 +208,12 @@ Digital-Hub-Platform/
 ├── frontend/
 │   └── src/
 │       ├── pages/        one folder per feature, the same names as the backend modules
-│       ├── components/   shared pieces: Table, SidePanel, ConfirmDialog, StatusPill...
+│       ├── components/   shared pieces: Table, FormPage, SidePanel, ConfirmDialog, StatusPill...
 │       ├── api/          one client for every call, with the cookie refresh built in
 │       └── mocks/        fake API answers for tests and dev:mocks
-└── docs/erd/             the database diagram
+└── docs/
+    ├── erd/              the database diagram
+    └── postman/          one Postman collection for every route, with its guide
 ```
 
 Every backend feature follows the same five files. The **schema** checks what comes in, the **repository** holds the SQL, the **service** holds the rules, the **controller** reads the request and sends the answer, and the **routes** list the addresses and who can call them.
@@ -205,12 +225,15 @@ The database diagram is in [`docs/erd`](docs/erd/).
 | What                | Where                                                                                                     |
 | ------------------- | --------------------------------------------------------------------------------------------------------- |
 | API docs (Swagger)  | http://localhost:3000/api/docs while the backend runs                                                     |
-| Postman collections | [`backend/test`](backend/test/), one `*.postman_collection.json` per feature                              |
-| Database diagram    | [`docs/erd`](docs/erd/) as PDF, PNG and SVG                                                               |
+| Postman, all routes | [`docs/postman`](docs/postman/), one collection and a local environment, with a guide                     |
+| Postman, by feature | [`backend/test`](backend/test/), one `*.postman_collection.json` per feature, for repeat checks           |
+| Database diagram    | [`docs/erd`](docs/erd/) as PDF, PNG and SVG, and as text in [`erd.dbml`](backend/database/erd.dbml)       |
 | Design              | [Digital-Hub Platform design](https://claude.ai/artifact/PXwDwnXG8g53hYRvqiH4DH)                          |
 | Jira board          | [SCRUM board](https://mohammad-kassem.atlassian.net/jira/software/projects/SCRUM/boards/1) (team members) |
 
-To run a Postman collection, import it into Postman, keep `baseUrl` as `http://localhost:3000/api`, and run it with the backend started on a fresh `npm run db:reset`. Each collection signs in by itself.
+For the full collection, import both files from `docs/postman`, pick the **Digital-Hub Platform Local** environment, sign in from the Auth folder, and send requests one by one. Its [guide](docs/postman/README.md) explains the roles and how to turn on the requests that change data.
+
+The feature collections in `backend/test` sign in by themselves and run start to finish on a fresh `npm run db:reset`, ex: `npx newman run backend/test/SCRUM-38.postman_collection.json --env-var baseUrl=http://localhost:3000/api`.
 
 ## Left for later
 
@@ -236,6 +259,9 @@ These five parts are designed but not in this release. Most of their tables are 
 
 **`ECONNREFUSED` on port 5432 or 5433, or `db:reset` says it can't reach PostgreSQL**
 Docker Desktop is closed or the container stopped. Open Docker Desktop, wait for "Engine running", then `npm run db:up`.
+
+**A page or a test gives 500, and the backend log shows code `42703`**
+Your database is older than the code: a pull added a column. Run `npm run db:reset` once.
 
 **`JWT_ACCESS_SECRET must be set in .env`**
 Your `backend/.env` is missing the secret, or it's shorter than 32 characters. See step 2.
