@@ -18,7 +18,8 @@ function monthLabel(month: string) {
 }
 
 // The API calculates every amount. The card only sums the already rounded late amounts for display.
-function StipendDetails({ data }: { data: Stipend }) {
+// showMonth: only when the title doesn't already name the month ("Stipend this month")
+function StipendDetails({ data, showMonth }: { data: Stipend; showMonth: boolean }) {
   const lateCents = data.days.reduce(
     (sum, day) => sum + (day.status === 'Late' ? Math.round(day.amount * 100) : 0),
     0,
@@ -26,19 +27,25 @@ function StipendDetails({ data }: { data: Stipend }) {
   return (
     <>
       <p className="text-3xl font-bold text-heading">{money.format(data.total)}</p>
-      <p className="text-sm text-muted">{monthLabel(data.month)}</p>
+      {showMonth && <p className="text-sm text-muted">{monthLabel(data.month)}</p>}
       {data.days.length === 0 ? (
         <p className="text-sm text-muted">No attendance recorded for this month.</p>
       ) : (
         <div className="space-y-2 text-sm text-muted">
           <p>
-            {plural(data.fullDays, 'full day')}, {plural(data.lateDays, 'late day')} (
-            {money.format(lateCents / 100)})
+            {plural(data.fullDays, 'full day')}, {plural(data.lateDays, 'late day')}
+            {data.lateDays > 0 && ` (${money.format(lateCents / 100)})`}
           </p>
           <p>
             {plural(data.absentDays, 'absent day')}, {plural(data.excusedDays, 'excused day')}
           </p>
         </div>
+      )}
+      {data.partial && (
+        <p className="rounded-control bg-paper-2 px-3 py-2 text-sm text-ink">
+          Only the days in your cohorts. This trainee also has days in another cohort this month,
+          and those aren't counted here.
+        </p>
       )}
       <p className="text-sm text-muted">
         Earned from recorded attendance. This is not a payment record.
@@ -103,7 +110,7 @@ export function StipendCard({ traineeId }: { traineeId?: number }) {
           onRetry={result.reload}
         />
       ) : (
-        <StipendDetails data={data} />
+        <StipendDetails data={data} showMonth={staffView && month === currentMonth} />
       )}
     </section>
   )

@@ -17,6 +17,11 @@ export interface Stipend {
   days: (StipendMark & { amount: number })[]
 }
 
+// What the API sends: the stipend, and whether a trainer's view leaves out another cohort's days
+export interface StipendResponse extends Stipend {
+  partial: boolean
+}
+
 const FULL_DAY_CENTS = 750
 const START_MINUTES = 9 * 60
 const END_MINUTES = 16 * 60

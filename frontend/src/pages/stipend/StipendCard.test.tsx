@@ -13,6 +13,7 @@ const example: Stipend = {
   lateDays: 1,
   absentDays: 0,
   excusedDays: 0,
+  partial: false,
   days: [
     { date: '2026-12-01', status: 'Present', arrivalTime: null, amount: 7.5 },
     { date: '2026-12-02', status: 'Late', arrivalTime: '10:30', amount: 5.89 },
@@ -25,6 +26,7 @@ const empty: Stipend = {
   lateDays: 0,
   absentDays: 0,
   excusedDays: 0,
+  partial: false,
   days: [],
 }
 
@@ -41,6 +43,33 @@ describe('Monthly stipend', () => {
     expect(card.getByRole('heading', { name: 'Earned in December 2026' })).toBeInTheDocument()
     expect(card.getByText('1 full day, 1 late day ($5.89)')).toBeInTheDocument()
     expect(card.queryByLabelText('Stipend month')).not.toBeInTheDocument()
+    // The title already names the month, so it isn't repeated under the total
+    expect(card.queryByText('December 2026')).not.toBeInTheDocument()
+  })
+
+  it('leaves out the late amount when there are no late days', async () => {
+    const onTime: Stipend = { ...example, total: 7.5, lateDays: 0, days: [example.days[0]] }
+    server.use(http.get('*/api/me/stipend', () => HttpResponse.json({ data: onTime })))
+    renderApp('/home', 12)
+    const card = await stipend()
+    expect(await card.findByText('1 full day, 0 late days')).toBeInTheDocument()
+    expect(card.queryByText(/\(\$0\.00\)/)).not.toBeInTheDocument()
+  })
+
+  it("tells a trainer when another cohort's days are left out", async () => {
+    const id = { current: 0 }
+    server.use(
+      http.get('*/api/trainees/:id/stipend', ({ params }) => {
+        id.current = Number(params.id)
+        return HttpResponse.json({ data: { ...example, partial: true } })
+      }),
+    )
+    renderApp('/trainees/12', 3)
+    const card = await stipend()
+    expect(
+      await card.findByText(/Only the days in your cohorts\. This trainee also has days/),
+    ).toBeInTheDocument()
+    expect(id.current).toBe(12)
   })
 
   it('shows zero rather than a misleading error when no days are recorded', async () => {

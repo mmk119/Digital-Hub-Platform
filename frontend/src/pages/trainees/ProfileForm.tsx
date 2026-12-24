@@ -126,7 +126,8 @@ export function ProfileForm({ profile }: { profile: MyProfile }) {
               className={field}
               maxLength={500}
               {...bind('skills')}
-              aria-describedby="skills-help"
+              // The help line always, and the error too when there is one
+              aria-describedby={errors.skills ? 'skills-help skills-error' : 'skills-help'}
             />
             <FieldError id="skills-error" message={errors.skills?.message} />
             <p id="skills-help" className="mt-1 font-normal text-muted">

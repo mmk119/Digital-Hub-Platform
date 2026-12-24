@@ -3,7 +3,7 @@ import { randomInt, randomUUID } from 'node:crypto'
 import { test } from 'node:test'
 import { app } from '../src/app'
 import { pool } from '../src/db/database'
-import type { Stipend } from '../src/modules/stipend/stipendRules'
+import type { StipendResponse as Stipend } from '../src/modules/stipend/stipendRules'
 import { listen } from './helpers'
 
 test('Monthly stipend: attendance rules, month boundaries and role access', async (t) => {
@@ -107,6 +107,7 @@ test('Monthly stipend: attendance rules, month boundaries and role access', asyn
         lateDays: 2,
         absentDays: 2,
         excusedDays: 1,
+        partial: false,
         days: [
           { date: '2026-01-01', status: 'Present', arrivalTime: null, amount: 7.5 },
           { date: '2026-01-02', status: 'Late', arrivalTime: '10:30', amount: 5.89 },
@@ -201,6 +202,8 @@ test('Monthly stipend: attendance rules, month boundaries and role access', asyn
       lateDays: 1,
       absentDays: 0,
       excusedDays: 0,
+      // The outside trainer teaches only the second cohort, so the first one's days are left out
+      partial: true,
       days: [
         { date: '2026-01-08', status: 'Present', arrivalTime: null, amount: 7.5 },
         { date: '2026-01-09', status: 'Late', arrivalTime: '11:00', amount: 5.36 },
@@ -217,7 +220,7 @@ test('Monthly stipend: attendance rules, month boundaries and role access', asyn
 
     // Each trainer sees only the days and earnings from their own cohort.
     assert.equal(first.total, 18.75)
-    assert.deepEqual(await read(staff, trainer), first)
+    assert.deepEqual(await read(staff, trainer), { ...first, partial: true })
     assert.deepEqual(await read(staff, outside), secondOnly)
 
     // The trainee and unrestricted staff still see the entire month.
