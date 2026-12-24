@@ -96,3 +96,9 @@ it('stops bio and skills at the backend limits', async () => {
     '500',
   )
 })
+
+it('keeps the profile card full width up to its desktop limit', async () => {
+  showProfile()
+  const heading = await screen.findByRole('heading', { name: user.fullName })
+  expect(heading.closest('section')).toHaveClass('w-full', 'max-w-2xl')
+})
