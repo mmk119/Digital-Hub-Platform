@@ -3,6 +3,9 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { afterEach, expect, test, vi } from 'vitest'
 import { api, ApiError } from '../../api/client'
 import { AuthContext } from '../../auth/AuthContext'
+import { resetMockHolidays } from '../../mocks/holidays'
+import { renderApp } from '../../test/renderApp'
+import { todayInBeirut } from '../holidays/holidayRules'
 import { nowInBeirut } from './attendanceRules'
 import TakeAttendancePage from './TakeAttendancePage'
 
@@ -224,4 +227,15 @@ test('Puts a refused mark on its own row, and keeps a mark saved before the leav
   // Picking a mark clears the row error
   fireEvent.click(within(screen.getByRole('group', { name: 'Cara' })).getByText('Absent'))
   await waitFor(() => expect(within(cara).queryByRole('alert')).toBeNull())
+})
+
+test('on a holiday it shows a calm notice and no sheet (SCRUM-99)', async () => {
+  resetMockHolidays([{ date: todayInBeirut(), name: 'Christmas' }])
+  renderApp('/attendance', 3)
+  const notice = await screen.findByText(
+    "Today is a holiday: Christmas. There's no attendance to take.",
+  )
+  expect(notice).toHaveAttribute('role', 'status')
+  expect(screen.queryByText('Save attendance')).not.toBeInTheDocument()
+  expect(screen.queryByText('Mark everyone present')).not.toBeInTheDocument()
 })

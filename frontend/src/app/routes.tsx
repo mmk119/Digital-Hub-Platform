@@ -14,6 +14,7 @@ import CompanyProfilePage from '../pages/companies/CompanyProfilePage'
 import HiringRequestDetailPage from '../pages/companies/HiringRequestDetailPage'
 import HiringRequestsPage from '../pages/companies/HiringRequestsPage'
 import NewHiringRequestPage from '../pages/companies/NewHiringRequestPage'
+import HolidaysPage from '../pages/holidays/HolidaysPage'
 import TraineeHomePage from '../pages/home/TraineeHomePage'
 import MatchingPage from '../pages/matching/MatchingPage'
 import OverviewPage from '../pages/overview/OverviewPage'
@@ -95,6 +96,14 @@ export const APP_ROUTES: AppRoute[] = [
     page: <AbsenceRequestsPage />,
     roles: STAFF,
     menu: STAFF,
+  },
+  // SCRUM-99: the holiday list, kept by the director and the admin
+  {
+    path: '/holidays',
+    title: 'Holidays',
+    page: <HolidaysPage />,
+    roles: ['Director', 'Admin'],
+    menu: ['Director', 'Admin'],
   },
   // Abdalaziz
   {

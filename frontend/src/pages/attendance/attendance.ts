@@ -16,6 +16,8 @@ export type Day = {
   cohortId: number
   date: string
   mode: 'Onsite' | 'Remote'
+  // SCRUM-99: set when the date is a holiday, so the page shows a notice instead of the sheet
+  holiday: { date: string; name: string } | null
   records: Entry[]
 }
 export type Cohort = { cohortId: number; cohortNumber: number; today: string }

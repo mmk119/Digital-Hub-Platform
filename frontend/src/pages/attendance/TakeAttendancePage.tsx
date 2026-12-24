@@ -98,6 +98,14 @@ function Attendance({ cohorts }: { cohorts: Cohort[] }) {
         <StateBox>
           <ErrorState message={result.error} onRetry={result.reload} />
         </StateBox>
+      ) : day?.holiday ? (
+        // SCRUM-99: no class on a holiday, so there is no sheet to fill in
+        <p
+          role="status"
+          className="rounded-card border border-line bg-brand-tint px-5 py-4 text-[17px] font-semibold text-brand-dark"
+        >
+          Today is a holiday: {day.holiday.name}. There's no attendance to take.
+        </p>
       ) : day?.records.length ? (
         <AttendanceForm
           key={cohortId}

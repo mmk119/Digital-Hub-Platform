@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw'
 import type { Day, Entry } from '../pages/attendance/attendance'
 import { signedInUser } from './auth'
 import { excelFile } from './excelFile'
+import { holidayOn } from './holidays'
 
 const names = ['Mohammad Kassem', 'Lina Saleh', 'Jeneen Abou Laila', 'Nour Ahmad']
 function today() {
@@ -14,6 +15,7 @@ function draft(): Day {
     dayId: null,
     cohortId: 4,
     mode: 'Onsite',
+    holiday: null,
     records: names.map((fullName, i) => ({
       traineeId: 10 + i,
       fullName,
@@ -28,6 +30,12 @@ let day = draft()
 async function save(request: Request) {
   const input = (await request.json()) as Pick<Day, 'date' | 'mode' | 'records'>
   const creating = day.dayId === null
+  const holiday = holidayOn(input.date)
+  if (holiday)
+    return HttpResponse.json(
+      { error: `${holiday.name} is a holiday, so attendance isn't taken.` },
+      { status: 400 },
+    )
   // The same leave rules as the API (SCRUM-98), with the error on the row
   const details = input.records.flatMap((record, index) => {
     const onLeave = day.records.find((row) => row.traineeId === record.traineeId)?.approvedLeave
@@ -96,7 +104,7 @@ export const attendanceHandlers = [
   ),
   http.get('*/api/cohorts/4/attendance-days/:date', () => {
     if (day.date !== today()) day = draft()
-    return HttpResponse.json({ data: day })
+    return HttpResponse.json({ data: { ...day, holiday: holidayOn(day.date) } })
   }),
   http.post('*/api/cohorts/4/attendance-days', ({ request }) =>
     day.dayId
