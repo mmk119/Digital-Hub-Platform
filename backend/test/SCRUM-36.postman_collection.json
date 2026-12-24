@@ -295,10 +295,10 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('Expected 200', () => pm.response.to.have.status(200))",
-              "const data = pm.response.json().data",
-              "pm.test('Request is Sent', () => pm.expect(data.request.status).to.eql('Sent'))",
-              "pm.test('Sent count matches the Sent rows', () => pm.expect(data.matches.filter((m) => m.status === 'Sent').length).to.eql(data.sent))",
-              "pm.test('No Suggested left', () => pm.expect(data.matches.some((m) => m.status === 'Suggested')).to.eql(false))"
+              "const sent = pm.response.json().data",
+              "pm.test('Request is Sent', () => pm.expect(sent.request.status).to.eql('Sent'))",
+              "pm.test('Sent count matches the Sent rows', () => pm.expect(sent.matches.filter((m) => m.status === 'Sent').length).to.eql(sent.sent))",
+              "pm.test('No Suggested left', () => pm.expect(sent.matches.some((m) => m.status === 'Suggested')).to.eql(false))"
             ]
           }
         }
