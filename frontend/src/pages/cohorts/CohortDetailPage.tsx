@@ -3,7 +3,7 @@
 // trainees to a cohort that isn't closed. Trainers only read.
 
 import { useDeferredValue, useRef, useState, type KeyboardEvent } from 'react'
-import { Link, useLocation, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { api, ApiError, errorMessage } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
 import {
@@ -18,9 +18,8 @@ import {
   type Column,
 } from '../../components'
 import { useApi } from '../../hooks/useApi'
-import { AddTraineePanel } from './AddTraineePanel'
+import { useNotice } from '../../hooks/useNotice'
 import { AssignStaffPanel } from './AssignStaffPanel'
-import { CohortFormPanel } from './CohortFormPanel'
 import {
   ENROLLMENT_STATUSES,
   POSITION_LABELS,
@@ -129,15 +128,14 @@ function attendanceSummary(cohort: CohortDetail): string | null {
 
 export default function CohortDetailPage() {
   const { cohortId } = useParams()
-  const location = useLocation()
+  const navigate = useNavigate()
   const { user } = useAuth()
   const isDirector = user?.role === 'Director'
 
   const [tab, setTab] = useState<Tab>('Trainees')
-  const [notice, setNotice] = useState<string | null>(
-    (location.state as { notice?: string } | null)?.notice ?? null,
-  )
-  const [panel, setPanel] = useState<'edit' | 'assign' | 'addTrainee' | null>(null)
+  const [notice, setNotice] = useNotice()
+  // Editing the cohort and adding a trainee open their own pages; assigning staff stays a panel
+  const [panel, setPanel] = useState<'assign' | null>(null)
   const [removing, setRemoving] = useState<CohortStaffMember | null>(null)
   const [removeSaving, setRemoveSaving] = useState(false)
   const [removeError, setRemoveError] = useState<string | null>(null)
@@ -298,10 +296,7 @@ export default function CohortDetailPage() {
             <>
               <Button
                 variant="secondary"
-                onClick={() => {
-                  setNotice(null)
-                  setPanel('edit')
-                }}
+                onClick={() => navigate(`/cohorts/${cohort.cohortId}/edit`)}
               >
                 Edit cohort
               </Button>
@@ -395,12 +390,7 @@ export default function CohortDetailPage() {
                   </select>
                 </div>
                 {canAddTrainees && (
-                  <Button
-                    onClick={() => {
-                      setNotice(null)
-                      setPanel('addTrainee')
-                    }}
-                  >
+                  <Button onClick={() => navigate(`/cohorts/${cohort.cohortId}/trainees/new`)}>
                     Add trainee
                   </Button>
                 )}
@@ -462,27 +452,6 @@ export default function CohortDetailPage() {
           )}
         </div>
       </div>
-
-      {panel === 'edit' && (
-        <CohortFormPanel
-          cohort={cohort}
-          onClose={() => setPanel(null)}
-          onSaved={() => saved('Changes saved.')}
-        />
-      )}
-
-      {panel === 'addTrainee' && (
-        <AddTraineePanel
-          cohort={cohort}
-          onClose={() => setPanel(null)}
-          onSaved={(message) => {
-            // Clear the filters so the new trainee is in the list
-            setSearch('')
-            setEnrollment('')
-            saved(message)
-          }}
-        />
-      )}
 
       {panel === 'assign' && (
         <AssignStaffPanel

@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { api } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
 import { initials } from '../../auth/roles'
 import { Button, Table, type Column } from '../../components'
 import { SearchIcon } from '../../components/icons'
 import { useApi } from '../../hooks/useApi'
-import { CompanyForm } from './CompanyForm'
+import { useNotice } from '../../hooks/useNotice'
 import type { CompanyListItem } from './types'
 
 const columns: Column<CompanyListItem>[] = [
@@ -65,8 +65,9 @@ export default function CompaniesPage() {
   const [search, setSearch] = useState('')
   const [field, setField] = useState('')
   const [location, setLocation] = useState('')
-  const [adding, setAdding] = useState(false)
-  const [saved, setSaved] = useState(false)
+  const navigate = useNavigate()
+  // "Company added successfully." after the add company page saves
+  const [saved, setSaved] = useNotice()
 
   const canManage = user?.role === 'Director' || user?.role === 'EmploymentOfficer'
 
@@ -107,15 +108,8 @@ export default function CompaniesPage() {
   }
 
   function openAddForm() {
-    setSaved(false)
-    setAdding(true)
-  }
-
-  function companySaved() {
-    setAdding(false)
-    setSaved(true)
-    clearFilters()
-    result.reload()
+    setSaved(null)
+    navigate('/companies/new')
   }
 
   return (
@@ -152,7 +146,7 @@ export default function CompaniesPage() {
           role="status"
           className="rounded-control border border-ok bg-ok-tint px-4 py-3 text-sm text-ok"
         >
-          Company added successfully.
+          {saved}
         </p>
       )}
 
@@ -232,10 +226,6 @@ export default function CompaniesPage() {
               }
         }
       />
-
-      {adding && canManage && (
-        <CompanyForm onClose={() => setAdding(false)} onSaved={companySaved} />
-      )}
     </section>
   )
 }

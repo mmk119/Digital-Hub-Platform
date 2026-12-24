@@ -7,9 +7,12 @@ import AbsenceRequestsPage from '../pages/attendance/AbsenceRequestsPage'
 import MyAttendancePage from '../pages/attendance/MyAttendancePage'
 import RegisterPage from '../pages/attendance/RegisterPage'
 import TakeAttendancePage from '../pages/attendance/TakeAttendancePage'
+import AddTraineePage from '../pages/cohorts/AddTraineePage'
 import CohortDetailPage from '../pages/cohorts/CohortDetailPage'
+import CohortFormPage from '../pages/cohorts/CohortFormPage'
 import CohortsPage from '../pages/cohorts/CohortsPage'
 import CompaniesPage from '../pages/companies/CompaniesPage'
+import CompanyFormPage from '../pages/companies/CompanyFormPage'
 import CompanyProfilePage from '../pages/companies/CompanyProfilePage'
 import HiringRequestDetailPage from '../pages/companies/HiringRequestDetailPage'
 import HiringRequestsPage from '../pages/companies/HiringRequestsPage'
@@ -19,6 +22,7 @@ import TraineeHomePage from '../pages/home/TraineeHomePage'
 import MatchingPage from '../pages/matching/MatchingPage'
 import OverviewPage from '../pages/overview/OverviewPage'
 import PlacementsPage from '../pages/placements/PlacementsPage'
+import StaffFormPage from '../pages/staff/StaffFormPage'
 import StaffPage from '../pages/staff/StaffPage'
 import MyProfilePage from '../pages/trainees/MyProfilePage'
 import TraineeProfilePage from '../pages/trainees/TraineeProfilePage'
@@ -66,6 +70,20 @@ export const APP_ROUTES: AppRoute[] = [
   // Mohammad
   { path: '/cohorts', title: 'Cohorts', page: <CohortsPage />, roles: STAFF, menu: STAFF },
   { path: '/cohorts/:cohortId', title: 'Cohort', page: <CohortDetailPage />, roles: STAFF },
+  // SCRUM-107: the create and edit forms open on their own page
+  { path: '/cohorts/new', title: 'Create cohort', page: <CohortFormPage />, roles: ['Director'] },
+  {
+    path: '/cohorts/:cohortId/edit',
+    title: 'Edit cohort',
+    page: <CohortFormPage />,
+    roles: ['Director'],
+  },
+  {
+    path: '/cohorts/:cohortId/trainees/new',
+    title: 'Add trainee',
+    page: <AddTraineePage />,
+    roles: ['Director', 'Admin'],
+  },
   { path: '/trainees', title: 'Trainees', page: <TraineesPage />, roles: STAFF, menu: STAFF },
   // Jeneen
   {
@@ -81,6 +99,18 @@ export const APP_ROUTES: AppRoute[] = [
     page: <StaffPage />,
     roles: ['Director', 'Admin'],
     menu: ['Director', 'Admin'],
+  },
+  {
+    path: '/staff/new',
+    title: 'Create staff account',
+    page: <StaffFormPage />,
+    roles: ['Director', 'Admin'],
+  },
+  {
+    path: '/staff/:staffId/edit',
+    title: 'Edit staff account',
+    page: <StaffFormPage />,
+    roles: ['Director', 'Admin'],
   },
   // Jeneen
   {
@@ -118,6 +148,19 @@ export const APP_ROUTES: AppRoute[] = [
     title: 'Company profile',
     page: <CompanyProfilePage />,
     roles: ['Director', 'Admin', 'EmploymentOfficer'],
+  },
+  // SCRUM-107: adding and editing a company open on their own page
+  {
+    path: '/companies/new',
+    title: 'Add company',
+    page: <CompanyFormPage />,
+    roles: ['Director', 'EmploymentOfficer'],
+  },
+  {
+    path: '/companies/:companyId/edit',
+    title: 'Edit company',
+    page: <CompanyFormPage />,
+    roles: ['Director', 'EmploymentOfficer'],
   },
   {
     path: '/hiring-requests',

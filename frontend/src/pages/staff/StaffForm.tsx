@@ -1,13 +1,13 @@
-// Staff accounts page: the side panel to create an account, or to edit and turn one off.
+// Staff accounts: the form to create an account, or to edit and turn one off, on its own page.
 
 import { useId, useState, type FormEvent } from 'react'
 import { api, errorMessage, fieldErrorsOf } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
 import { ROLE_LABELS } from '../../auth/roles'
-import { Button, ConfirmDialog, Field, SidePanel, StatusPill } from '../../components'
+import { Button, ConfirmDialog, Field, FormPage, StatusPill } from '../../components'
 import { STAFF_ROLES, staffRoleLabel, type StaffMember, type StaffRole } from './staffTypes'
 
-interface StaffFormPanelProps {
+interface StaffFormProps {
   // null to create a new account
   member: StaffMember | null
   onClose: () => void
@@ -15,7 +15,7 @@ interface StaffFormPanelProps {
   onSaved: (notice: string) => void
 }
 
-export function StaffFormPanel({ member, onClose, onSaved }: StaffFormPanelProps) {
+export function StaffForm({ member, onClose, onSaved }: StaffFormProps) {
   const { user } = useAuth()
   const formId = useId()
   const isNew = member === null
@@ -84,10 +84,11 @@ export function StaffFormPanel({ member, onClose, onSaved }: StaffFormPanelProps
   const title = isNew ? 'Create staff account' : 'Edit staff account'
 
   return (
-    <SidePanel
-      open
+    <FormPage
       title={title}
-      onClose={onClose}
+      back={{ to: '/staff', label: 'Staff accounts' }}
+      heading={member?.fullName}
+      description={member ? staffRoleLabel(member) : undefined}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
@@ -268,6 +269,6 @@ export function StaffFormPanel({ member, onClose, onSaved }: StaffFormPanelProps
         They're signed out right away and can't sign in until it's turned on again. Nothing is
         deleted.
       </ConfirmDialog>
-    </SidePanel>
+    </FormPage>
   )
 }

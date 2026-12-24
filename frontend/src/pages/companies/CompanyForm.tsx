@@ -1,6 +1,7 @@
+// Companies: the form to add a company or edit one, on its own page.
 import { useId, useState, type FormEvent } from 'react'
 import { api, ApiError, errorMessage } from '../../api/client'
-import { Button, SidePanel } from '../../components'
+import { Button, FormPage } from '../../components'
 import type { Company, CompanyBody } from './types'
 
 interface CompanyFormProps {
@@ -121,10 +122,14 @@ export function CompanyForm({ company, onClose, onSaved }: CompanyFormProps) {
   }
 
   return (
-    <SidePanel
-      open
+    <FormPage
       title={title}
-      onClose={close}
+      back={
+        company
+          ? { to: `/companies/${company.companyId}`, label: company.companyName }
+          : { to: '/companies', label: 'Companies' }
+      }
+      heading={company?.companyName}
       footer={
         <>
           <Button variant="secondary" disabled={saving} onClick={close}>
@@ -241,6 +246,6 @@ export function CompanyForm({ company, onClose, onSaved }: CompanyFormProps) {
           )}
         </fieldset>
       </form>
-    </SidePanel>
+    </FormPage>
   )
 }

@@ -26,7 +26,8 @@ async function openProfile(userId = 1) {
 async function openEditForm(browser: ReturnType<typeof userEvent.setup>) {
   await browser.click(screen.getByRole('button', { name: 'Edit company' }))
 
-  return within(screen.getByRole('dialog', { name: 'Edit company' }))
+  // The form opens on its own page (SCRUM-107)
+  return within(await screen.findByRole('region', { name: 'Edit company' }))
 }
 
 function mockPlacementOutcomes(outcomes: CompanyProfile['placements'][number]['outcome'][]) {
@@ -367,7 +368,8 @@ describe('Company profile page', () => {
 
     expect(screen.getAllByText('Sidon').length).toBeGreaterThan(0)
 
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByText('Changes saved.')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Edit company' })).not.toBeInTheDocument()
 
     // Updating company details must not remove its track record.
     expect(screen.getByText('100%')).toBeInTheDocument()
@@ -391,7 +393,7 @@ describe('Company profile page', () => {
       'A company with this name already exists.',
     )
 
-    expect(screen.getByRole('dialog', { name: 'Edit company' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Edit company' })).toBeInTheDocument()
   })
 
   it('cancels editing without changing the company', async () => {
@@ -406,9 +408,12 @@ describe('Company profile page', () => {
 
     await browser.click(form.getByRole('button', { name: 'Cancel' }))
 
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    // Something was typed, so it asks first
+    const ask = await screen.findByRole('alertdialog', { name: 'Discard your changes?' })
+    await browser.click(within(ask).getByRole('button', { name: 'Discard changes' }))
 
-    expect(screen.getByRole('heading', { name: 'Cedar Code Studio' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Cedar Code Studio' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Edit company' })).not.toBeInTheDocument()
 
     expect(screen.queryByText('Unsaved Company')).not.toBeInTheDocument()
   })
