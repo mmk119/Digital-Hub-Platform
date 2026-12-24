@@ -2,7 +2,7 @@
 
 A single Postman v2.1 collection for the Digital-Hub Platform release API, based on `dev` commit `5387eae`. It consolidates examples from the existing SCRUM-36, SCRUM-38, SCRUM-95, SCRUM-102 and SCRUM-103 collections and covers the remaining routes from their Express controllers, schemas and Swagger documentation.
 
-The collection has 14 folders and 78 saved requests, representing 64 distinct HTTP method/path pairs (62 module routes, health and the raw OpenAPI document). Repeated requests illustrate role-specific sign-in, both JD input methods, matching transitions, company answers and selected negative cases. The Swagger UI at `/api/docs` is a browser page, not an additional REST operation.
+The collection has 15 folders and 82 saved requests, representing 66 distinct HTTP method/path pairs (64 module routes, health and the raw OpenAPI document). Repeated requests illustrate role-specific sign-in, both JD input methods, matching transitions, company answers and selected negative cases. The Swagger UI at `/api/docs` is a browser page, not an additional REST operation.
 
 ## Setup
 
@@ -24,6 +24,8 @@ The collection has 14 folders and 78 saved requests, representing 64 distinct HT
 | Trainee | `jeneen.aboulaila@digitalhub.test` or `bilal.odeh@digitalhub.test` | Home, own attendance, own absence requests, own profile and CV |
 
 The route descriptions explain the precise access rules. All access is enforced by the server, not Postman.
+
+SCRUM-101: The Stipend folder reads earned amounts only. Sign in as a trainee for `/me/stipend`, or as Director, Admin or an assigned Trainer for `/trainees/:id/stipend`. The Employment Officer example expects 403. Omit the month to use the current Beirut month or override `month` in the environment for a historical month. No payments or database writes are performed.
 
 ## Variables and writes
 

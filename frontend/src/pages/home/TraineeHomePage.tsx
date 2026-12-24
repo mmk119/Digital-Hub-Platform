@@ -8,6 +8,7 @@ import { useApi } from '../../hooks/useApi'
 import { Motif } from '../overview/OverviewSections'
 import { beirutHour, greeting } from '../overview/overviewTypes'
 import type { TraineeHome } from './types'
+import { StipendCard } from '../stipend/StipendCard'
 
 function HomeCard({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -170,6 +171,8 @@ export default function TraineeHomePage() {
         <HomeCard title="Placement status">
           <PlacementStatus placement={data.placement} />
         </HomeCard>
+
+        <StipendCard key={user?.userId} />
       </div>
     </div>
   )
