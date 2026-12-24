@@ -4,6 +4,7 @@ import { cohortHandlers } from './cohorts'
 import { companyHandlers } from './companies'
 import { hiringRequestHandlers } from './hiringRequests'
 import { matchingHandlers } from './matching'
+import { myAttendanceHandlers } from './myAttendance'
 import { myProfileHandlers } from './myProfile'
 import { overviewHandlers } from './overview'
 import { placementHandlers } from './placements'
@@ -16,6 +17,7 @@ export const handlers = [
   ...attendanceHandlers,
   ...cohortHandlers,
   ...traineeHandlers,
+  ...myAttendanceHandlers,
   ...myProfileHandlers,
   ...staffHandlers,
   ...companyHandlers,

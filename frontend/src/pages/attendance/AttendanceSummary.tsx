@@ -42,6 +42,7 @@ export default function AttendanceSummary({ month, attendance, onMonthChange }: 
         <div className="space-y-1">
           <h2 className="text-xl font-bold text-heading">{monthLabel}</h2>
 
+          {rate === null && days.length > 0 && <p className="text-muted">No rate yet</p>}
           {rate !== null && (
             <p className="text-muted">
               {rate}% so far. Present {presentCount} {presentCount === 1 ? 'day' : 'days'}, late{' '}
@@ -66,6 +67,12 @@ export default function AttendanceSummary({ month, attendance, onMonthChange }: 
           )}
         </div>
       </div>
+
+      {days.some((day) => day.status === null) && (
+        <p className="text-sm text-muted">
+          Days shown as “Not marked” count as absent in your attendance rate.
+        </p>
+      )}
 
       {/* Monthly attendance against the configured minimum. */}
       {rate !== null && (

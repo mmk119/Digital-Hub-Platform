@@ -1,14 +1,13 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, expect, test, vi } from 'vitest'
-import { api, ApiError } from '../../api/client'
+import { http, HttpResponse } from 'msw'
+import { expect, test, vi } from 'vitest'
+import { server } from '../../mocks/server'
+import { mockSignIn } from '../../mocks/auth'
+import type { AuthUser } from '../../auth/roles'
 import { AuthContext } from '../../auth/AuthContext'
 import MyAttendancePage from './MyAttendancePage'
 import { earliestAbsenceDate } from './absenceRules'
 import type { MyAttendance, MyAbsenceRequest } from './myAttendanceTypes'
-
-afterEach(() => {
-  vi.restoreAllMocks()
-})
 
 const today = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Asia/Beirut',
@@ -58,20 +57,34 @@ const pendingRequest: MyAbsenceRequest = {
   createdAt: `${today} 08:05:00`,
 }
 
+const user: AuthUser = {
+  userId: 12,
+  fullName: 'Jeneen Abou Laila',
+  role: 'Trainee',
+  email: 'jeneen.aboulaila@digitalhub.test',
+  isLead: false,
+}
+
 function openPage(attendanceData: MyAttendance = attendance, requests: MyAbsenceRequest[] = []) {
-  const user = {
-    userId: 12,
-    fullName: 'Jeneen Abou Laila',
-    role: 'Trainee' as const,
-    email: 'jeneen.aboulaila@digitalhub.test',
-    isLead: false,
-  }
+  const months: (string | null)[] = []
+  server.use(
+    http.get('*/api/me/attendance', ({ request }) => {
+      const month = new URL(request.url).searchParams.get('month')
+      months.push(month)
+      return HttpResponse.json({
+        data: month === currentMonth ? attendanceData : { days: [], rate: null, minRate: 80 },
+      })
+    }),
+  )
+  if (requests.length)
+    server.use(http.get('*/api/me/absence-requests', () => HttpResponse.json({ data: requests })))
 
-  const get = vi
-    .spyOn(api, 'get')
-    .mockResolvedValueOnce({ data: attendanceData })
-    .mockResolvedValueOnce({ data: requests })
+  renderPage()
+  return months
+}
 
+function renderPage() {
+  mockSignIn(user.userId)
   render(
     <AuthContext.Provider
       value={{
@@ -83,8 +96,6 @@ function openPage(attendanceData: MyAttendance = attendance, requests: MyAbsence
       <MyAttendancePage />
     </AuthContext.Provider>,
   )
-
-  return get
 }
 
 async function openAbsencePanel() {
@@ -111,25 +122,40 @@ function fillForm(panel: HTMLElement, startDate: string, endDate: string, reason
   })
 }
 
+test('loads the current month and history with the shared demo handlers', async () => {
+  renderPage()
+  await screen.findByText('Attendance: 100%')
+  await screen.findByText('No absence requests yet.')
+})
+
 // 1. Load personal attendance.
 test('requests attendance for the current month without a trainee ID', async () => {
-  const get = openPage()
+  const months = openPage()
 
   await screen.findByText('Attendance: 66.7%')
 
-  expect(get).toHaveBeenCalledWith(
-    '/me/attendance',
-    expect.objectContaining({
-      query: { month: currentMonth },
-    }),
-  )
+  expect(months).toEqual([currentMonth])
+})
 
-  expect(get).toHaveBeenCalledWith(
-    '/me/absence-requests',
-    expect.objectContaining({
-      signal: expect.anything(),
-    }),
-  )
+test('shows no rate or warning for an excused-only month', async () => {
+  openPage({
+    ...attendance,
+    days: [{ date: today, mode: 'Onsite', status: 'Excused', arrivalTime: null }],
+    rate: null,
+  })
+  await screen.findByText('No rate yet')
+  expect(screen.queryByRole('progressbar')).toBeNull()
+  expect(screen.queryByText(/Your attendance is below/)).toBeNull()
+})
+
+test('explains how unmarked days affect the rate', async () => {
+  openPage({
+    ...attendance,
+    days: [{ date: today, mode: 'Onsite', status: null, arrivalTime: null }],
+    rate: 0,
+  })
+  await screen.findByText(/Not marked.*count as absent/)
+  expect(screen.getByText('Attendance: 0%')).toBeTruthy()
 })
 
 // 2. Display attendance information.
@@ -194,7 +220,7 @@ test('shows an empty state when no attendance exists', async () => {
 
 // 7. Change the selected month.
 test('loads the previous month when changing months', async () => {
-  const get = openPage()
+  const months = openPage()
 
   await screen.findByText('Attendance: 66.7%')
 
@@ -204,14 +230,6 @@ test('loads the previous month when changing months', async () => {
 
   const previousMonth = previousDate.toISOString().slice(0, 7)
 
-  get.mockResolvedValueOnce({
-    data: {
-      days: [],
-      rate: null,
-      minRate: 80,
-    },
-  })
-
   fireEvent.click(
     screen.getByRole('button', {
       name: 'Previous month',
@@ -220,12 +238,7 @@ test('loads the previous month when changing months', async () => {
 
   await screen.findByText('No attendance recorded this month.')
 
-  expect(get).toHaveBeenLastCalledWith(
-    '/me/attendance',
-    expect.objectContaining({
-      query: { month: previousMonth },
-    }),
-  )
+  expect(months).toEqual([currentMonth, previousMonth])
 
   expect(screen.getByRole('button', { name: 'Next month' })).toBeTruthy()
 })
@@ -296,11 +309,7 @@ test('sets the minimum start date to seven days ago', async () => {
 
 // 12. Submit a valid request and refresh the history.
 test('submits an absence request and displays Pending in history', async () => {
-  const get = openPage()
-
-  const post = vi.spyOn(api, 'post').mockResolvedValue({
-    data: pendingRequest,
-  })
+  openPage()
 
   const panel = await openAbsencePanel()
 
@@ -314,19 +323,7 @@ test('submits an absence request and displays Pending in history', async () => {
     expect(button.hasAttribute('disabled')).toBe(false)
   })
 
-  get.mockResolvedValueOnce({
-    data: [pendingRequest],
-  })
-
   fireEvent.click(button)
-
-  await waitFor(() => {
-    expect(post).toHaveBeenCalledWith('/me/absence-requests', {
-      startDate: today,
-      endDate: today,
-      reason: 'I have a medical appointment.',
-    })
-  })
 
   expect(
     await screen.findByText('Absence request submitted successfully. Status: Pending.'),
@@ -338,6 +335,7 @@ test('submits an absence request and displays Pending in history', async () => {
     name: 'My absence requests',
   })
 
+  expect(within(table).getByText(pendingRequest.reason)).toBeTruthy()
   expect(within(table).getByText('Pending')).toBeTruthy()
   expect(within(table).getByText('Awaiting review')).toBeTruthy()
 })
@@ -348,13 +346,13 @@ test('shows a 400 API error under the start date field', async () => {
 
   const message = 'You can request an absence for the last 7 days at most.'
 
-  vi.spyOn(api, 'post').mockRejectedValue(
-    new ApiError(400, message, [
-      {
-        field: 'startDate',
-        message,
-      },
-    ]),
+  server.use(
+    http.post('*/api/me/absence-requests', () =>
+      HttpResponse.json(
+        { error: message, details: [{ field: 'startDate', message }] },
+        { status: 400 },
+      ),
+    ),
   )
 
   const panel = await openAbsencePanel()

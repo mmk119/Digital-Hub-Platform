@@ -1,10 +1,6 @@
 // Types for the trainee's personal attendance and absence history.
 
-export type AttendanceStatus =
-  | 'Present'
-  | 'Late'
-  | 'Absent'
-  | 'Excused'
+export type AttendanceStatus = 'Present' | 'Late' | 'Absent' | 'Excused'
 
 export type AttendanceMode = 'Onsite' | 'Remote'
 
