@@ -3,6 +3,7 @@ import { cleanup } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 import { mockSignIn } from '../mocks/auth'
 import { resetMockCohorts } from '../mocks/cohorts'
+import { resetMockHolidays } from '../mocks/holidays'
 import { resetMockMatching } from '../mocks/matching'
 import { resetMockMyAttendance } from '../mocks/myAttendance'
 import { server } from '../mocks/server'
@@ -22,6 +23,7 @@ afterEach(() => {
   resetMockMatching()
   resetMockTrainees()
   resetMockSettings()
+  resetMockHolidays()
   window.localStorage.clear()
 })
 afterAll(() => server.close())

@@ -66,6 +66,8 @@ test('Monthly register counts Present and Late over enrolled days and checks sta
     '2026-12-03': 'Excused',
     '2026-12-04': 'Absent',
   })
+  // SCRUM-98: the arrival time of each Late day, for the cell's title
+  assert.deepEqual(data.trainees[0].arrivals, { '2026-12-02': '09:15' })
   await t.test('a trainee who leaves mid-month keeps full credit for enrolled days', async () => {
     await pool.query(
       `UPDATE Enrollments SET JoinedAt='2026-12-02', LeftAt='2026-12-08', Status='Dropped'
@@ -102,7 +104,7 @@ test('Monthly register counts Present and Late over enrolled days and checks sta
       [id],
     )
     const { data: gap } = await (await get('2026-12')).json()
-    assert.deepEqual(gap.trainees, [{ ...data.trainees[0], marks: {}, rate: null }])
+    assert.deepEqual(gap.trainees, [{ ...data.trainees[0], marks: {}, arrivals: {}, rate: null }])
   })
   const settings = await pool.query(
     "SELECT SettingValue FROM Settings WHERE SettingKey='min_attendance_rate'",

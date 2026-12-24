@@ -6,10 +6,11 @@ import { app } from '../src/app'
 import { pool } from '../src/db/database'
 import { withTransaction } from '../src/db/transaction'
 import { replaceDay, insertRecords } from '../src/modules/attendance/attendanceRepository'
-import { listen } from './helpers'
+import { clearRecentHolidays, listen } from './helpers'
 
 test('Attendance commits the whole class and rolls back failed writes', async (t) => {
   const server = await listen(app)
+  await clearRecentHolidays(pool)
   const users: number[] = []
   let cohortId: number | undefined
   t.after(async () => {
@@ -94,7 +95,12 @@ test('Attendance commits the whole class and rolls back failed writes', async (t
   assert.equal((await duplicate.json()).error, 'Attendance for this day is already taken.')
   assert.equal((await call(edit, 'PUT', body, 4)).status, 404)
   assert.equal((await call(edit, 'PUT', { ...body, date: yesterday })).status, 400)
-  const past = await call(path, 'POST', { ...body, date: yesterday })
+  // Bea's approved leave covers today only, so yesterday she can't be Excused (SCRUM-98)
+  const past = await call(path, 'POST', {
+    ...body,
+    date: yesterday,
+    records: [late, { ...excused, status: 'Absent' }],
+  })
   assert.equal(past.status, 201)
   const pastId = (await past.json()).data.dayId
   assert.equal(

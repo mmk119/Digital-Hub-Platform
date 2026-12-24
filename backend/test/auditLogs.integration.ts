@@ -7,7 +7,7 @@ import { after, before, test } from 'node:test'
 import bcrypt from 'bcryptjs'
 import { app } from '../src/app'
 import { pool } from '../src/db/database'
-import { listen } from './helpers'
+import { clearRecentHolidays, listen } from './helpers'
 
 const DIRECTOR = 1
 const TRAINER = 3
@@ -20,6 +20,7 @@ const cohorts: number[] = []
 
 before(async () => {
   ;({ baseUrl, close } = await listen(app))
+  await clearRecentHolidays(pool)
 })
 
 after(async () => {

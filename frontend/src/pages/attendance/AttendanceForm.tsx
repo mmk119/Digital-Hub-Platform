@@ -3,15 +3,16 @@
 // something really changed, and each changed trainee's row is marked. Zod checks the rules.
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useState } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
+import { useForm, useWatch, type Control } from 'react-hook-form'
 import { api, ApiError, errorMessage } from '../../api/client'
 import {
   attendanceForm,
+  lateBy,
   nowInBeirut,
   type AttendanceValues,
   type CheckedAttendance,
 } from './attendanceRules'
-import { marks, type Day, type Mark } from './attendance'
+import { choices, marks, type Day, type Entry, type Mark } from './attendance'
 
 const colors: Record<Mark, string> = {
   Present: 'border-ok bg-ok-tint text-ok',
@@ -28,6 +29,29 @@ type Props = {
   reload: () => void
 }
 
+// "1h 30m late" next to the arrival time, read while the trainer types (SCRUM-98)
+function LateBy({ control, index }: { control: Control<AttendanceValues>; index: number }) {
+  const arrivalTime = useWatch({ control, name: `records.${index}.arrivalTime` })
+  const late = lateBy(arrivalTime)
+  return late ? <span className="text-sm font-semibold text-warn">{late} late</span> : null
+}
+
+// A trainee on approved leave has no buttons, only their mark (rarely one saved before the approval)
+function LockedMark({ trainee }: { trainee: Entry }) {
+  const { status, arrivalTime } = trainee
+  const text =
+    status === 'Excused'
+      ? 'Excused, leave approved'
+      : `${status}${status === 'Late' && arrivalTime ? ` at ${arrivalTime}` : ''}, marked before the leave was approved`
+  return (
+    <p
+      className={`rounded-xl border px-4 py-3 text-sm font-semibold ${status === 'Excused' ? colors.Excused : 'border-line bg-page text-muted'}`}
+    >
+      {text}
+    </p>
+  )
+}
+
 // What the form edits: the class mode and each trainee's mark and arrival time
 function valuesOf(day: Day): AttendanceValues {
   return {
@@ -42,17 +66,26 @@ function valuesOf(day: Day): AttendanceValues {
 
 export function AttendanceForm({ initial, saving, setSaving, setDirty, reload }: Props) {
   const [day, setDay] = useState(initial)
-  const [error, setError] = useState('')
+  const [error, setBanner] = useState('')
   const [saved, setSaved] = useState(false)
   const [conflict, setConflict] = useState(false)
   const { dayId, date, cohortId } = day
 
-  const { control, register, handleSubmit, setValue, getValues, reset, setFocus, formState } =
-    useForm<AttendanceValues, unknown, CheckedAttendance>({
-      defaultValues: valuesOf(initial),
-      resolver: zodResolver(attendanceForm),
-      mode: 'onChange',
-    })
+  const {
+    control,
+    register,
+    handleSubmit,
+    setValue,
+    getValues,
+    reset,
+    setFocus,
+    setError: setRowError,
+    formState,
+  } = useForm<AttendanceValues, unknown, CheckedAttendance>({
+    defaultValues: valuesOf(initial),
+    resolver: zodResolver(attendanceForm),
+    mode: 'onChange',
+  })
   const { isDirty, dirtyFields, errors } = formState
   const mode = useWatch({ control, name: 'mode' })
   const records = useWatch({ control, name: 'records' })
@@ -70,7 +103,7 @@ export function AttendanceForm({ initial, saving, setSaving, setDirty, reload }:
 
   function changed() {
     setSaved(false)
-    if (!conflict) setError('')
+    if (!conflict) setBanner('')
   }
 
   function setMode(value: AttendanceValues['mode']) {
@@ -93,15 +126,16 @@ export function AttendanceForm({ initial, saving, setSaving, setDirty, reload }:
   }
 
   function markEveryonePresent() {
-    getValues('records').forEach((row, index) => {
-      if (row.status !== 'Excused') mark(index, 'Present')
+    // Trainees on approved leave are locked, so they stay as they are
+    getValues('records').forEach((_row, index) => {
+      if (!day.records[index].approvedLeave) mark(index, 'Present')
     })
   }
 
   async function save(values: CheckedAttendance) {
     if (saving || conflict || nothingToSave) return
     setSaving(true)
-    setError('')
+    setBanner('')
     setSaved(false)
     try {
       const input = { date, ...values }
@@ -114,8 +148,15 @@ export function AttendanceForm({ initial, saving, setSaving, setDirty, reload }:
       reset(valuesOf(response.data))
       setSaved(true)
     } catch (err) {
-      setError(errorMessage(err))
+      setBanner(errorMessage(err))
       setConflict(err instanceof ApiError && err.status === 409)
+      // A refused mark goes on its own row too, ex: "records.2.status"
+      if (err instanceof ApiError && err.status === 400) {
+        for (const { field, message } of err.details) {
+          const row = /^records\.(\d+)\.status$/.exec(field)
+          if (row) setRowError(`records.${Number(row[1])}.status`, { type: 'server', message })
+        }
+      }
     } finally {
       setSaving(false)
     }
@@ -159,8 +200,8 @@ export function AttendanceForm({ initial, saving, setSaving, setDirty, reload }:
           </button>
         </div>
         <p className="border-y border-line bg-page px-5 py-3 text-sm text-muted">
-          Approved absences start as Excused. Marking everyone present keeps excused trainees
-          unchanged.
+          Excused comes only from an approved absence request, so those trainees are locked. Marking
+          everyone present keeps them as they are.
         </p>
         <ul className="flex flex-col gap-1 p-2">
           {day.records.map((trainee, index) => {
@@ -169,6 +210,10 @@ export function AttendanceForm({ initial, saving, setSaving, setDirty, reload }:
             // A draft is all new, so there only the row being worked on stands out.
             const edited = dayId !== null && Boolean(dirtyFields.records?.[index])
             const timeError = errors.records?.[index]?.arrivalTime?.message
+            // Only the server's answer is shown here; an empty mark is counted at the bottom
+            const statusError = errors.records?.[index]?.status
+            const rowError = statusError?.type === 'server' ? statusError.message : undefined
+            const locked = trainee.approvedLeave
             return (
               <li
                 key={trainee.traineeId}
@@ -189,40 +234,57 @@ export function AttendanceForm({ initial, saving, setSaving, setDirty, reload }:
                   <span className="break-words font-semibold">{trainee.fullName}</span>
                   {edited && <span className="text-sm font-semibold text-brand">Changed</span>}
                 </div>
-                <div
-                  role="group"
-                  aria-label={trainee.fullName}
-                  className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:grid-cols-4"
-                >
-                  {marks.map((option) => (
-                    <button
-                      type="button"
-                      key={option}
-                      aria-pressed={row.status === option}
-                      onClick={() => mark(index, option)}
-                      className={`min-h-12 rounded-xl border px-3 text-sm font-semibold sm:min-w-24 ${row.status === option ? colors[option] : 'border-line bg-paper text-muted hover:bg-page'}`}
-                    >
-                      {row.status === option && <span aria-hidden="true">✓ </span>}
-                      {option}
-                    </button>
-                  ))}
-                </div>
-                {row.status === 'Late' && (
-                  <label className="flex w-full flex-wrap items-center justify-end gap-3 text-sm font-semibold">
-                    Arrival time <span className="sr-only">for {trainee.fullName}</span>
-                    <input
-                      className="input max-w-40"
-                      type="time"
-                      aria-invalid={timeError ? true : undefined}
-                      {...register(`records.${index}.arrivalTime`, {
-                        setValueAs: (value: string) => value || null,
-                        onChange: changed,
-                      })}
-                    />
+                {locked ? (
+                  <LockedMark trainee={trainee} />
+                ) : (
+                  <div
+                    role="group"
+                    aria-label={trainee.fullName}
+                    className="grid w-full grid-cols-3 gap-2 sm:w-auto"
+                  >
+                    {choices.map((option) => (
+                      <button
+                        type="button"
+                        key={option}
+                        aria-pressed={row.status === option}
+                        onClick={() => mark(index, option)}
+                        className={`min-h-12 rounded-xl border px-3 text-sm font-semibold sm:min-w-24 ${row.status === option ? colors[option] : 'border-line bg-paper text-muted hover:bg-page'}`}
+                      >
+                        {row.status === option && <span aria-hidden="true">✓ </span>}
+                        {option}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {!locked && row.status === 'Late' && (
+                  <div className="flex w-full flex-wrap items-center justify-end gap-3">
+                    <label className="flex shrink-0 items-center gap-3 whitespace-nowrap text-sm font-semibold">
+                      Arrival time <span className="sr-only">for {trainee.fullName}</span>
+                      <input
+                        className="input max-w-40"
+                        type="time"
+                        aria-invalid={timeError ? true : undefined}
+                        {...register(`records.${index}.arrivalTime`, {
+                          setValueAs: (value: string) => value || null,
+                          onChange: changed,
+                        })}
+                      />
+                    </label>
+                    <LateBy control={control} index={index} />
                     {timeError && (
-                      <span className="w-full text-right text-danger">{timeError}</span>
+                      <span className="w-full text-right text-sm text-danger">{timeError}</span>
                     )}
-                  </label>
+                  </div>
+                )}
+                {!locked && row.status === 'Excused' && !rowError && (
+                  <p className="w-full text-sm text-muted">
+                    Excused needs an approved absence request. Pick Present, Late or Absent.
+                  </p>
+                )}
+                {rowError && (
+                  <p role="alert" className="w-full text-sm font-semibold text-danger">
+                    {rowError}
+                  </p>
                 )}
               </li>
             )

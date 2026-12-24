@@ -4,6 +4,8 @@ import { writeAudit } from '../../db/audit'
 import { withTransaction } from '../../db/transaction'
 import { HttpError } from '../../errors/HttpError'
 import * as repo from './attendanceRepository'
+import { findHoliday } from './holidayRepository'
+import { refuseHoliday } from './holidayService'
 import type { AuthUser } from '../../middleware/auth'
 import type { AttendanceInput, AbsenceInput, AbsenceFilters, Decision } from './attendanceSchema'
 async function checkAccess(client: PoolClient, userId: number, cohortId: number, date: string) {
@@ -17,19 +19,49 @@ async function checkAccess(client: PoolClient, userId: number, cohortId: number,
 export function getDay(userId: number, cohortId: number, date: string) {
   return withTransaction(async (client) => {
     await checkAccess(client, userId, cohortId, date)
+    // SCRUM-99: on a holiday the page shows a banner instead of the sheet
+    const holiday = await findHoliday(client, date)
     const day = await repo.findDay(client, cohortId, date)
-    if (day) return { ...day, records: await repo.readRecords(client, day.dayId) }
+    if (day) return { ...day, holiday, records: await repo.readRecords(client, day.dayId) }
     return {
       dayId: null,
       cohortId,
       date,
       mode: 'Onsite',
+      holiday,
       records: await repo.roster(client, cohortId, date),
     }
   })
 }
 
 type Target = { cohortId: number } | { dayId: number }
+type SavedMarks = Map<number, { status: string; arrivalTime: string | null }>
+
+// SCRUM-98: Excused only with an approved leave, which keeps the trainee Excused (or their unchanged Present or Late saved before it)
+function checkExcused(input: AttendanceInput, approved: Set<number>, saved: SavedMarks | null) {
+  const details: { field: string; message: string }[] = []
+  input.records.forEach((record, index) => {
+    const field = `records.${index}.status`
+    if (record.status === 'Excused' && !approved.has(record.traineeId)) {
+      details.push({ field, message: 'Excused comes only from an approved absence request.' })
+    }
+    if (record.status !== 'Excused' && approved.has(record.traineeId)) {
+      const before = saved?.get(record.traineeId)
+      const keepsSavedMark =
+        (before?.status === 'Present' || before?.status === 'Late') &&
+        before.status === record.status &&
+        before.arrivalTime === (record.arrivalTime ?? null)
+      if (!keepsSavedMark) {
+        details.push({ field, message: 'This trainee has an approved absence for this day.' })
+      }
+    }
+  })
+  if (details.length) {
+    const message =
+      details.length === 1 ? details[0].message : 'Some marks need fixing. Check the marked rows.'
+    throw new HttpError(400, message, details)
+  }
+}
 
 // A correction is logged once per trainee whose mark changed, and once if the mode changed
 async function logCorrection(
@@ -69,6 +101,7 @@ export function saveDay(userId: number, target: Target, input: AttendanceInput) 
     let dayId: number
     let cohortId: number
     let previous: { dayId: number; mode: AttendanceInput['mode'] } | null = null
+    let saved: SavedMarks | null = null
     if ('dayId' in target) {
       const day = await repo.lockDay(client, target.dayId)
       if (!day) throw new HttpError(404, 'Attendance day not found.')
@@ -76,11 +109,14 @@ export function saveDay(userId: number, target: Target, input: AttendanceInput) 
       const today = await checkAccess(client, userId, cohortId, input.date)
       if (day.date !== today || input.date !== day.date)
         throw new HttpError(400, "Only today's attendance can be corrected.")
+      await refuseHoliday(client, input.date)
       dayId = day.dayId
       previous = day
+      saved = new Map((await repo.readRecords(client, dayId)).map((r) => [r.traineeId, r]))
     } else {
       cohortId = target.cohortId
       await checkAccess(client, userId, cohortId, input.date)
+      await refuseHoliday(client, input.date)
       dayId = (await repo.createDay(client, cohortId, userId, input)).dayId
     }
     const trainees = await repo.roster(client, cohortId, input.date)
@@ -92,6 +128,7 @@ export function saveDay(userId: number, target: Target, input: AttendanceInput) 
     ) {
       throw new HttpError(400, 'Include every enrolled trainee exactly once.')
     }
+    checkExcused(input, await repo.lockLeaves(client, [...ids], input.date), previous && saved)
     if (previous) {
       await logCorrection(client, userId, previous, input)
       await repo.replaceDay(client, dayId, input.mode)
@@ -102,6 +139,8 @@ export function saveDay(userId: number, target: Target, input: AttendanceInput) 
       cohortId,
       date: input.date,
       mode: input.mode,
+      // A saved day is never a holiday, so the shape stays the same as getDay's
+      holiday: null,
       records: await repo.readRecords(client, dayId),
     }
   })

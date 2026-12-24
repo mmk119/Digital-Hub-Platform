@@ -3,6 +3,7 @@ import { authHandlers } from './auth'
 import { cohortHandlers } from './cohorts'
 import { companyHandlers } from './companies'
 import { hiringRequestHandlers } from './hiringRequests'
+import { holidayHandlers } from './holidays'
 import { matchingHandlers } from './matching'
 import { myAttendanceHandlers } from './myAttendance'
 import { myProfileHandlers } from './myProfile'
@@ -31,4 +32,5 @@ export const handlers = [
   ...placementHandlers,
   ...searchHandlers,
   ...overviewHandlers,
+  ...holidayHandlers,
 ]

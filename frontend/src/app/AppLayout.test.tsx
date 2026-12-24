@@ -37,6 +37,7 @@ describe('app shell', () => {
       'Staff accounts',
       'Attendance register',
       'Absence requests',
+      'Holidays',
       'Companies',
       'Hiring requests',
       'AI matching',
