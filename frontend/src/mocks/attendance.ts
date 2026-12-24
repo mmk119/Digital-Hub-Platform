@@ -19,6 +19,8 @@ function draft(): Day {
       fullName,
       status: i === 3 ? 'Excused' : null,
       arrivalTime: null,
+      // Nour has an approved absence request for today, so she starts Excused and is locked
+      approvedLeave: i === 3,
     })),
   }
 }
@@ -26,9 +28,24 @@ let day = draft()
 async function save(request: Request) {
   const input = (await request.json()) as Pick<Day, 'date' | 'mode' | 'records'>
   const creating = day.dayId === null
+  // The same leave rules as the API (SCRUM-98), with the error on the row
+  const details = input.records.flatMap((record, index) => {
+    const onLeave = day.records.find((row) => row.traineeId === record.traineeId)?.approvedLeave
+    const field = `records.${index}.status`
+    if (record.status === 'Excused' && !onLeave)
+      return [{ field, message: 'Excused comes only from an approved absence request.' }]
+    if (record.status !== 'Excused' && onLeave)
+      return [{ field, message: 'This trainee has an approved absence for this day.' }]
+    return []
+  })
+  if (details.length) {
+    const error =
+      details.length === 1 ? details[0].message : 'Some marks need fixing. Check the marked rows.'
+    return HttpResponse.json({ error, details }, { status: 400 })
+  }
   const records: Entry[] = day.records.map((row) => {
     const value = input.records.find((item) => item.traineeId === row.traineeId)
-    return { ...row, ...value }
+    return { ...row, ...value, approvedLeave: row.approvedLeave }
   })
   day = { ...day, mode: input.mode, dayId: 1, records }
   return HttpResponse.json({ data: day }, { status: creating ? 201 : 200 })
@@ -67,6 +84,10 @@ export const attendanceHandlers = [
     ].map(({ statuses, ...person }) => ({
       ...person,
       marks: Object.fromEntries(days.map(({ date }, i) => [date, statuses[i]])),
+      // The arrival time of each Late day
+      arrivals: Object.fromEntries(
+        days.flatMap(({ date }, i) => (statuses[i] === 'Late' ? [[date, '10:30']] : [])),
+      ),
     }))
     return HttpResponse.json({ data: { days, minRate: 80, trainees } })
   }),

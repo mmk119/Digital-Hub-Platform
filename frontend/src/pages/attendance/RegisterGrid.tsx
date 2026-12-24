@@ -1,5 +1,6 @@
 // Attendance register grid: dates and rates come from the same monthly query.
 import { marks, type Mark, type Day } from './attendance'
+import { markTitle } from './attendanceRules'
 
 export type Register = {
   days: Pick<Day, 'date' | 'mode'>[]
@@ -8,6 +9,8 @@ export type Register = {
     traineeId: number
     fullName: string
     marks: Partial<Record<string, Mark>>
+    // The arrival time of each Late day, ex: { "2026-12-10": "10:30" }
+    arrivals?: Partial<Record<string, string>>
     rate: number | null
   }[]
 }
@@ -19,14 +22,15 @@ const colors: Record<Mark, string> = {
   Excused: 'bg-brand-tint text-brand-dark',
 }
 
-function Badge({ mark }: { mark: Mark }) {
+function Badge({ mark, arrivalTime }: { mark: Mark; arrivalTime?: string | null }) {
+  const title = markTitle(mark, arrivalTime)
   return (
     <span
-      title={mark}
+      title={title}
       className={`inline-grid size-7 place-items-center rounded-lg text-xs font-bold ${colors[mark]}`}
     >
       <span aria-hidden="true">{mark[0]}</span>
-      <span className="sr-only">{mark}</span>
+      <span className="sr-only">{title}</span>
     </span>
   )
 }
@@ -116,7 +120,11 @@ export function RegisterGrid({ register }: { register: Register }) {
                       key={date}
                       className={`border-b border-line p-2 ${mode === 'Remote' ? 'bg-accent-tint/50' : ''}`}
                     >
-                      {mark ? <Badge mark={mark} /> : <span className="text-muted">—</span>}
+                      {mark ? (
+                        <Badge mark={mark} arrivalTime={row.arrivals?.[date]} />
+                      ) : (
+                        <span className="text-muted">—</span>
+                      )}
                     </td>
                   )
                 })}

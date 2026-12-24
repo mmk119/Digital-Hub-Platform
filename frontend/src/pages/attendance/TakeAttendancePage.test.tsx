@@ -16,11 +16,12 @@ const day = {
   date: '2026-12-18',
   mode: 'Onsite',
   records: [
-    { traineeId: 10, fullName: 'Alex', status: null, arrivalTime: null },
-    { traineeId: 11, fullName: 'Bea', status: 'Excused', arrivalTime: null },
+    { traineeId: 10, fullName: 'Alex', status: null, arrivalTime: null, approvedLeave: false },
+    // Bea has an approved absence request for today, so she is locked as Excused
+    { traineeId: 11, fullName: 'Bea', status: 'Excused', arrivalTime: null, approvedLeave: true },
   ],
 }
-async function openPage() {
+async function openPage(start: object = day) {
   const user = {
     userId: 3,
     fullName: 'Rim Al Mahmoud',
@@ -30,7 +31,7 @@ async function openPage() {
   }
   vi.spyOn(api, 'get')
     .mockResolvedValueOnce({ data: [{ cohortId: 4, cohortNumber: 4, today: day.date }] })
-    .mockResolvedValueOnce({ data: day })
+    .mockResolvedValueOnce({ data: start })
   render(
     <AuthContext.Provider value={{ user, signIn: vi.fn(), signOut: vi.fn() }}>
       <TakeAttendancePage />
@@ -139,4 +140,88 @@ test('Save changes only works when something really changed, and the changed row
   expect(saveChanges).toBeDisabled()
   expect(row?.className).not.toContain('border-brand/50')
   expect(screen.queryByText('Changed')).toBeNull()
+})
+
+test('Has no Excused button, and locks a trainee on approved leave (SCRUM-98)', async () => {
+  await openPage()
+  const alex = within(screen.getByRole('group', { name: 'Alex' }))
+  expect(alex.getAllByRole('button').map((button) => button.textContent)).toEqual([
+    'Present',
+    'Late',
+    'Absent',
+  ])
+  expect(screen.queryByRole('button', { name: /Excused/ })).toBeNull()
+  // Bea has no buttons, only the locked pill
+  expect(screen.queryByRole('group', { name: 'Bea' })).toBeNull()
+  expect(screen.getByText('Excused, leave approved')).toBeInTheDocument()
+  fireEvent.click(screen.getByText('Mark everyone present'))
+  screen.getByText('1 present, 0 late, 0 absent, 1 excused')
+})
+
+test('Shows how late a trainee is while the time is typed', async () => {
+  await openPage()
+  fireEvent.click(within(screen.getByRole('group', { name: 'Alex' })).getByText('Late'))
+  const time = screen.getByLabelText(/Arrival time/)
+  for (const [value, text] of [
+    ['10:30', '1h 30m late'],
+    ['09:05', '5m late'],
+    ['13:00', '4h late'],
+  ]) {
+    fireEvent.change(time, { target: { value } })
+    expect(await screen.findByText(text)).toBeInTheDocument()
+  }
+  // On time or earlier: nothing to say
+  fireEvent.change(time, { target: { value: '08:55' } })
+  await waitFor(() => expect(screen.queryByText(/ late$/)).toBeNull())
+})
+
+test('Puts a refused mark on its own row, and keeps a mark saved before the leave', async () => {
+  // Alex was marked Late at 10:15, then a request covering today was approved
+  const saved = {
+    ...day,
+    dayId: 8,
+    records: [
+      { ...day.records[0], status: 'Late', arrivalTime: '10:15', approvedLeave: true },
+      day.records[1],
+      {
+        traineeId: 12,
+        fullName: 'Cara',
+        status: 'Excused',
+        arrivalTime: null,
+        approvedLeave: false,
+      },
+    ],
+  }
+  const put = vi.spyOn(api, 'put').mockRejectedValue(
+    new ApiError(400, 'Excused comes only from an approved absence request.', [
+      {
+        field: 'records.2.status',
+        message: 'Excused comes only from an approved absence request.',
+      },
+    ]),
+  )
+  await openPage(saved)
+  // Alex is locked with his saved mark; Cara's old Excused has no approved request behind it
+  expect(
+    screen.getByText('Late at 10:15, marked before the leave was approved'),
+  ).toBeInTheDocument()
+  expect(
+    screen.getByText('Excused needs an approved absence request. Pick Present, Late or Absent.'),
+  ).toBeInTheDocument()
+  fireEvent.click(screen.getByText('Remote'))
+  fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+  // The banner says it, and Cara's row says it too
+  await waitFor(() => expect(put).toHaveBeenCalled())
+  const alerts = await screen.findAllByRole('alert')
+  expect(alerts.map((alert) => alert.textContent)).toEqual([
+    'Excused comes only from an approved absence request.',
+    'Excused comes only from an approved absence request.',
+  ])
+  const cara = screen.getByRole('group', { name: 'Cara' }).closest('li')!
+  expect(within(cara).getByRole('alert')).toHaveTextContent(
+    'Excused comes only from an approved absence request.',
+  )
+  // Picking a mark clears the row error
+  fireEvent.click(within(screen.getByRole('group', { name: 'Cara' })).getByText('Absent'))
+  await waitFor(() => expect(within(cara).queryByRole('alert')).toBeNull())
 })
